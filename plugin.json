@@ -1,7 +1,8 @@
 {
   "name": "stick-it",
   "displayName": "stick-it",
-  "version": "0.4.0",
+  "version": "1.0.0",
+  "logo": "assets/logo.svg",
   "description": "Primitives-first 2D stick-figure animation engine & AI IDE plugin. Build custom props, gear, crowds, worlds, VFX & procedural audio on demand for ANY prompt (MP4, GIF, PNG).",
   "author": {
     "name": "Vasu",

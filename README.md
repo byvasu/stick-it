@@ -1,113 +1,163 @@
+<div align="center">
+
+<img src="assets/logo.svg" alt="stick-it logo" width="96" height="96" />
+
 # stick-it
 
-> **Turn a plain prompt into a cinematic 2D stick-figure video, GIF, or still — right inside your AI IDE.**
+**Turn a plain prompt into a cinematic 2D stick-figure video, looping GIF, or poster — right inside your AI IDE.**
 
-`stick-it` is an AI IDE plugin and skill (for **Antigravity**, **Claude Code**, **Cursor**, **Codex**, and **OpenCode**) inspired by the deterministic, browser-captured rendering architecture of [HyperFrames](https://github.com/heygen-com/hyperframes) and the creative workflow of [brag](https://github.com/latent-spaces/brag) — **specialized 100% for 2D stick-figure characters, kinematic motion, parallax worlds, and cinematic storytelling.**
+[![Version](https://img.shields.io/badge/version-1.0.0-38f2ff?style=flat-square&labelColor=0a0e17)](https://github.com/byvasu/stick-it/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/byvasu/stick-it/ci.yml?branch=main&style=flat-square&labelColor=0a0e17)](https://github.com/byvasu/stick-it/actions)
+[![License: MIT](https://img.shields.io/badge/license-MIT-4ade80?style=flat-square&labelColor=0a0e17)](LICENSE)
+[![Primitives First](https://img.shields.io/badge/architecture-primitives--first-ff5e3a?style=flat-square&labelColor=0a0e17)](dump/primitives/registry-index.json)
 
-When a user asks (even *without* typing a slash command):
-- *"Make a 12-second cinematic video of a stickman running across neon rooftops in the rain and leaping over a gap"*
-- *"Create a looping GIF of a stick figure thinking at a desk, then getting a lightbulb idea"*
-- *"Generate a dramatic silhouette poster of two stickmen clashing swords at dusk"*
+<br/>
 
-`stick-it` plans the story and shots, composes a **deterministic pure-function-of-time scene** using articulated IK/FK rigs, Verlet secondary motion, smears, hitstop, dynamic camera rigs, parallax worlds, and frame-locked procedural foley, inspects rendered keyframe stills, and exports **MP4**, **GIF**, or **PNG** (plus optional poster frame baked as frame 0).
+[![ECLIPSE — rendered 100% from stick-it v1.0 primitives](assets/hero-poster.png)](assets/eclipse-demo.mp4)
 
----
+**▲ *ECLIPSE* (14s theatrical demo) — built 100% from `stick-it` primitives, zero custom HTML, zero external assets.**
+[▶ Watch Full HD MP4 (with stereo procedural score)](assets/eclipse-demo.mp4) · [Live Demo GIF ↓](#showcase)
 
-## Status: v0.4 — Physics, Math, Vector CSG, Fields & Automated QA
-
-`stick-it` adopts the core ideas of **OpenUSD (`UsdGeom`)**, **Blender Geometry Nodes**, **Paper.js 2D CSG**, **VFXGen / Procedura**, **`blender-procedural-animation-skill`**, and open asset repos (**Kenney / Lucide / Game-Icons / CMU MoCap**) — with **zero scenario bias**:
-
-1. **8-family Primitive Catalog (`dump/primitives/`)** — indexed by [`registry-index.json`](dump/primitives/registry-index.json), now including [`math-and-physics.json`](dump/primitives/math-and-physics.json).
-2. **Real 2D Physics & Math Engine (`packages/engine/physics.js`)** — analytical & numerical **spring-dampers**, exact **ballistic trajectory solver**, damped nonlinear **pendulum**, momentum-conserving **2D rigid-circle collisions**, **boids flocking/steering**, **2D fBM noise**, **arc-length Catmull-Rom splines**, and **center-of-mass balance check** (verified by `node scripts/test_physics_math.mjs`).
-3. **2D Vector CSG & Fields (`geometry_ops.js`, `fields.js`, `primitives.js`)** — Chaikin curve smoothing (`smooth_poly`), radial polygon offset, convex hull, point-in-polygon, **boolean even-odd `cutout`**, OpenUSD-style `xform` & `primvars` fields.
-4. **Open Asset Importers (`scripts/`)** — `import_svg_asset.py` (CC0/MIT/CC-BY SVGs → `stick-it` socket assets + `credits.json`) and `bvh_to_stickit.py` (3D BVH mocap → 2D clips).
-5. **Automated QA Diagnostics (`scripts/render.py`)** — writes `qa_report.json` (luminance, contrast, blank-frame & motion-energy checks) alongside `qa_contact_sheet.png`.
-6. **Docs:** [`docs/math-and-physics-guide.md`](docs/math-and-physics-guide.md) & [`docs/extending-stick-it.md`](docs/extending-stick-it.md).
+</div>
 
 ---
 
-## Quick Start
+## Why `stick-it`?
 
-```powershell
-# 1. Install Python tools (once) via uv
-uv venv .venv --python 3.10
-uv pip install --python .venv\Scripts\python.exe numpy scipy pillow imageio-ffmpeg playwright
+Generic AI video prompts produce flat, robotic clips — or force you to reinvent a 60 KB canvas script for every scene. **`stick-it` takes the opposite approach:** inspired by [HyperFrames](https://github.com/heygen-com/hyperframes), [brag](https://github.com/latent-spaces/brag), **OpenUSD**, **Blender Geometry Nodes**, **Paper.js**, and **VFXGen/Procedura**, it ships **8 orthogonal primitive families** with **zero scenario bias**.
 
-# 2. Validate primitive registry, schemas & examples
-.venv\Scripts\python.exe scripts\validate.py
+Ask for a **press conference**, a **protest rally**, a **cooking show**, a **space launch**, a **tutorial**, or an **anime showdown** — `stick-it`:
+1. **Breaks down** the prompt into world layers, characters, crowds, props, physics, VFX, camera, and audio.
+2. **Builds reusable assets first** from pure primitives (`geometry`, `modifiers`, `sockets`, `cloth`, `audio.patches`).
+3. **Pre-bakes deterministic physics** once at fixed `dt` (`frame = f(t)` with cached Verlet, ballistics, pendulums, boids, and impulse collisions).
+4. **Runs a visual QA gate** (`qa_contact_sheet.png` + `qa_report.json`) before delivering **MP4** (frame-0 poster baked), palette-optimized **GIF**, or **PNG**.
 
-# 3. Render two completely different v0.3 primitives-only MP4 demos
-.venv\Scripts\python.exe scripts\render.py render examples\v3-press-conference.json --out stick-it-output\v3-press-conference --format mp4 --poster-sec 2.7
-.venv\Scripts\python.exe scripts\render.py render examples\v3-storm-clash.json --out stick-it-output\v3-storm-clash --format mp4 --poster-sec 3.1
+---
 
-# 4. Interactive preview player (live scrub, onion-skinning, debug bones)
-python -m http.server 8765
-# Open http://127.0.0.1:8765/packages/engine/player.html
+## Install
+
+### Claude Code
+```text
+/plugin marketplace add byvasu/stick-it
+/plugin install stick-it@stick-it
 ```
 
+### Codex
+```bash
+codex plugin marketplace add byvasu/stick-it
+codex plugin add stick-it@stick-it
+```
+
+### Cursor, OpenCode, Gemini CLI & Other Agents
+```bash
+npx skills add https://github.com/byvasu/stick-it --skill stick-it
+```
+Add `-g` to install globally.
+
+### Google Antigravity
+Clone or copy this repo into:
+- **macOS / Linux:** `~/.gemini/config/plugins/stick-it/`
+- **Windows:** `%USERPROFILE%\.gemini\config\plugins\stick-it\`
+
+Then open **Customizations** to confirm `stick-it` is enabled. Full matrix in [`docs/other-agents.md`](docs/other-agents.md).
+
 ---
 
-## How `stick-it` Compares to `brag` / HyperFrames
+## Showcase
 
-| Dimension | `brag` + HyperFrames | `stick-it` |
+<div align="center">
+
+![ECLIPSE animated preview](assets/eclipse-preview.gif)
+
+</div>
+
+| Demo | What It Proves | Source |
 |---|---|---|
-| **Domain** | Product launch videos from real web UI/DOM | 2D stick-figure characters, stories & worlds |
-| **Authoring Unit** | HTML/CSS/GSAP + `data-*` timeline attributes | Parametric `scene.json` + Canvas/SVG 2D rig engine |
-| **Core Algorithm** | Deterministic time-seek `f(t)` in headless browser → FFmpeg | Deterministic time-seek `f(t)` (with pre-baked physics/Verlet cache!) → FFmpeg |
-| **Motion Language** | Web transitions, typography, cards | 15-joint FK/IK rigs, anticipation, squash/stretch, smears, hitstop, arcs, Verlet scarves |
-| **Worlds** | App screenshots, DOM components | Multi-layer parallax environments, lighting, silhouettes, weather, camera rigs |
-| **Audio** | Bundled music + CC0 UI/impact SFX | Procedural frame-locked foley (footsteps, whooshes, impacts, wind/rain) + optional music bed |
-| **Outputs** | MP4 + frame-0 poster JPG + share copy | MP4 (`16:9`/`9:16`/`1:1`), looping GIF, PNG poster/stills, sprite sheets |
-| **Triggering** | `/brag` or launch-video prompts | Auto-triggered by natural language **or** `/stick-it` |
+| **ECLIPSE (v1.0)** | 14s multi-shot anime trailer: crimson eclipse, Chaikin peaks, Torii gate, boids cranes, instanced ridge army, pendulum lantern, Verlet cloth capes, branching fractal lightning, beam clash, ripple barrier, smear sweep, bouncing shatter shards, and taiko/thunder/gong stereo score | [`examples/v1-eclipse-trailer.json`](examples/v1-eclipse-trailer.json) |
+| **Press Conference (v0.3)** | Broadcast stage, linear-array columns, spotlights, podium + dual mics, instanced 10-person cheering crowd, camera flashes, `LIVE` lower-third chyron, speech bubble, synthesized applause & shutters | [`examples/v3-press-conference.json`](examples/v3-press-conference.json) |
+| **Physics & CSG Playground (v0.4)** | Exact ballistic arc hitting target dead-center, damped nonlinear pendulum, momentum-conserving rigid-circle collisions, flocking boids, boolean even-odd `cutout` arch over Chaikin-smoothed hills | [`examples/v4-physics-playground.json`](examples/v4-physics-playground.json) |
+| **BVH Mocap Walk (v0.2)** | 3D `.bvh` motion capture (CMU / Mixamo / Motifect compatible) projected to 2D stick-it clip in a misty bamboo dojo | [`examples/bvh-mocap-walk.json`](examples/bvh-mocap-walk.json) |
+| **Cozy Desk Aha Loop (v0.2)** | Seamless looping GIF with typing rhythm, glowing lightbulb pop, and spring bounce | [`examples/desk-aha-loop.json`](examples/desk-aha-loop.json) |
+| **Neon Rooftop Run (v0.2)** | Classic side-scrolling chase, rooftop gap leap, power slide, blade slash, and stereo rain foley | [`examples/neon-rooftop-run.json`](examples/neon-rooftop-run.json) |
 
 ---
 
-## Repository Map
+## Use It
+
+Just ask naturally — **no slash command required**:
 
 ```text
-stick-it/
-├── README.md
-├── ROADMAP.md
-├── LICENSE
-├── plugin.json                     # Agent Plugins / Antigravity manifest (v0.1)
-├── .claude-plugin/plugin.json      # Claude Code manifest (v0.1)
-├── .codex-plugin/plugin.json       # Codex manifest (v0.1)
-├── docs/
-│   ├── architecture.md             # End-to-end deterministic pipeline & design
-│   └── research-and-ecosystem.md   # Deep dive: datasets, libraries, audio, IDE specs
-├── schemas/
-│   └── scene.schema.json           # JSON Schema contract for a stick-it scene
-├── dump/                           # Curated motion, world & cinematography library
-│   ├── README.md
-│   ├── rig/humanoid-15joint.json
-│   ├── motions/locomotion-and-actions.json
-│   ├── objects/props-and-fx.json
-│   ├── worlds/environments.json
-│   ├── cinematography/shots-and-principles.json
-│   ├── audio/foley-recipes.json
-│   ├── formats/output-profiles.json
-│   └── datasets/open-sources.json
-└── skills/
-    └── stick-it/SKILL.md           # Seed AI IDE skill (auto-trigger + workflow)
+Make a 10-second stick-figure press conference video with a cheering crowd, camera flashes, and a live lower-third.
+```
+```text
+Create a looping GIF of a stick figure thinking at a desk and getting a glowing lightbulb idea.
+```
+```text
+Generate a dramatic dusk silhouette poster of two travelers standing on a windy mountain ridge.
 ```
 
 ---
 
-## Quick Taste of the Core Principle
+## What's Inside (8 Primitive Families)
 
-Every frame `i` at `fps` is computed deterministically from timestamp `t = i / fps`:
+Indexed by [`dump/primitives/registry-index.json`](dump/primitives/registry-index.json):
 
-1. **Story → Beats → Shots** (hook, action arc, payoff, readable holds).
-2. **Pre-baked Simulation** (if physics/Verlet/Pymunk is used, simulate forward at a fixed `dt` *once* into a frame cache so seeking to any `t` stays 100% deterministic and reproducible!).
-3. **Rig Evaluation** (FK/IK joint solve + pose blending + smear detection + hitstop freeze frames).
-4. **World & Camera Render** (parallax layers, atmospheric lighting, silhouettes, props, characters, VFX, letterbox/grain).
-5. **Visual QA Gate** (render contact sheet of key beats & mid-transitions; inspect framing, grounding, contrast, and silhouettes before full export).
-6. **Mux & Export** (FFmpeg → H.264 MP4 with frame-0 poster bake, palette-optimized GIF, or crisp PNG).
-
-See [docs/architecture.md](docs/architecture.md) and [docs/research-and-ecosystem.md](docs/research-and-ecosystem.md) to dig in.
+| Family | File | Highlights |
+|---|---|---|
+| **Geometry & CSG** | [`geometry.json`](dump/primitives/geometry.json) | 17 shapes, `xform`, `cutout` boolean holes, `smooth_poly`, `svg_path`, modifiers (`mirror`, `linear_array`, `radial_array`, `smooth`, `offset`, `noise_jitter`), `point_instancer` + `primvars` |
+| **Materials & Light** | [`materials-and-light.json`](dump/primitives/materials-and-light.json) | Gradients, 2-pass unified rim lighting, light cones, radial glows, ground shadows, fog, blend modes, 10 mood palettes |
+| **Dynamics & VFX** | [`dynamics.json`](dump/primitives/dynamics.json) | `VerletChain`, `VerletCloth`, `ParticleEmitter`, `FractalPath`, `BeamRay`, `ShellDome`, `SmearSweep`, bouncing `RigidDebris`, weather & speed lines |
+| **Rig & Sockets** | [`rig-and-sockets.json`](dump/primitives/rig-and-sockets.json) | Canonical 15–17 joint FK / 2-bone analytical IK / FABRIK skeleton, 13 named sockets, 4 proportion presets, `actorGroups[]` crowd instancing |
+| **Motion Atoms** | [`motion-atoms.json`](dump/primitives/motion-atoms.json) | `locomote`, `speak_pulse`, `crowd_cheer`, `gesture_oscillate`, `airborne_arc`, `recoil_impulse`, `sit_rest`, `pose_hold`, `keyframe_track`, `bvh_clip`, `syncMarkers[]` |
+| **Audio Atoms** | [`audio-atoms.json`](dump/primitives/audio-atoms.json) | Composable CC0 synthesis graphs (oscillators, noise colors, filters, envelopes, `repeat` crowd/applause/shutter layers) |
+| **Cinematography** | [`cinematography.json`](dump/primitives/cinematography.json) | Framings, camera moves, Dutch tilt, trauma shake, letterbox, `title`, `lower_third`, `speech_bubble`, `callout_tag` |
+| **Math & Physics** | [`math-and-physics.json`](dump/primitives/math-and-physics.json) | Spring-dampers, exact ballistic arcs, nonlinear pendulum, momentum-conserving circle collisions, boids flocking, `fbm2D` noise, arc-length Catmull-Rom splines, COM balance checks |
 
 ---
+
+## Local CLI & Live Preview
+
+```bash
+# 1. Install Python helpers (once) via uv
+uv venv .venv --python 3.10
+uv pip install --python .venv/Scripts/python.exe numpy scipy pillow imageio-ffmpeg playwright
+
+# 2. Check environment (uses installed Chrome/Edge + bundled imageio-ffmpeg!)
+.venv/Scripts/python scripts/render.py doctor
+
+# 3. Run unit tests & contract validator
+node scripts/test_physics_math.mjs
+.venv/Scripts/python scripts/validate.py
+
+# 4. Render any scene to MP4, GIF, or PNG
+.venv/Scripts/python scripts/render.py render examples/v1-eclipse-trailer.json --out stick-it-output/eclipse --format mp4 --poster-sec 6.6
+
+# 5. Open interactive live preview player (scrubber, onion-skinning, debug bones)
+python -m http.server 8765
+# http://127.0.0.1:8765/packages/engine/player.html
+```
+
+Extra tools:
+- **BVH Mocap → 2D Clip:** `scripts/bvh_to_stickit.py` (supports CMU MoCap, Mixamo, Motifect, Rokoko)
+- **Open-Source SVG → Socket Asset:** `scripts/import_svg_asset.py` (supports Kenney CC0, Lucide MIT, SVG Repo CC0, Game-Icons CC BY 3.0 — logs `credits.json` automatically!)
+
+---
+
+## Documentation
+
+- [`docs/architecture.md`](docs/architecture.md) — Deterministic pre-bake + capture pipeline
+- [`docs/math-and-physics-guide.md`](docs/math-and-physics-guide.md) — Physics solvers, CSG ops & OpenUSD/Blender GN mapping
+- [`docs/extending-stick-it.md`](docs/extending-stick-it.md) — Additive-only extension guide for contributors
+- [`docs/research-and-ecosystem.md`](docs/research-and-ecosystem.md) — Datasets, libraries, audio & plugin ecosystem notes
+- [`docs/other-agents.md`](docs/other-agents.md) — Setup across Antigravity, Claude Code, Codex, Cursor, OpenCode & more
+- [`CHANGELOG.md`](CHANGELOG.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`ROADMAP.md`](ROADMAP.md)
+
+---
+
+## Credits & References
+
+Inspired by [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache-2.0), [brag](https://github.com/latent-spaces/brag) (MIT), OpenUSD (`UsdGeom`), Blender Geometry Nodes, Paper.js, VFXGen, SpatiaOS/Procedura, and `blender-procedural-animation-skill`. See [`dump/datasets/open-sources.json`](dump/datasets/open-sources.json) for open-source datasets and CC0/CC-BY asset libraries.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — © 2026 [Vasu (`byvasu`)](https://github.com/byvasu).

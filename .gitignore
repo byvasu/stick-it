@@ -9,7 +9,12 @@ stick-it-output-*/
 *.ogg
 *.mp3
 
-# Keep curated docs/examples if explicitly added later
+# Allow curated showcase media in assets/ and examples/
+!assets/*.mp4
+!assets/*.gif
+!assets/*.png
+!assets/*.jpg
+!assets/*.svg
 !examples/**/*.gif
 !examples/**/*.png
 !examples/**/*.jpg

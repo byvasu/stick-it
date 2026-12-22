@@ -1,0 +1,241 @@
+{
+  "schemaVersion": "1.0.0",
+  "meta": {
+    "title": "ECLIPSE — stick-it v1.0 Theatrical Demo",
+    "logline": "A 14-second anime-style trailer built 100% from general stick-it v1.0 primitives: eclipsed crimson sun, Chaikin peaks, Torii arch, boids cranes, instanced ridge army, pendulum lantern, Verlet cloth capes, fractal skybolt, beam clash, ripple barrier, smear arc, bouncing shatter shards, and synthesized taiko/thunder/gong score.",
+    "format": "mp4",
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "durationSec": 14.0,
+    "stepOnTwos": true,
+    "seed": 1001
+  },
+  "world": {
+    "preset": "custom",
+    "lineStyle": "crisp_rim_lit",
+    "weather": ["rain_streaks"],
+    "groundYRatio": 0.80
+  },
+  "assets": {
+    "torii_arch": {
+      "type": "xform",
+      "children": [
+        { "type": "rect", "x": -110, "y": -160, "w": 22, "h": 320, "fill": "#991b1b" },
+        { "type": "rect", "x": 110, "y": -160, "w": 22, "h": 320, "fill": "#991b1b" },
+        { "type": "polygon", "points": [[-175, -310], [175, -310], [156, -284], [-156, -284]], "fill": "#b91c1c" },
+        { "type": "rect", "x": 0, "y": -252, "w": 286, "h": 18, "fill": "#7f1d1d" },
+        { "type": "rect", "x": 0, "y": -274, "w": 24, "h": 28, "fill": "#0f0914", "stroke": "#fbbf24", "strokeWidth": 2 }
+      ]
+    },
+    "ronin_hat": {
+      "type": "xform",
+      "children": [
+        { "type": "polygon", "points": [[-52, 2], [0, -28], [52, 2], [28, 6], [-28, 6]], "fill": "#1e1b26", "stroke": "#f59e0b", "strokeWidth": 2 },
+        { "type": "line", "x1": -36, "y1": -4, "x2": 36, "y2": -4, "stroke": "#ef4444", "strokeWidth": 2.5 }
+      ]
+    },
+    "crowned_mask": {
+      "type": "xform",
+      "children": [
+        { "type": "circle", "x": 0, "y": 0, "r": 26, "fill": "#064e3b", "stroke": "#34d399", "strokeWidth": 2 },
+        { "type": "rounded_rect", "x": 6, "y": 2, "w": 22, "h": 28, "r": 7, "fill": "#cbd5e1", "stroke": "#475569", "strokeWidth": 2 },
+        { "type": "polygon", "points": [[-12, -18], [-22, -40], [-4, -22]], "fill": "#fbbf24", "modifiers": [{ "id": "mirror", "axis": "x" }] },
+        { "type": "rect", "x": 12, "y": -3, "w": 9, "h": 3.5, "fill": "#34d399", "glowColor": "#10b981", "glowBlur": 14 }
+      ]
+    },
+    "moon_blade": {
+      "type": "xform",
+      "children": [
+        { "type": "capsule", "x": -18, "y": 0, "len": 28, "r": 4.5, "angleDeg": 0, "fill": "#1c1917" },
+        { "type": "rect", "x": 10, "y": 0, "w": 6, "h": 20, "fill": "#fbbf24" },
+        { "type": "tapered_stroke", "x1": 12, "y1": 0, "x2": 162, "y2": -6, "w1": 9, "w2": 2, "fill": "#f8fafc", "glowColor": "#38f2ff", "glowBlur": 16 }
+      ]
+    },
+    "jade_poleaxe": {
+      "type": "xform",
+      "children": [
+        { "type": "capsule", "x": -48, "y": 0, "len": 160, "r": 4.5, "angleDeg": 0, "fill": "#1f2937" },
+        { "type": "polygon", "points": [[98, -6], [134, -36], [150, -4], [126, 26], [96, 8]], "fill": "#e2e8f0", "stroke": "#34d399", "strokeWidth": 2.5, "glowColor": "#10b981", "glowBlur": 16 }
+      ]
+    }
+  },
+  "layers": [
+    {
+      "id": "eclipse_sky",
+      "depth": 0,
+      "parallax": 0.05,
+      "nodes": [
+        { "type": "rect", "x": 640, "y": 360, "w": 1600, "h": 880, "fill": { "kind": "linear", "x0": 0, "y0": 0, "x1": 0, "y1": 1, "stops": [[0, "#05040d"], [0.42, "#190c26"], [0.76, "#4d1326"], [1, "#1a0914"]] } },
+        { "type": "radial_glow", "x": 640, "y": 300, "r": 460, "color": "rgba(255,72,48,0.42)" },
+        { "type": "radial_glow", "x": 640, "y": 300, "r": 210, "color": "rgba(255,214,120,0.58)" },
+        { "type": "ring", "x": 640, "y": 300, "rOuter": 134, "rInner": 116, "fill": "#ffcb6b", "glowColor": "#ff5733", "glowBlur": 38 },
+        { "type": "circle", "x": 640, "y": 300, "r": 117, "fill": "#06040b" },
+        { "type": "light_cone", "x": 640, "y": 300, "topW": 210, "botW": 980, "h": 540, "color": "rgba(255,112,72,0.12)" },
+        { "type": "smooth_poly", "iterations": 3, "closed": true, "fill": "#1c0e1e", "points": [[-160, 620], [100, 420], [340, 500], [560, 390], [820, 480], [1080, 360], [1480, 620]] },
+        { "type": "smooth_poly", "iterations": 3, "closed": true, "fill": "#110914", "points": [[-160, 640], [180, 470], [420, 540], [660, 455], [930, 535], [1220, 435], [1480, 640]] }
+      ]
+    },
+    {
+      "id": "mid_ridge",
+      "depth": 0.4,
+      "parallax": 0.32,
+      "nodes": [
+        { "type": "asset_ref", "ref": "torii_arch", "x": 640, "y": 576, "scaleX": 1.12, "scaleY": 1.12 },
+        { "type": "rect", "x": 640, "y": 656, "w": 1800, "h": 220, "fill": "#08060d" },
+        { "type": "line", "x1": -200, "y1": 577, "x2": 1520, "y2": 577, "stroke": "#ff6b4a", "strokeWidth": 2.5, "glowColor": "#ff453a", "glowBlur": 14 }
+      ]
+    }
+  ],
+  "actorGroups": [
+    {
+      "id": "ridge_watchers",
+      "pattern": "row",
+      "count": 8,
+      "bounds": [120, 566, 1160, 566],
+      "scaleRange": [0.36, 0.44],
+      "xJitter": 28,
+      "phaseJitter": 1.5,
+      "seed": 505,
+      "facing": "right",
+      "colorPalette": ["#140c1a", "#190f20"],
+      "prototype": {
+        "heightPx": 210,
+        "rimColor": "rgba(255,140,84,0.35)",
+        "defaultMotion": "idle_breathe"
+      }
+    }
+  ],
+  "actors": [
+    {
+      "id": "akai",
+      "name": "Akai",
+      "rig": "humanoid-15joint",
+      "proportions": "heroic_broad",
+      "heightPx": 244,
+      "color": "#09080f",
+      "rimColor": "#ff9e64",
+      "accentColor": "#ff2d55",
+      "attachments": [
+        { "socket": "back", "layer": "back", "cloth": { "rows": 8, "length": 0.68, "topWidth": 0.08, "bottomWidth": 0.36, "windX": -520, "color": "#be123c", "highlightColor": "#fda4af" } },
+        { "socket": "head", "asset": "ronin_hat", "layer": "front", "offsetY": -0.05 },
+        { "socket": "hand_r", "asset": "moon_blade", "layer": "front", "followBone": true, "rotDeg": 12 }
+      ],
+      "tracks": [
+        { "motion": "hero_pose", "startSec": 0.0, "durationSec": 2.8, "facing": "right", "startPos": [380, 0], "endPos": [380, 0] },
+        { "motion": "keyframe_track", "startSec": 2.8, "durationSec": 2.8, "blendInSec": 0.14, "facing": "right", "startPos": [380, 0], "endPos": [410, 0], "params": { "keyframes": [
+          { "t": 0.0, "pose": { "pelvis": { "x": 0, "y": -0.40 }, "torsoLeanDeg": 16, "footL": { "x": -0.18, "y": 0 }, "footR": { "x": 0.18, "y": 0 }, "handL": { "x": 0.22, "y": -0.60 }, "handR": { "x": -0.18, "y": -0.52 }, "expression": "focus" } },
+          { "t": 0.5, "pose": { "pelvis": { "x": -0.02, "y": -0.37 }, "torsoLeanDeg": 24, "footL": { "x": -0.20, "y": 0 }, "footR": { "x": 0.20, "y": 0 }, "handL": { "x": 0.26, "y": -0.62 }, "handR": { "x": -0.18, "y": -0.56 }, "expression": "focus" } },
+          { "t": 1.0, "pose": { "pelvis": { "x": 0.0, "y": -0.38 }, "torsoLeanDeg": 18, "footL": { "x": -0.18, "y": 0 }, "footR": { "x": 0.18, "y": 0 }, "handL": { "x": 0.20, "y": -0.64 }, "handR": { "x": 0.24, "y": -0.96 }, "expression": "focus" } }
+        ] } },
+        { "motion": "keyframe_track", "startSec": 5.6, "durationSec": 2.6, "blendInSec": 0.12, "facing": "right", "startPos": [410, 0], "endPos": [420, 0], "params": { "keyframes": [
+          { "t": 0.0, "pose": { "pelvis": { "x": 0, "y": -0.41 }, "torsoLeanDeg": 6, "footL": { "x": -0.18, "y": 0 }, "footR": { "x": 0.18, "y": 0 }, "handL": { "x": -0.22, "y": -0.56 }, "handR": { "x": 0.20, "y": -1.04 }, "expression": "focus" } },
+          { "t": 0.72, "pose": { "pelvis": { "x": 0, "y": -0.41 }, "torsoLeanDeg": -4, "footL": { "x": -0.18, "y": 0 }, "footR": { "x": 0.18, "y": 0 }, "handL": { "x": -0.24, "y": -0.58 }, "handR": { "x": 0.16, "y": -1.06 }, "expression": "focus" } },
+          { "t": 1.0, "pose": { "pelvis": { "x": 0, "y": -0.32 }, "torsoLeanDeg": 30, "footL": { "x": -0.20, "y": 0 }, "footR": { "x": 0.24, "y": 0 }, "handL": { "x": -0.24, "y": -0.52 }, "handR": { "x": 0.34, "y": -0.58 }, "expression": "focus" } }
+        ] } },
+        { "motion": "locomote", "startSec": 8.2, "durationSec": 0.65, "blendInSec": 0.08, "facing": "right", "startPos": [420, 0], "endPos": [700, 0], "params": { "stride": 0.35, "lift": 0.16, "cadence": 2.6, "torsoLeanDeg": 30, "bob": 0.06, "expression": "focus" } },
+        { "motion": "pose_hold", "startSec": 8.85, "durationSec": 5.15, "blendInSec": 0.10, "facing": "right", "startPos": [700, 0], "endPos": [700, 0], "params": { "pose": { "pelvis": { "x": 0, "y": -0.42 }, "torsoLeanDeg": -4, "footL": { "x": -0.18, "y": 0 }, "footR": { "x": 0.20, "y": 0 }, "handL": { "x": -0.22, "y": -0.52 }, "handR": { "x": 0.26, "y": -0.94 }, "expression": "focus" } } }
+      ]
+    },
+    {
+      "id": "kuro",
+      "name": "Kuro",
+      "rig": "humanoid-15joint",
+      "proportions": "heroic_broad",
+      "heightPx": 250,
+      "color": "#0d1614",
+      "rimColor": "#34d399",
+      "accentColor": "#10b981",
+      "attachments": [
+        { "socket": "back", "layer": "back", "cloth": { "rows": 8, "length": 0.70, "topWidth": 0.09, "bottomWidth": 0.38, "windX": -380, "color": "#064e3b", "highlightColor": "#34d399" } },
+        { "socket": "face", "asset": "crowned_mask", "layer": "front", "endSec": 8.92 },
+        { "socket": "hand_r", "asset": "jade_poleaxe", "layer": "front", "followBone": true, "rotDeg": -160, "endSec": 8.92 }
+      ],
+      "tracks": [
+        { "motion": "pose_hold", "startSec": 0.0, "durationSec": 2.8, "facing": "left", "startPos": [1120, 0], "endPos": [1120, 0], "params": { "pose": { "pelvis": { "x": 0, "y": -0.42 }, "torsoLeanDeg": 4, "footL": { "x": -0.14, "y": 0 }, "footR": { "x": 0.14, "y": 0 }, "handL": { "x": -0.14, "y": -0.48 }, "handR": { "x": 0.20, "y": -0.54 }, "expression": "focus" } } },
+        { "motion": "pose_hold", "startSec": 2.8, "durationSec": 6.05, "facing": "left", "startPos": [910, 0], "endPos": [910, 0], "params": { "pose": { "pelvis": { "x": 0, "y": -0.40 }, "torsoLeanDeg": 16, "footL": { "x": -0.18, "y": 0 }, "footR": { "x": 0.18, "y": 0 }, "handL": { "x": 0.28, "y": -0.64 }, "handR": { "x": 0.34, "y": -0.64 }, "expression": "focus" } } },
+        { "motion": "recoil_impulse", "startSec": 8.85, "durationSec": 5.15, "blendInSec": 0.08, "facing": "left", "startPos": [910, 0], "endPos": [965, 0], "params": { "fallFlat": true } }
+      ]
+    }
+  ],
+  "physics": [
+    { "id": "eclipse_birds", "type": "boids_flock", "count": 18, "bounds": [0, 75, 1280, 315], "maxSpeed": 185, "seed": 88, "color": "rgba(255,212,170,0.72)", "agentSize": 8 },
+    { "id": "lantern_swing", "type": "pendulum", "pivotX": 640, "pivotY": 286, "startDeg": 32, "length": 110, "gravity": 820, "damping": 0.998, "bobRadius": 12, "bobColor": "#fbbf24", "glowColor": "#f59e0b", "cableColor": "#78350f", "cableWidth": 2.5 }
+  ],
+  "fx": [
+    { "type": "beam_ray", "x1": 825, "y1": 408, "x2": 485, "y2": 408, "width": 18, "color": "#10b981", "coreColor": "#ecfdf5", "clashOrb": true, "clashPos": 0.94, "clashOrbRadius": 30, "startSec": 3.2, "endSec": 5.5 },
+    { "type": "shell_dome", "cx": 480, "cy": 416, "radius": 88, "startDeg": -80, "endDeg": 80, "pattern": "rings", "color": "#38f2ff", "startSec": 3.2, "endSec": 5.5 },
+    { "type": "fractal_path", "x1": 640, "y1": 0, "x2": 462, "y2": 326, "displacement": 110, "branches": 5, "color": "#38f2ff", "coreColor": "#ffffff", "lineWidth": 6, "startSec": 5.75, "endSec": 8.0, "seed": 77 },
+    { "type": "fractal_path", "x1": 462, "y1": 326, "x2": 462, "y2": 576, "displacement": 64, "branches": 2, "color": "#ffcb6b", "coreColor": "#ffffff", "lineWidth": 4, "startSec": 5.95, "endSec": 8.0, "seed": 91 },
+    { "type": "smear_sweep", "cx": 740, "cy": 416, "scale": 240, "facing": 1, "startDeg": -135, "endDeg": 45, "color": "#ff5e3a", "startSec": 8.75, "endSec": 9.02 },
+    { "type": "flash_radial", "x": 850, "y": 400, "radius": 240, "color": "#fff7ed", "startSec": 8.85, "endSec": 9.25, "alpha": 0.95 },
+    { "id": "mask_shatter", "type": "rigid_debris", "cx": 890, "cy": 388, "count": 18, "speedRange": [200, 480], "angleRangeDeg": [-165, -15], "color": "#cbd5e1", "stroke": "#fbbf24", "sizeRange": [8, 22], "startSec": 8.86, "endSec": 14.0, "seed": 44 }
+  ],
+  "syncMarkers": [
+    { "id": "open_boom", "time": 0.15, "sfx": "taiko_boom", "sfxGain": 0.92 },
+    { "id": "beam_fire", "time": 3.20, "sfx": "energy_swell", "sfxGain": 0.65 },
+    { "id": "skybolt_crack", "time": 5.78, "cameraShake": 0.62, "flashWhite": true, "sfx": "thunder_crack", "sfxGain": 0.96 },
+    { "id": "dash_slash", "time": 8.72, "sfx": "blade_slash", "sfxGain": 0.88 },
+    { "id": "impact_climax", "time": 8.88, "cameraShake": 0.92, "hitstopSec": 0.16, "invertFlash": true, "sfx": "clash_gong", "sfxGain": 0.98, "vfx": "impact_star", "actorId": "kuro" },
+    { "id": "finale_bell", "time": 10.65, "sfx": "end_chime", "sfxGain": 0.72 }
+  ],
+  "shots": [
+    { "id": "eclipse_open", "startSec": 0.0, "durationSec": 2.8, "framing": "extreme_wide_establishing", "cameraMove": "slow_push_in", "focusPos": [640, 360], "letterbox": true },
+    { "id": "standoff_beam", "startSec": 2.8, "durationSec": 2.8, "framing": "wide_action", "cameraMove": "slow_push_in", "focusPos": [640, 360], "letterbox": true },
+    { "id": "skybolt_dutch", "startSec": 5.6, "durationSec": 2.6, "framing": "dutch_tilt", "cameraMove": "slow_push_in", "focusPos": [620, 360], "letterbox": true },
+    { "id": "clash_zoom", "startSec": 8.2, "durationSec": 2.2, "framing": "medium_shot", "cameraMove": "crash_zoom", "focusPos": [780, 360], "letterbox": true },
+    { "id": "finale_hold", "startSec": 10.4, "durationSec": 3.6, "framing": "wide_action", "cameraMove": "slow_push_in", "focusPos": [700, 360], "letterbox": true }
+  ],
+  "overlays": [
+    { "type": "title", "text": "ECLIPSE", "subtitle": "rendered 100% from stick-it primitives", "startSec": 0.35, "endSec": 2.55, "spring": true, "xRatio": 0.5, "yRatio": 0.23, "color": "#fff7ed", "glowColor": "#ff5e3a" },
+    { "type": "title", "text": "stick-it", "subtitle": "v1.0 · Deterministic 2D Animation Engine for AI IDEs", "startSec": 10.65, "endSec": 14.0, "holdToEnd": true, "spring": true, "xRatio": 0.5, "yRatio": 0.24, "color": "#ffffff", "glowColor": "#38f2ff" }
+  ],
+  "audio": {
+    "enabled": true,
+    "ambience": "ambient_rain",
+    "patches": {
+      "taiko_boom": {
+        "durationSec": 1.4,
+        "layers": [
+          { "source": "sine_sweep", "f0": 115, "f1": 34, "env": { "kind": "exp_decay", "decay": 3.1 }, "gain": 0.95 },
+          { "source": "brown_noise", "filter": { "kind": "lowpass", "cutoffHz": 260 }, "env": { "kind": "exp_decay", "decay": 5.5 }, "gain": 0.55 }
+        ]
+      },
+      "energy_swell": {
+        "durationSec": 1.8,
+        "layers": [
+          { "source": "saw", "freqHz": 110, "filter": { "kind": "bandpass", "lowHz": 180, "highHz": 950 }, "env": { "kind": "bell", "power": 1.4 }, "gain": 0.5 },
+          { "source": "pink_noise", "filter": { "kind": "bandpass", "lowHz": 400, "highHz": 2400 }, "env": { "kind": "bell", "power": 1.2 }, "gain": 0.45 }
+        ]
+      },
+      "thunder_crack": {
+        "durationSec": 2.0,
+        "layers": [
+          { "source": "white_noise", "filter": { "kind": "bandpass", "lowHz": 600, "highHz": 4600 }, "env": { "kind": "exp_decay", "decay": 11 }, "gain": 0.85 },
+          { "source": "brown_noise", "filter": { "kind": "lowpass", "cutoffHz": 230 }, "env": { "kind": "exp_decay", "decay": 1.9 }, "gain": 0.98 }
+        ]
+      },
+      "blade_slash": {
+        "durationSec": 0.28,
+        "layers": [
+          { "source": "white_noise", "filter": { "kind": "bandpass", "lowHz": 1200, "highHz": 5800 }, "env": { "kind": "bell", "power": 1.1 }, "gain": 0.8 },
+          { "source": "sine_sweep", "f0": 2200, "f1": 520, "env": { "kind": "exp_decay", "decay": 16 }, "gain": 0.35 }
+        ]
+      },
+      "clash_gong": {
+        "durationSec": 1.6,
+        "layers": [
+          { "source": "inharmonic_bank", "freqsHz": [420, 742, 1185, 1940, 2860], "env": { "kind": "exp_decay", "decay": 3.4 }, "gain": 0.72 },
+          { "source": "sine_sweep", "f0": 150, "f1": 36, "env": { "kind": "exp_decay", "decay": 4.8 }, "gain": 0.88 },
+          { "source": "white_noise", "filter": { "kind": "highpass", "cutoffHz": 2400 }, "env": { "kind": "exp_decay", "decay": 36 }, "gain": 0.52 }
+        ]
+      },
+      "end_chime": {
+        "durationSec": 2.2,
+        "layers": [
+          { "source": "inharmonic_bank", "freqsHz": [523.25, 783.99, 1046.5, 1567.98], "env": { "kind": "exp_decay", "decay": 2.2 }, "gain": 0.65 }
+        ]
+      }
+    }
+  }
+}

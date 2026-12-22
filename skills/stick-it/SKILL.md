@@ -3,7 +3,7 @@ name: stick-it
 description: Create cinematic 2D stick-figure videos (MP4), looping GIFs, or stills/posters (PNG) for ANY scenario — rallies, press conferences, explainers, comedy, tutorials, sports, or action — from a plain natural-language prompt, no slash command required. Builds custom reusable assets on demand from general-purpose primitives.
 ---
 
-# stick-it (v0.3 — Primitives-First)
+# stick-it (v1.0 — Primitives-First)
 
 Turn **any** plain prompt into a **cinematic 2D stick-figure video (MP4), looping GIF, or PNG poster**.
 

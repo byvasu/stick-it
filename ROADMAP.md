@@ -7,7 +7,12 @@
 - [x] Create curated `dump/` library: 15-joint rig, motion primitives, props & VFX, parallax worlds, cinematography & 12 principles, procedural foley recipes, output profiles, and open-source dataset catalog.
 - [x] Draft `scene.schema.json` contract and seed multi-IDE plugin manifests + `SKILL.md`.
 
-## v0.4 — Physics, Math, Vector CSG, Fields & Open Asset Importers (Current)
+## v1.0.0 — Public Launch (Current)
+- [x] Theatrical 14-second `ECLIPSE` demo rendered 100% from primitives (`assets/eclipse-demo.mp4`, `assets/eclipse-preview.gif`, `assets/hero-poster.png`).
+- [x] Square vector logo (`assets/logo.svg`), `.claude-plugin/marketplace.json`, `.github/workflows/ci.yml`, `CHANGELOG.md`, `CONTRIBUTING.md`, `docs/other-agents.md`.
+- [x] Public GitHub repo (`byvasu/stick-it`) + annotated `v1.0.0` release.
+
+## v0.4 — Physics, Math, Vector CSG, Fields & Open Asset Importers
 - [x] `packages/engine/physics.js`: `SpringDamper`/`evalAnalyticalSpring`, `solveBallisticArc`, `Pendulum`, `CirclePhysicsWorld` (momentum-conserving impulses), `BoidsFlock`, `noise2D`/`fbm2D`, arc-length `CatmullRom`, `computeCenterOfMass`/`isStaticallyBalanced`.
 - [x] `packages/engine/geometry_ops.js`: Chaikin smoothing, radial polygon offset, convex hull, point-in-polygon + `cutout` boolean subtraction in `primitives.js`.
 - [x] `packages/engine/fields.js`: Blender GN-style field evaluator + OpenUSD `primvars` wired into `expandInstancer`.
