@@ -14,7 +14,8 @@
     { "id": "rig_and_sockets", "path": "dump/primitives/rig-and-sockets.json", "stability": "stable", "role": "Universal articulated skeleton, named sockets, attachment contract, proportion presets, crowd instancing" },
     { "id": "motion_atoms", "path": "dump/primitives/motion-atoms.json", "stability": "stable", "role": "Atomic parameterized motor behaviors, keyframes, easings, 12 principles, sync markers & constraints" },
     { "id": "audio_atoms", "path": "dump/primitives/audio-atoms.json", "stability": "stable", "role": "Composable oscillators, noises, filters, envelopes, modulators, burst_repeat crowd/foley layers" },
-    { "id": "cinematography", "path": "dump/primitives/cinematography.json", "stability": "stable", "role": "Cameras, follow/shake, transitions, layout frames, typography & broadcast overlays" }
+    { "id": "cinematography", "path": "dump/primitives/cinematography.json", "stability": "stable", "role": "Cameras, follow/shake, transitions, layout frames, typography & broadcast overlays" },
+    { "id": "math_and_physics", "path": "dump/primitives/math-and-physics.json", "stability": "stable", "role": "Deterministic springs, ballistics, pendulums, rigid-circle collisions, boids, fBM noise, arc-length splines, CSG ops & Fields/Primvars" }
   ],
   "externalReferences": "dump/datasets/open-sources.json"
 }

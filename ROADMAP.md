@@ -7,7 +7,15 @@
 - [x] Create curated `dump/` library: 15-joint rig, motion primitives, props & VFX, parallax worlds, cinematography & 12 principles, procedural foley recipes, output profiles, and open-source dataset catalog.
 - [x] Draft `scene.schema.json` contract and seed multi-IDE plugin manifests + `SKILL.md`.
 
-## v0.3 — General Primitives-First Architecture (Current)
+## v0.4 — Physics, Math, Vector CSG, Fields & Open Asset Importers (Current)
+- [x] `packages/engine/physics.js`: `SpringDamper`/`evalAnalyticalSpring`, `solveBallisticArc`, `Pendulum`, `CirclePhysicsWorld` (momentum-conserving impulses), `BoidsFlock`, `noise2D`/`fbm2D`, arc-length `CatmullRom`, `computeCenterOfMass`/`isStaticallyBalanced`.
+- [x] `packages/engine/geometry_ops.js`: Chaikin smoothing, radial polygon offset, convex hull, point-in-polygon + `cutout` boolean subtraction in `primitives.js`.
+- [x] `packages/engine/fields.js`: Blender GN-style field evaluator + OpenUSD `primvars` wired into `expandInstancer`.
+- [x] `dump/primitives/math-and-physics.json` + `docs/math-and-physics-guide.md`.
+- [x] `scripts/import_svg_asset.py` (CC0/MIT/CC-BY SVG importer with `credits.json` provenance) + `scripts/test_physics_math.mjs` (11 unit tests).
+- [x] Automated QA diagnostics (`qa_report.json`) in `scripts/render.py` + `examples/v4-physics-playground.json`.
+
+## v0.3 — General Primitives-First Architecture
 - [x] 7 orthogonal `dump/primitives/` catalogs + machine-readable `registry-index.json` (zero scenario hardcoding).
 - [x] `packages/engine/primitives.js`: universal 2D scene graph, gradients, SVG paths, modifiers (`mirror`, `linear_array`, `radial_array`), and `point_instancer`.
 - [x] `packages/engine/dynamics.js`: `VerletCloth`, `FractalPath` (recursive midpoint displacement), `BeamRay`, `ShellDome`, `RigidDebris` (bouncing polygons).

@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "0.4.0",
+  "family": "math_and_physics",
+  "description": "Exact deterministic 2D physics, math, spline, noise, steering, CSG geometry, and Blender/OpenUSD field primitives implemented in packages/engine/physics.js, geometry_ops.js, and fields.js.",
+  "physicsSolvers": [
+    {
+      "id": "spring_damper",
+      "module": "packages/engine/physics.js",
+      "params": { "omega": 12.0, "zeta": 0.65 },
+      "formula": "x'' = -omega^2 * (x - target) - 2 * zeta * omega * x'",
+      "presets": {
+        "bouncy_pop": { "omega": 15, "zeta": 0.42 },
+        "snappy_ui": { "omega": 18, "zeta": 1.0 },
+        "heavy_camera": { "omega": 6, "zeta": 0.92 },
+        "soft_follow": { "omega": 9, "zeta": 0.78 }
+      },
+      "use": "Juicy pop-ins, camera lag, squash/stretch recovery, bobbing props, secondary jiggle."
+    },
+    {
+      "id": "ballistic_arc",
+      "module": "packages/engine/physics.js",
+      "formula": "vy = -sqrt(2*g*hUp); T = sqrt(2*hUp/g) + sqrt(2*hDown/g); vx = dx / T",
+      "use": "Exact launch velocity so thrown objects, arrows, balls, or leaping actors land DEAD-CENTER on target!"
+    },
+    {
+      "id": "pendulum",
+      "module": "packages/engine/physics.js",
+      "formula": "theta'' = -(g / L) * sin(theta) + torque",
+      "use": "Hanging lamps, chandeliers, swings, wrecking balls, bells, rope grabs, dangling signs."
+    },
+    {
+      "id": "circle_physics_world",
+      "module": "packages/engine/physics.js",
+      "laws": ["Newton 2nd law", "Restitution impulse resolution", "Linear momentum conservation (p = m*v)", "Floor/wall bounce & friction"],
+      "use": "Rolling/bouncing spheres, colliding props, falling boulders, juggling, billiard-style impacts."
+    },
+    {
+      "id": "boids_flock",
+      "module": "packages/engine/physics.js",
+      "rules": ["separation", "alignment", "cohesion", "soft boundary steering"],
+      "use": "Birds, drones, fish schools, embers swirling, insects, organic crowd drift."
+    },
+    {
+      "id": "center_of_mass_balance",
+      "module": "packages/engine/physics.js",
+      "use": "Checks if projected COM stays between foot_l and foot_r support base (with margin) for grounded poses."
+    }
+  ],
+  "mathAndNoise": [
+    { "id": "noise2D_fbm2D", "module": "packages/engine/physics.js", "use": "Deterministic ridges, clouds, wind turbulence, surface variation, organic motion drift." },
+    { "id": "catmull_rom_arclength", "module": "packages/engine/physics.js", "use": "Constant-speed motion along smooth curves (camera paths, thrown arcs, curved ribbons, roads)." },
+    { "id": "field_evaluator", "module": "packages/engine/fields.js", "kinds": ["constant", "linear_ramp", "sine_wave", "noise", "noise1d", "falloff"], "inspiredBy": "Blender Geometry Nodes Fields & OpenUSD Primvars" }
+  ],
+  "vectorCsgAndGeometry": [
+    { "id": "chaikin_smooth", "module": "packages/engine/geometry_ops.js", "use": "Turn sharp polygons/polylines into silky curved silhouettes (hills, smoke, shields, capes)." },
+    { "id": "offset_polygon", "module": "packages/engine/geometry_ops.js", "use": "Radial inset/outset around centroid (double-bordered signs, armor trim, nested halos)." },
+    { "id": "convex_hull", "module": "packages/engine/geometry_ops.js", "use": "Silhouette enclosure & tight collision hull." },
+    { "id": "boolean_cutout", "module": "packages/engine/primitives.js", "notes": "Compound path even-odd cutout (arches, donuts, windows, masks, keyholes)." },
+    { "id": "point_in_polygon", "module": "packages/engine/geometry_ops.js", "use": "Hit-testing, grounding, occlusion checks." }
+  ],
+  "referenceStandards": [
+    { "standard": "OpenUSD (UsdGeom)", "implementedAs": "group/xform -> shapes/Gprim -> point_instancer -> primvars (fields.js)" },
+    { "standard": "Blender Geometry Nodes", "implementedAs": "Non-destructive modifiers (mirror, linear_array, radial_array, smooth, offset, noise_jitter) + Fields" },
+    { "standard": "Paper.js 2D CSG", "implementedAs": "Chaikin smooth, offset, convex hull, even-odd boolean cutouts (geometry_ops.js + primitives.js)" },
+    { "standard": "VFXGen / SpatiaOS Procedura", "implementedAs": "Planner -> Build assets{} first -> Stage & render deterministic scene graph" },
+    { "standard": "blender-procedural-animation-skill", "implementedAs": "12 principles, IK, pre-baked physics settling, automated QA diagnostics (qa_report.json)" },
+    { "standard": "Open Asset Repos (Kenney/Lucide/Game-Icons/CMU)", "implementedAs": "scripts/import_svg_asset.py + scripts/bvh_to_stickit.py with credits.json logging" }
+  ]
+}

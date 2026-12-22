@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "0.4.0",
+  "meta": {
+    "title": "Physics, CSG & Boids Playground (v0.4)",
+    "logline": "Showcases exact ballistic trajectory, damped nonlinear pendulum, momentum-conserving rigid-circle collisions, boids flocking, Chaikin smoothed ridges, boolean cutout arch, and analytical spring-damper typography.",
+    "format": "mp4",
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "durationSec": 6.0,
+    "stepOnTwos": false,
+    "seed": 404
+  },
+  "world": {
+    "preset": "custom",
+    "lineStyle": "crisp_rim_lit",
+    "groundYRatio": 0.82
+  },
+  "layers": [
+    {
+      "id": "sky_and_csg",
+      "depth": 0,
+      "parallax": 0,
+      "nodes": [
+        { "type": "rect", "x": 640, "y": 360, "w": 1400, "h": 820, "fill": { "kind": "linear", "x0": 0, "y0": 0, "x1": 0, "y1": 1, "stops": [[0, "#0b1222"], [0.6, "#162447"], [1, "#1f3454"]] } },
+        { "type": "smooth_poly", "iterations": 3, "closed": true, "fill": "#0f192d", "points": [[-80, 620], [180, 400], [420, 480], [720, 350], [1020, 460], [1360, 390], [1360, 660]] },
+        {
+          "type": "cutout", "x": 640, "y": 465,
+          "outer": { "type": "rect", "w": 280, "h": 260 },
+          "holes": [{ "type": "circle", "x": 0, "y": 24, "r": 84 }],
+          "fill": "#1e293b", "stroke": "#38bdf8", "strokeWidth": 2.5
+        },
+        { "type": "rect", "x": 640, "y": 660, "w": 1400, "h": 150, "fill": "#090e18" },
+        { "type": "line", "x1": 0, "y1": 591, "x2": 1280, "y2": 591, "stroke": "#38f2ff", "strokeWidth": 2.5, "glowColor": "#38f2ff", "glowBlur": 12 }
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "observer",
+      "rig": "humanoid-15joint",
+      "heightPx": 185,
+      "color": "#f4f6fa",
+      "rimColor": "#38f2ff",
+      "tracks": [
+        { "motion": "gesture_oscillate", "startSec": 0.0, "durationSec": 6.0, "facing": "right", "startPos": [140, 0], "endPos": [140, 0], "params": { "joint": "hand_r", "freqHz": 1.2, "ampX": 0.06, "ampY": 0.06 } }
+      ]
+    }
+  ],
+  "physics": [
+    { "id": "flock", "type": "boids_flock", "count": 16, "bounds": [0, 70, 1280, 290], "maxSpeed": 210, "seed": 17, "color": "#bae6fd", "agentSize": 9 },
+    { "id": "lamp_pendulum", "type": "pendulum", "pivotX": 640, "pivotY": 0, "startDeg": 44, "length": 240, "gravity": 980, "damping": 0.997, "bobRadius": 22, "bobColor": "#fbbf24", "glowColor": "#f59e0b" },
+    { "id": "exact_lob", "type": "ballistic_arc", "start": [190, 460], "target": [1080, 586], "apexHeight": 230, "gravity": 820, "startSec": 0.4, "radius": 14, "color": "#38f2ff", "targetColor": "#f59e0b" },
+    {
+      "id": "colliders", "type": "circle_world", "gravity": 780, "yFloor": 590,
+      "bodies": [
+        { "id": "b1", "x": 380, "y": 240, "vx": 220, "vy": -80, "r": 24, "mass": 2.0, "restitution": 0.86, "color": "#ff2d8b" },
+        { "id": "b2", "x": 880, "y": 210, "vx": -190, "vy": -60, "r": 18, "mass": 1.0, "restitution": 0.90, "color": "#4ade80" },
+        { "id": "b3", "x": 620, "y": 180, "vx": 60, "vy": 0, "r": 20, "mass": 1.4, "restitution": 0.84, "color": "#f59e0b" }
+      ]
+    }
+  ],
+  "shots": [
+    { "id": "physics_wide", "startSec": 0.0, "durationSec": 6.0, "framing": "wide_action", "cameraMove": "locked_subtle_breath", "focusPos": [640, 360] }
+  ],
+  "overlays": [
+    { "type": "title", "text": "stick-it v0.4", "subtitle": "ballistics · pendulum · impulse collisions · boids · CSG cutout · fields", "startSec": 0.3, "endSec": 6.0, "holdToEnd": true, "spring": true, "xRatio": 0.5, "yRatio": 0.16, "color": "#ffffff", "glowColor": "#38f2ff" }
+  ],
+  "audio": { "enabled": false }
+}

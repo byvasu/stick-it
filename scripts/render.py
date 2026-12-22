@@ -94,6 +94,33 @@ def build_contact_sheet(frame_paths: list[Path], out_path: Path, cols: int = 4, 
     return out_path
 
 
+def build_qa_report(frame_paths: list[Path], out_path: Path) -> dict:
+    """Automated visual diagnostics (inspired by blender-procedural-animation-skill)."""
+    import numpy as np
+
+    samples = [frame_paths[0], frame_paths[len(frame_paths) // 2], frame_paths[-1]] if len(frame_paths) >= 3 else frame_paths
+    stats = []
+    prev_arr = None
+    motion_deltas = []
+    for p in samples:
+        arr = np.asarray(Image.open(p).convert("L"), dtype=np.float32)
+        mean_luma = float(arr.mean())
+        std_contrast = float(arr.std())
+        stats.append({"frame": p.name, "meanLuma": round(mean_luma, 2), "contrastStd": round(std_contrast, 2), "isBlank": std_contrast < 2.0})
+        if prev_arr is not None:
+            motion_deltas.append(round(float(np.abs(arr - prev_arr).mean()), 2))
+        prev_arr = arr
+
+    report = {
+        "frameCount": len(frame_paths),
+        "samples": stats,
+        "motionEnergyDeltas": motion_deltas,
+        "passed": all(not s["isBlank"] for s in stats) and (len(frame_paths) < 2 or max(motion_deltas or [1]) > 0.15),
+    }
+    out_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return report
+
+
 def cmd_doctor() -> int:
     browser = find_browser_exe()
     ff = find_ffmpeg()
@@ -185,9 +212,11 @@ def cmd_render(args: argparse.Namespace) -> int:
         encoding="utf-8",
     )
 
-    # Always generate QA contact sheet
+    # Always generate QA contact sheet + automated diagnostics report
     qa_path = build_contact_sheet(frame_paths, out_dir / "qa_contact_sheet.png")
+    qa_report = build_qa_report(frame_paths, out_dir / "qa_report.json")
     print(f"Saved QA contact sheet: {qa_path}")
+    print(f"QA report passed={qa_report['passed']} -> {out_dir / 'qa_report.json'}")
 
     fps = int(meta["fps"])
     if fmt == "mp4":

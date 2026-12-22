@@ -18,6 +18,14 @@ import {
   drawVerletCloth,
   stepRigidDebris,
 } from './dynamics.js';
+import {
+  BoidsFlock,
+  CirclePhysicsWorld,
+  Pendulum,
+  evalAnalyticalSpring,
+  sampleBallistic,
+  solveBallisticArc,
+} from './physics.js';
 
 function evalActorTrackState(actor, t, clipRegistry) {
   const tracks = actor.tracks || [];
@@ -207,6 +215,28 @@ export function bakeScene(scene, clipRegistry = {}) {
     }
   }
 
+  // Initialize v0.4 deterministic physics simulations (pendulum, circle_world, boids_flock, ballistic_arc)
+  const physSims = (scene.physics || []).map((spec, idx) => {
+    const id = spec.id || `phys_${idx}`;
+    if (spec.type === 'pendulum') {
+      return { id, spec, sim: new Pendulum(((spec.startDeg ?? 48) * Math.PI) / 180, { length: spec.length ?? 180, gravity: spec.gravity ?? 980, damping: spec.damping ?? 0.996 }) };
+    }
+    if (spec.type === 'circle_world') {
+      const cw = new CirclePhysicsWorld({ gravity: spec.gravity ?? 980, bounds: { xMin: spec.xMin ?? 40, xMax: spec.xMax ?? w - 40, yFloor: spec.yFloor ?? groundY } });
+      for (const b of spec.bodies || []) cw.addBody(b);
+      return { id, spec, sim: cw };
+    }
+    if (spec.type === 'boids_flock') {
+      return { id, spec, sim: new BoidsFlock(spec.count ?? 14, { bounds: spec.bounds || [0, 40, w, groundY * 0.5], maxSpeed: spec.maxSpeed ?? 190, seed: spec.seed ?? 42 }) };
+    }
+    if (spec.type === 'ballistic_arc') {
+      const start = { x: spec.start[0], y: spec.start[1] };
+      const target = { x: spec.target[0], y: spec.target[1] };
+      return { id, spec, start, target, sol: solveBallisticArc(start, target, spec.apexHeight ?? 160, spec.gravity ?? 980) };
+    }
+    return null;
+  }).filter(Boolean);
+
   const dt = 1 / fps;
   const particles = [];
   let trauma = 0;
@@ -315,6 +345,34 @@ export function bakeScene(scene, clipRegistry = {}) {
 
     stepParticles(particles, dt);
 
+    // Step v0.4 physics sims & capture pure immutable snapshots
+    const physSnaps = [];
+    for (const ps of physSims) {
+      if (ps.spec.type === 'pendulum') {
+        ps.sim.step(dt);
+        physSnaps.push({ type: 'pendulum', spec: ps.spec, bob: ps.sim.bobPos(ps.spec.pivotX ?? w * 0.5, ps.spec.pivotY ?? 0) });
+      } else if (ps.spec.type === 'circle_world') {
+        for (let k = 0; k < 2; k++) ps.sim.step(dt / 2);
+        physSnaps.push({ type: 'circle_world', spec: ps.spec, bodies: ps.sim.snapshot() });
+      } else if (ps.spec.type === 'boids_flock') {
+        ps.sim.step(dt);
+        physSnaps.push({ type: 'boids_flock', spec: ps.spec, agents: ps.sim.snapshot() });
+      } else if (ps.spec.type === 'ballistic_arc') {
+        const launch = ps.spec.startSec ?? 0;
+        if (t >= launch && t <= launch + ps.sol.flightTime + 0.4) {
+          const lt = clamp(t - launch, 0, ps.sol.flightTime);
+          physSnaps.push({
+            type: 'ballistic_arc',
+            spec: ps.spec,
+            pos: sampleBallistic(ps.start, ps.sol, lt),
+            target: ps.target,
+            start: ps.start,
+            sol: ps.sol,
+          });
+        }
+      }
+    }
+
     const shot = resolveShot(scene.shots, t);
     const focusActor = actorSnapshots.find((a) => a.id === shot.focusActor) || actorSnapshots.find((a) => !a.id.includes('_')) || actorSnapshots[0];
     const focusX = shot.focusPos ? shot.focusPos[0] : (focusActor?.x ?? w * 0.5);
@@ -334,6 +392,7 @@ export function bakeScene(scene, clipRegistry = {}) {
       actors: actorSnapshots,
       particles: particles.map((p) => ({ ...p })),
       debris: debrisSnaps,
+      physics: physSnaps,
       speedLinesAmt,
       invertFlash,
       whiteFlash,
@@ -545,6 +604,82 @@ function drawActor(ctx, actorSnap, assets, camX, groundY, lineStyle, t, frameIdx
   }
 }
 
+function drawPhysicsSnaps(ctx, physSnaps = [], camX = 0) {
+  for (const ps of physSnaps) {
+    if (ps.type === 'pendulum') {
+      const px = (ps.spec.pivotX ?? 640) - camX;
+      const py = ps.spec.pivotY ?? 0;
+      const bx = ps.bob.x - camX;
+      const by = ps.bob.y;
+      ctx.save();
+      ctx.strokeStyle = ps.spec.cableColor || '#94a3b8';
+      ctx.lineWidth = ps.spec.cableWidth ?? 3;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.fillStyle = ps.spec.bobColor || '#f59e0b';
+      if (ps.spec.glowColor) { ctx.shadowColor = ps.spec.glowColor; ctx.shadowBlur = 26; }
+      ctx.beginPath(); ctx.arc(bx, by, ps.spec.bobRadius ?? 24, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (ps.type === 'circle_world') {
+      for (const b of ps.bodies) {
+        ctx.save();
+        ctx.fillStyle = b.color;
+        ctx.shadowColor = b.color;
+        ctx.shadowBlur = 12;
+        ctx.beginPath(); ctx.arc(b.x - camX, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else if (ps.type === 'boids_flock') {
+      ctx.save();
+      ctx.fillStyle = ps.spec.color || '#e2e8f0';
+      for (const a of ps.agents) {
+        ctx.save();
+        ctx.translate(a.x - camX, a.y);
+        ctx.rotate((a.angleDeg * Math.PI) / 180);
+        const s = ps.spec.agentSize ?? 8;
+        ctx.beginPath();
+        ctx.moveTo(s * 1.4, 0);
+        ctx.lineTo(-s, -s * 0.7);
+        ctx.lineTo(-s * 0.5, 0);
+        ctx.lineTo(-s, s * 0.7);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    } else if (ps.type === 'ballistic_arc') {
+      // Optional dashed preview trajectory
+      if (ps.spec.showTrail !== false) {
+        ctx.save();
+        ctx.strokeStyle = ps.spec.trailColor || 'rgba(56,242,255,0.35)';
+        ctx.setLineDash([6, 8]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let k = 0; k <= 24; k++) {
+          const pt = sampleBallistic(ps.start, ps.sol, (k / 24) * ps.sol.flightTime);
+          if (k === 0) ctx.moveTo(pt.x - camX, pt.y); else ctx.lineTo(pt.x - camX, pt.y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+      // Target marker
+      ctx.save();
+      ctx.strokeStyle = ps.spec.targetColor || '#f59e0b';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(ps.target.x - camX, ps.target.y, 24, 7, 0, 0, Math.PI * 2); ctx.stroke();
+      // Projectile orb
+      ctx.fillStyle = ps.spec.color || '#38f2ff';
+      ctx.shadowColor = ps.spec.color || '#38f2ff';
+      ctx.shadowBlur = 22;
+      ctx.beginPath(); ctx.arc(ps.pos.x - camX, ps.pos.y, ps.spec.radius ?? 14, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+}
+
 function drawDynamicFx(ctx, scene, frame, camX, t) {
   for (const fx of scene.fx || []) {
     if (fx.startSec != null && t < fx.startSec) continue;
@@ -645,7 +780,10 @@ function drawOverlayItem(ctx, ov, w, h, t) {
     ctx.font = ov.font || `900 ${Math.round(h * 0.105)}px "Segoe UI", system-ui, sans-serif`;
     if (ov.glowColor) { ctx.shadowColor = ov.glowColor; ctx.shadowBlur = 28; }
     ctx.fillStyle = ov.color || '#ffffff';
-    const oy = h * (ov.yRatio ?? 0.32) + (1 - ease('expo_out', localU)) * 22;
+    const lift = ov.spring
+      ? evalAnalyticalSpring(t - ov.startSec, 34, 0, { omega: 14, zeta: 0.45 })
+      : (1 - ease('expo_out', localU)) * 22;
+    const oy = h * (ov.yRatio ?? 0.32) + lift;
     ctx.fillText(ov.text || '', w * (ov.xRatio ?? 0.5), oy);
     if (ov.subtitle) {
       ctx.shadowBlur = 0;
@@ -713,7 +851,8 @@ export function renderFrame(ctx, baked, frameIdx, options = {}) {
     ctx.restore();
   }
 
-  // 5. Dynamic VFX & particles
+  // 5. Dynamic VFX, physics & particles
+  drawPhysicsSnaps(ctx, f.physics, cam.camX);
   drawDynamicFx(ctx, scene, f, cam.camX, f.t);
   drawParticles(ctx, f.particles, cam.camX);
   drawSpeedLines(ctx, w, h, f.speedLinesAmt, f.t);

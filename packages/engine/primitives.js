@@ -3,6 +3,8 @@
 // Zero scenario-specific code — builds ANY object, prop, architecture, UI, or crowd on demand.
 
 import { createRng, lerp } from './math.js';
+import { chaikinSmooth, offsetPolygon } from './geometry_ops.js';
+import { applyPrimvars } from './fields.js';
 
 export function resolveFill(ctx, fill, w = 100, h = 100) {
   if (!fill) return null;
@@ -299,6 +301,44 @@ function drawShape(ctx, node, assets, t, frameIdx) {
       if (target) drawNode(ctx, target, assets, t, frameIdx);
       break;
     }
+    case 'cutout': {
+      // Paper.js-style boolean subtraction via Canvas even-odd compound path!
+      ctx.beginPath();
+      const outer = node.outer || { type: 'rect', w: 200, h: 200 };
+      const addSub = (s) => {
+        const sx = s.x ?? 0, sy = s.y ?? 0;
+        if (s.type === 'rect') {
+          const rw = s.w ?? 100, rh = s.h ?? 100;
+          ctx.rect(sx - rw / 2, sy - rh / 2, rw, rh);
+        } else if (s.type === 'circle') {
+          ctx.moveTo(sx + (s.r ?? 30), sy);
+          ctx.arc(sx, sy, s.r ?? 30, 0, Math.PI * 2);
+        } else if (s.type === 'polygon' && Array.isArray(s.points) && s.points.length >= 2) {
+          ctx.moveTo(sx + s.points[0][0], sy + s.points[0][1]);
+          for (let i = 1; i < s.points.length; i++) ctx.lineTo(sx + s.points[i][0], sy + s.points[i][1]);
+          ctx.closePath();
+        }
+      };
+      addSub(outer);
+      for (const hole of node.holes || []) addSub(hole);
+      if (node.glowColor) { ctx.shadowColor = node.glowColor; ctx.shadowBlur = node.glowBlur ?? 16; }
+      if (node.fill) { ctx.fillStyle = resolveFill(ctx, node.fill, outer.w ?? 200, outer.h ?? 200); ctx.fill('evenodd'); }
+      if (node.stroke) { ctx.strokeStyle = node.stroke; ctx.lineWidth = node.strokeWidth ?? 2; ctx.stroke(); }
+      ctx.shadowBlur = 0;
+      break;
+    }
+    case 'smooth_poly': {
+      const raw = node.points || [];
+      if (raw.length < 3) break;
+      const pts = chaikinSmooth(raw, node.iterations ?? 2, node.closed !== false);
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      if (node.closed !== false) ctx.closePath();
+      applyPaint(ctx, node, 200, 200);
+      break;
+    }
+    case 'xform':
     case 'group': {
       const children = [...(node.children || [])].sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0));
       for (const ch of children) drawNode(ctx, ch, assets, t, frameIdx);
@@ -354,6 +394,12 @@ function drawSingleWithModifiers(ctx, node, assets, t, frameIdx) {
       drawSingleWithModifiers(ctx, restNode, assets, t, frameIdx);
       ctx.restore();
     }
+  } else if (mod.id === 'smooth' && Array.isArray(restNode.points)) {
+    drawSingleWithModifiers(ctx, { ...restNode, points: chaikinSmooth(restNode.points, mod.iterations ?? 2, restNode.closed !== false) }, assets, t, frameIdx);
+  } else if (mod.id === 'offset' && Array.isArray(restNode.points)) {
+    drawSingleWithModifiers(ctx, { ...restNode, points: offsetPolygon(restNode.points, mod.deltaPx ?? 8) }, assets, t, frameIdx);
+  } else if (mod.id === 'noise_jitter') {
+    drawSingleWithModifiers(ctx, { ...restNode, lineBoil: mod.ampPx ?? 2.5 }, assets, t, frameIdx);
   } else {
     drawSingleWithModifiers(ctx, restNode, assets, t, frameIdx);
   }
@@ -410,20 +456,18 @@ export function expandInstancer(inst) {
   const palette = inst.colorPalette || [];
   const results = [];
 
+  const rawResults = [];
   if (pattern === 'explicit_points' && Array.isArray(inst.points)) {
     for (let i = 0; i < inst.points.length; i++) {
       const [px, py] = inst.points[i];
-      results.push({
+      rawResults.push({
         x: px, y: py,
         scale: lerp(sMin, sMax, rng()),
         phaseOffset: rng() * (inst.phaseJitter ?? 1.0),
         color: palette.length ? palette[i % palette.length] : null,
       });
     }
-    return results;
-  }
-
-  if (pattern === 'grid') {
+  } else if (pattern === 'grid') {
     const cols = inst.cols ?? Math.ceil(Math.sqrt(count * 2));
     const rows = Math.ceil(count / cols);
     let idx = 0;
@@ -431,7 +475,7 @@ export function expandInstancer(inst) {
       for (let c = 0; c < cols && idx < count; c++, idx++) {
         const u = cols > 1 ? c / (cols - 1) : 0.5;
         const v = rows > 1 ? r / (rows - 1) : 0.5;
-        results.push({
+        rawResults.push({
           x: lerp(x0, x1, u) + (rng() - 0.5) * (inst.xJitter ?? 14),
           y: lerp(y0, y1, v) + (rng() - 0.5) * (inst.yJitter ?? 6),
           scale: lerp(0.86, 1.08, v) * lerp(sMin, sMax, rng()),
@@ -440,20 +484,21 @@ export function expandInstancer(inst) {
         });
       }
     }
-    return results;
+  } else {
+    for (let i = 0; i < count; i++) {
+      const u = count > 1 ? i / (count - 1) : 0.5;
+      const x = pattern === 'scatter_rect' ? lerp(x0, x1, rng()) : lerp(x0, x1, u) + (rng() - 0.5) * (inst.xJitter ?? 10);
+      const y = pattern === 'scatter_rect' ? lerp(y0, y1, rng()) : lerp(y0, y1, rng()) + (rng() - 0.5) * (inst.yJitter ?? 0);
+      rawResults.push({
+        x, y,
+        scale: lerp(sMin, sMax, rng()),
+        phaseOffset: rng() * (inst.phaseJitter ?? 1.0),
+        color: palette.length ? palette[Math.floor(rng() * palette.length)] : null,
+      });
+    }
   }
-
-  // Default: 'row' or 'scatter_rect'
-  for (let i = 0; i < count; i++) {
-    const u = count > 1 ? i / (count - 1) : 0.5;
-    const x = pattern === 'scatter_rect' ? lerp(x0, x1, rng()) : lerp(x0, x1, u) + (rng() - 0.5) * (inst.xJitter ?? 10);
-    const y = pattern === 'scatter_rect' ? lerp(y0, y1, rng()) : lerp(y0, y1, rng()) + (rng() - 0.5) * (inst.yJitter ?? 0);
-    results.push({
-      x, y,
-      scale: lerp(sMin, sMax, rng()),
-      phaseOffset: rng() * (inst.phaseJitter ?? 1.0),
-      color: palette.length ? palette[Math.floor(rng() * palette.length)] : null,
-    });
-  }
-  return results;
+  if (!inst.primvars) return rawResults;
+  return rawResults.map((rec, i) =>
+    applyPrimvars(rec, inst.primvars, { i, count: rawResults.length, u: rawResults.length > 1 ? i / (rawResults.length - 1) : 0, x: rec.x, y: rec.y, seed: inst.seed ?? 42 })
+  );
 }

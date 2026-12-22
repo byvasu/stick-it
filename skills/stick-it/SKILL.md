@@ -39,10 +39,15 @@ Read `dump/primitives/registry-index.json` and the orthogonal primitive catalogs
 - `rig-and-sockets.json` — universal sockets (`head`, `face`, `neck`, `chest`, `back`, `pelvis`, `hand_l/r`, `foot_l/r`, `ground_under`) & proportion presets
 - `motion-atoms.json` — parameterized atoms (`locomote`, `speak_pulse`, `crowd_cheer`, `gesture_oscillate`, `recoil_impulse`, `pose_hold`, `sit_rest`, `keyframe_track`, `bvh_clip`)
 - `audio-atoms.json` — composable synth graph primitives (`sources`, `filters`, `envelopes`, `repeat`)
+- `math-and-physics.json` — deterministic springs, ballistics, pendulums, impulse collisions, boids, fBM noise, arc-length splines, CSG cutout/smooth/offset & Fields/Primvars
 - `cinematography.json` — framing, camera moves, transitions, overlays
 
 Optional online references (`dump/datasets/open-sources.json`):
-- For complex silhouettes, import CC0/CC-BY SVGs (`svg_path` node) or convert real `.bvh` mocap (`scripts/bvh_to_stickit.py`). Cache locally under `<output-dir>/assets/` and record license attribution in `credits.json`. Never fetch URLs during capture.
+- For complex silhouettes, import CC0/CC-BY SVGs (`scripts/import_svg_asset.py` → `svg_path` node) or convert real `.bvh` mocap (`scripts/bvh_to_stickit.py`). Cache locally under `<output-dir>/assets/` and record license attribution in `credits.json`. Never fetch URLs during capture.
+
+Physics & math layer (`packages/engine/physics.js`, `geometry_ops.js`, `fields.js`):
+- Use `scene.physics[]` for `pendulum`, `ballistic_arc` (exact target hit), `circle_world` (momentum-conserving collisions), and `boids_flock` steering!
+- Use `cutout` (boolean even-odd holes), `smooth_poly` (Chaikin curves), `xform`, and `primvars` (Fields) for rich vector assets!
 
 ### 3. STAGE, CHOREOGRAPH & RENDER
 Write `<output-dir>/scene.json` with `assets{}`, `layers[]`, `actors[]`, `actorGroups[]`, `fx[]`, `syncMarkers[]`, `shots[]`, `overlays[]`, and `audio.patches{}` — then render:

@@ -13,21 +13,16 @@ When a user asks (even *without* typing a slash command):
 
 ---
 
-## Status: v0.3 — Primitives-First Scene Graph & General Asset Engine
+## Status: v0.4 — Physics, Math, Vector CSG, Fields & Automated QA
 
-`stick-it` has **zero scenario bias**: no hardcoded heroes, weapons, or scene templates. Just like **OpenUSD**, **Blender Geometry Nodes**, and **Paper.js**, it ships **7 orthogonal primitive families** so the AI IDE improvises *any* scene (press conference, war rally, cooking show, concert, courtroom, explainer, or storm clash) by **building reusable assets first, then staging and shooting them**:
+`stick-it` adopts the core ideas of **OpenUSD (`UsdGeom`)**, **Blender Geometry Nodes**, **Paper.js 2D CSG**, **VFXGen / Procedura**, **`blender-procedural-animation-skill`**, and open asset repos (**Kenney / Lucide / Game-Icons / CMU MoCap**) — with **zero scenario bias**:
 
-1. **7-family Primitive Catalog (`dump/primitives/`)** — indexed by [`registry-index.json`](dump/primitives/registry-index.json):
-   - `geometry.json` (17 vector shapes, modifiers: `mirror`/`linear_array`/`radial_array`, `point_instancer`)
-   - `materials-and-light.json` (gradients, 2-pass rim light, light cones, glows, shadows, fog, blend modes, 10 mood palettes)
-   - `dynamics.json` (`verlet_chain`, `verlet_cloth`, `particle_emitter`, `fractal_path`, `beam_ray`, `shell_dome`, `smear_sweep`, `rigid_debris`, `weather_field`, `speed_lines`, `shockwave_ring`)
-   - `rig-and-sockets.json` (universal articulated rig, 13 named sockets, 4 proportion presets, `actorGroups` crowd instancing)
-   - `motion-atoms.json` (13 parameterized motor atoms incl. `keyframe_track` + `sync_marker` + 12 principles)
-   - `audio-atoms.json` (composable synth graph: oscillators, noise colors, filters, envelopes, `repeat` crowd/applause/shutter bursts)
-   - `cinematography.json` (framings, camera moves, transitions, `lower_third`, `speech_bubble`, `title`)
-2. **Modular Engine (`packages/engine/`)** — `primitives.js`, `dynamics.js`, socket-aware `rig.js`, atom-powered `motions.js`, unified scene-graph `renderer.js`, and interactive `player.html` (100% backwards-compatible with v0.2 scenes!).
-3. **Composable CC0 Foley Engine (`scripts/foley_synth.py`)** — evaluates arbitrary `audio.patches{}` graphs directly from `scene.json`.
-4. **Developer Extension Guide & Contract Validator** — [`docs/extending-stick-it.md`](docs/extending-stick-it.md) + `scripts/validate.py` so future devs extend `stick-it` without breaking anything.
+1. **8-family Primitive Catalog (`dump/primitives/`)** — indexed by [`registry-index.json`](dump/primitives/registry-index.json), now including [`math-and-physics.json`](dump/primitives/math-and-physics.json).
+2. **Real 2D Physics & Math Engine (`packages/engine/physics.js`)** — analytical & numerical **spring-dampers**, exact **ballistic trajectory solver**, damped nonlinear **pendulum**, momentum-conserving **2D rigid-circle collisions**, **boids flocking/steering**, **2D fBM noise**, **arc-length Catmull-Rom splines**, and **center-of-mass balance check** (verified by `node scripts/test_physics_math.mjs`).
+3. **2D Vector CSG & Fields (`geometry_ops.js`, `fields.js`, `primitives.js`)** — Chaikin curve smoothing (`smooth_poly`), radial polygon offset, convex hull, point-in-polygon, **boolean even-odd `cutout`**, OpenUSD-style `xform` & `primvars` fields.
+4. **Open Asset Importers (`scripts/`)** — `import_svg_asset.py` (CC0/MIT/CC-BY SVGs → `stick-it` socket assets + `credits.json`) and `bvh_to_stickit.py` (3D BVH mocap → 2D clips).
+5. **Automated QA Diagnostics (`scripts/render.py`)** — writes `qa_report.json` (luminance, contrast, blank-frame & motion-energy checks) alongside `qa_contact_sheet.png`.
+6. **Docs:** [`docs/math-and-physics-guide.md`](docs/math-and-physics-guide.md) & [`docs/extending-stick-it.md`](docs/extending-stick-it.md).
 
 ---
 
