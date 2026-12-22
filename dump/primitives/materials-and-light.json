@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "0.3.0",
+  "family": "materials_and_light",
+  "description": "Reusable surface fills, lighting rigs, atmospheric layers, compositing blend modes, and color harmony generators.",
+  "fills": [
+    { "id": "solid", "format": "#rrggbb or rgba()" },
+    { "id": "linear_gradient", "format": { "kind": "linear", "x0": 0, "y0": 0, "x1": 0, "y1": 1, "stops": [[0, "#111"], [1, "#333"]] } },
+    { "id": "radial_gradient", "format": { "kind": "radial", "cx": 0.5, "cy": 0.5, "r": 0.5, "stops": [[0, "#fff"], [1, "rgba(255,255,255,0)"]] } }
+  ],
+  "lightingPrimitives": [
+    { "id": "sky_gradient", "role": "Full-frame atmospheric backdrop with 2–4 stops." },
+    { "id": "directional_rim", "role": "2-pass unified silhouette rim stroke offset opposite primary light (no internal joint cuts)." },
+    { "id": "light_cone", "role": "Volumetric spotlight, lamp beam, window shaft, helicopter searchlight, or stage wash." },
+    { "id": "radial_glow", "role": "Soft halo for moons, suns, bulbs, explosions, cameras, monitors, portals, or energy cores." },
+    { "id": "ground_shadow", "role": "Elliptical contact shadow strictly locked to groundY, fading & shrinking by air distance." },
+    { "id": "reflection_plane", "role": "Subtle horizontal shimmer streaks for wet pavement, marble stage, glass floor, or water." },
+    { "id": "fog_band", "role": "Translucent depth-separation band between parallax planes." },
+    { "id": "god_rays", "role": "Angled translucent light shafts across sky/interior dust." },
+    { "id": "vignette", "role": "Radial edge darkening pulling viewer eye toward focal staging zone." },
+    { "id": "paper_grain", "role": "Subtle warm/cool texture speckles for editorial, sketchbook, or film looks." },
+    { "id": "flash_invert", "role": "1–2 frame difference-blend inversion or white flash accentuating peak climax/shutter/impact." }
+  ],
+  "blendModes": ["source-over", "lighter", "screen", "multiply", "overlay", "difference"],
+  "lineStyles": [
+    { "id": "clean_flat", "notes": "Uniform crisp strokes, minimal glow — modern editorial/explainer." },
+    { "id": "crisp_rim_lit", "notes": "2-pass silhouette with bright rim offset opposite light — dramatic/cinematic." },
+    { "id": "crisp_silhouette", "notes": "Pure high-contrast dark shape on luminous horizon band." },
+    { "id": "rough_boil", "notes": "Deterministic 2–3px jitter re-seeded every 3 frames — hand-drawn sketchbook/whiteboard." },
+    { "id": "ink_brush", "notes": "Tapered high-contrast strokes with soft atmospheric fog." },
+    { "id": "bold_vector", "notes": "Thick geometric strokes, graphic poster aesthetic." }
+  ],
+  "colorHarmonyRules": [
+    { "id": "figure_ground_contrast", "rule": "Keep actor luminance distance >= 40% from the immediate background band behind the silhouette." },
+    { "id": "60_30_10", "rule": "60% dominant environment tone, 30% secondary mid-ground/structure tone, 10% vivid accent (focal actor/prop/FX)." },
+    { "id": "depth_haze", "rule": "Shift far parallax layers closer to the horizon glow color and reduce contrast so foreground pops." },
+    { "id": "back_limb_separation", "rule": "Tint rear limbs 15–25% toward midtone on light actors so crossed poses never tangle." }
+  ],
+  "moodPaletteSeeds": [
+    { "id": "midnight_electric", "bg": ["#050814", "#111633", "#2a123b"], "ground": "#090c14", "actor": "#070a12", "rim": "#38f2ff", "accent": "#ff2d8b" },
+    { "id": "golden_dusk", "bg": ["#1d1c42", "#6e3456", "#f48c55"], "ground": "#181322", "actor": "#0e0a15", "rim": "#ffd584", "accent": "#ff5a3c" },
+    { "id": "storm_slate", "bg": ["#06101c", "#112233", "#1d303c"], "ground": "#0b1118", "actor": "#0d131a", "rim": "#6ee7ff", "accent": "#ef4444" },
+    { "id": "broadcast_stage", "bg": ["#0c1528", "#172a4f", "#0d1b36"], "ground": "#101726", "actor": "#f4f6fa", "rim": "#7cc4ff", "accent": "#f59e0b" },
+    { "id": "warm_studio", "bg": ["#0f1423", "#182038", "#232b45"], "ground": "#131622", "actor": "#f2ede4", "rim": "#ffcf7d", "accent": "#ff7052" },
+    { "id": "mist_ink", "bg": ["#e3ebe4", "#c6d6cd", "#8fae9f"], "ground": "#222d29", "actor": "#111614", "rim": "#eef5f0", "accent": "#c93b2b" },
+    { "id": "paper_cream", "bg": ["#fbf7ef", "#f6f0e3", "#ece2cd"], "ground": "#dfd4bc", "actor": "#1c1b18", "rim": null, "accent": "#e04f33" },
+    { "id": "crimson_desert", "bg": ["#361a2b", "#963b3e", "#f2a154"], "ground": "#240f12", "actor": "#14080a", "rim": "#ffd166", "accent": "#ff5d47" },
+    { "id": "alpine_snow", "bg": ["#162436", "#375270", "#93adc4"], "ground": "#e2ebf3", "actor": "#111820", "rim": "#dcebf7", "accent": "#d93829" },
+    { "id": "editorial_void", "bg": ["#0a0b10", "#12151f", "#1a1d2a"], "ground": "#0b0c12", "actor": "#f7f7f5", "rim": "#ff6b2b", "accent": "#ff6b2b" }
+  ]
+}

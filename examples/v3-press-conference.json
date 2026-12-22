@@ -1,0 +1,192 @@
+{
+  "schemaVersion": "0.3.0",
+  "meta": {
+    "title": "Press Conference & Rally (Primitives Demo)",
+    "logline": "Built 100% from general stick-it v0.3 primitives: instanced crowd, podium & mics, volumetric spotlights, broadcast lower-third, camera flashes, and synthesized applause/shutters.",
+    "format": "mp4",
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "durationSec": 8.0,
+    "stepOnTwos": false,
+    "seed": 303
+  },
+  "world": {
+    "preset": "custom",
+    "lineStyle": "crisp_rim_lit",
+    "groundYRatio": 0.78
+  },
+  "assets": {
+    "neck_tie": {
+      "type": "group",
+      "children": [
+        { "type": "polygon", "points": [[-5, 2], [5, 2], [7, 46], [0, 56], [-7, 46]], "fill": "#e11d48" },
+        { "type": "polygon", "points": [[-7, -2], [7, -2], [5, 8], [-5, 8]], "fill": "#be123c" }
+      ]
+    },
+    "podium": {
+      "type": "group",
+      "children": [
+        { "type": "rect", "x": 0, "y": -56, "w": 92, "h": 112, "fill": { "kind": "linear", "x0": 0, "y0": 0, "x1": 1, "y1": 0, "stops": [[0, "#1e293b"], [0.5, "#334155"], [1, "#0f172a"]] }, "stroke": "#475569", "strokeWidth": 2 },
+        { "type": "rounded_rect", "x": 0, "y": -118, "w": 116, "h": 16, "r": 5, "fill": "#475569" },
+        { "type": "circle", "x": 0, "y": -68, "r": 22, "fill": "#f59e0b", "stroke": "#fef3c7", "strokeWidth": 2.5 },
+        { "type": "star", "x": 0, "y": -68, "spikes": 5, "rOuter": 12, "rInner": 5, "fill": "#0f172a" },
+        { "type": "line", "x1": -20, "y1": -120, "x2": -8, "y2": -146, "stroke": "#cbd5e1", "strokeWidth": 4 },
+        { "type": "circle", "x": -6, "y": -149, "r": 6, "fill": "#0f172a", "stroke": "#94a3b8", "strokeWidth": 2 },
+        { "type": "line", "x1": 22, "y1": -120, "x2": 10, "y2": -144, "stroke": "#cbd5e1", "strokeWidth": 4 },
+        { "type": "circle", "x": 8, "y": -147, "r": 6, "fill": "#0f172a", "stroke": "#94a3b8", "strokeWidth": 2 }
+      ]
+    },
+    "banner_pole": {
+      "type": "group",
+      "children": [
+        { "type": "line", "x1": 0, "y1": 0, "x2": 0, "y2": -320, "stroke": "#94a3b8", "strokeWidth": 6 },
+        { "type": "polygon", "points": [[0, -315], [108, -285], [0, -252]], "fill": "#f59e0b", "anim": { "swayDeg": 4, "swayHz": 0.9 } }
+      ]
+    }
+  },
+  "layers": [
+    {
+      "id": "backdrop",
+      "depth": 0,
+      "parallax": 0,
+      "nodes": [
+        { "type": "rect", "x": 640, "y": 360, "w": 1400, "h": 820, "fill": { "kind": "linear", "x0": 0, "y0": 0, "x1": 0, "y1": 1, "stops": [[0, "#081020"], [0.6, "#14274a"], [1, "#0b1426"]] } },
+        {
+          "type": "rect", "x": 120, "y": 290, "w": 56, "h": 560, "fill": "rgba(148,180,225,0.08)",
+          "modifiers": [{ "id": "linear_array", "count": 7, "dx": 170, "dy": 0 }]
+        },
+        { "type": "light_cone", "x": 380, "y": -20, "topW": 36, "botW": 340, "h": 620, "color": "rgba(255,220,145,0.22)" },
+        { "type": "light_cone", "x": 920, "y": -20, "topW": 36, "botW": 420, "h": 620, "color": "rgba(120,195,255,0.16)" },
+        { "type": "rect", "x": 640, "y": 650, "w": 1400, "h": 220, "fill": "#0d1322" },
+        { "type": "rect", "x": 340, "y": 562, "w": 460, "h": 14, "fill": "#334155" },
+        { "type": "asset_ref", "ref": "banner_pole", "x": 160, "y": 560 },
+        { "type": "asset_ref", "ref": "banner_pole", "x": 520, "y": 560, "scaleX": -1 }
+      ]
+    },
+    {
+      "id": "podium_fg",
+      "depth": 2,
+      "parallax": 1.0,
+      "nodes": [
+        { "type": "asset_ref", "ref": "podium", "x": 368, "y": 562 }
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "speaker",
+      "name": "Speaker",
+      "rig": "humanoid-15joint",
+      "proportions": "heroic_broad",
+      "heightPx": 238,
+      "color": "#f4f6fa",
+      "rimColor": "#ffd584",
+      "accentColor": "#f59e0b",
+      "attachments": [
+        { "socket": "neck", "asset": "neck_tie", "layer": "front", "offsetX": 0.02, "offsetY": 0.0 }
+      ],
+      "tracks": [
+        { "motion": "speak_pulse", "startSec": 0.0, "durationSec": 4.4, "facing": "right", "startPos": [328, 0], "endPos": [328, 0], "params": { "cadenceHz": 2.3, "emphasisAmp": 0.12 } },
+        { "motion": "crowd_cheer", "startSec": 4.4, "durationSec": 3.6, "blendInSec": 0.25, "facing": "right", "startPos": [328, 0], "endPos": [328, 0], "params": { "hopAmp": 0.025, "freqHz": 1.4, "armStyle": "raise" } }
+      ]
+    }
+  ],
+  "actorGroups": [
+    {
+      "id": "crowd_front",
+      "pattern": "grid",
+      "count": 10,
+      "cols": 5,
+      "bounds": [640, 560, 1140, 610],
+      "scaleRange": [0.72, 0.88],
+      "xJitter": 18,
+      "yJitter": 6,
+      "phaseJitter": 1.8,
+      "seed": 99,
+      "facing": "left",
+      "colorPalette": ["#cbd5e1", "#94a3b8", "#e2e8f0", "#64748b"],
+      "prototype": {
+        "heightPx": 215,
+        "rimColor": "#60a5fa",
+        "defaultMotion": "crowd_cheer",
+        "defaultMotionParams": { "hopAmp": 0.045, "freqHz": 2.4, "armStyle": "clap" }
+      }
+    }
+  ],
+  "fx": [
+    { "type": "flash_radial", "x": 740, "y": 465, "radius": 130, "color": "#e0f2fe", "startSec": 1.2, "endSec": 1.45, "alpha": 0.95 },
+    { "type": "flash_radial", "x": 960, "y": 455, "radius": 145, "color": "#ffffff", "startSec": 2.6, "endSec": 2.85, "alpha": 0.95 },
+    { "type": "flash_radial", "x": 820, "y": 470, "radius": 150, "color": "#bae6fd", "startSec": 4.8, "endSec": 5.05, "alpha": 0.95 },
+    { "type": "flash_radial", "x": 1050, "y": 460, "radius": 140, "color": "#ffffff", "startSec": 5.4, "endSec": 5.65, "alpha": 0.95 }
+  ],
+  "syncMarkers": [
+    { "id": "mic_tap_1", "time": 0.35, "sfx": "mic_tap", "sfxGain": 0.72 },
+    { "id": "flash_1", "time": 1.20, "sfx": "camera_shutter", "sfxGain": 0.65 },
+    { "id": "flash_2", "time": 2.60, "sfx": "camera_shutter", "sfxGain": 0.70 },
+    { "id": "applause", "time": 4.40, "sfx": "applause_burst", "sfxGain": 0.90 },
+    { "id": "flash_3", "time": 4.80, "sfx": "camera_shutter", "sfxGain": 0.65 },
+    { "id": "flash_4", "time": 5.40, "sfx": "camera_shutter", "sfxGain": 0.68 }
+  ],
+  "shots": [
+    { "id": "wide_stage", "startSec": 0.0, "durationSec": 4.3, "framing": "wide_action", "cameraMove": "locked_subtle_breath", "focusPos": [640, 360], "letterbox": false },
+    { "id": "crowd_reaction", "startSec": 4.3, "durationSec": 3.7, "framing": "wide_action", "cameraMove": "slow_push_in", "focusPos": [640, 360], "letterbox": false }
+  ],
+  "overlays": [
+    {
+      "type": "speech_bubble",
+      "text": "Ship primitives, not templates!",
+      "x": 450,
+      "y": 195,
+      "w": 360,
+      "h": 68,
+      "tailX": 345,
+      "tailY": 288,
+      "fontSize": 20,
+      "startSec": 1.0,
+      "endSec": 4.2
+    },
+    {
+      "type": "lower_third",
+      "badge": "LIVE",
+      "text": "STICK-IT v0.3 RELEASE BRIEFING",
+      "subtitle": "Built from pure geometry, instancers, sockets & audio atoms",
+      "accentColor": "#f59e0b",
+      "xRatio": 0.05,
+      "yRatio": 0.80,
+      "w": 610,
+      "h": 88,
+      "startSec": 0.4,
+      "endSec": 8.0,
+      "holdToEnd": true
+    }
+  ],
+  "audio": {
+    "enabled": true,
+    "patches": {
+      "mic_tap": {
+        "durationSec": 0.14,
+        "layers": [
+          { "source": "sine_sweep", "f0": 165, "f1": 60, "env": { "kind": "exp_decay", "decay": 28 }, "gain": 0.85 },
+          { "source": "white_noise", "filter": { "kind": "bandpass", "lowHz": 320, "highHz": 1800 }, "env": { "kind": "exp_decay", "decay": 62 }, "gain": 0.35 }
+        ]
+      },
+      "camera_shutter": {
+        "durationSec": 0.08,
+        "layers": [
+          { "source": "white_noise", "filter": { "kind": "bandpass", "lowHz": 2200, "highHz": 6800 }, "env": { "kind": "exp_decay", "decay": 85 }, "gain": 0.8 },
+          { "source": "sine_sweep", "f0": 740, "f1": 180, "env": { "kind": "exp_decay", "decay": 95 }, "gain": 0.45 }
+        ]
+      },
+      "applause_burst": {
+        "durationSec": 0.075,
+        "repeat": { "count": 48, "spreadSec": 2.8, "jitter": 0.04 },
+        "pitchJitterPct": 22,
+        "gain": 0.52,
+        "layers": [
+          { "source": "pink_noise", "filter": { "kind": "bandpass", "lowHz": 900, "highHz": 3600 }, "env": { "kind": "exp_decay", "decay": 52 }, "gain": 0.9 }
+        ]
+      }
+    }
+  }
+}

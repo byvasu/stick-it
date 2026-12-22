@@ -227,9 +227,144 @@ function evalBvhClip(clipData, localT, loop = true) {
   return { directJoints, expression: 'none' };
 }
 
+// ---------- v0.3 General-Purpose Atomic Motor Behaviors ----------
+
+function evalLocomote(t, params = {}) {
+  const cadence = params.cadence ?? 1.1;
+  const cycle = 0.9 / Math.max(0.1, cadence);
+  const ph = ((t % cycle) + cycle) % cycle / cycle;
+  const a = ph * Math.PI * 2;
+  const stride = params.stride ?? 0.24;
+  const lift = params.lift ?? 0.09;
+  const bobAmp = params.bob ?? 0.035;
+  const lean = params.torsoLeanDeg ?? 8;
+  const armSwing = params.armSwing ?? 0.85;
+  const bob = -Math.abs(Math.sin(a)) * bobAmp;
+
+  const footRX = Math.sin(a) * stride;
+  const footRY = Math.min(0, -Math.cos(a) * lift);
+  const footLX = Math.sin(a + Math.PI) * stride;
+  const footLY = Math.min(0, -Math.cos(a + Math.PI) * lift);
+
+  return poseFrom({
+    pelvis: { x: 0, y: -0.415 + bob },
+    torsoLeanDeg: lean + Math.sin(a * 2) * 2.0,
+    spineCurveDeg: lean > 16 ? 7 : 2,
+    headTiltDeg: -lean * 0.35 + Math.sin(a * 2) * -1.6,
+    footR: { x: footRX, y: footRY },
+    footL: { x: footLX, y: footLY },
+    handR: { x: -footRX * armSwing + 0.03, y: -0.42 - Math.abs(footRX) * 0.26 },
+    handL: { x: -footLX * armSwing + 0.03, y: -0.42 - Math.abs(footLX) * 0.26 },
+    expression: params.expression || 'none',
+  });
+}
+
+function evalSpeakPulse(t, params = {}) {
+  const hz = params.cadenceHz ?? 2.3;
+  const emp = params.emphasisAmp ?? 0.11;
+  const wave = Math.sin(t * hz * Math.PI * 2);
+  const wave2 = Math.cos(t * hz * 0.7 * Math.PI * 2);
+  const seated = !!params.seated;
+  return poseFrom({
+    pelvis: { x: 0, y: seated ? -0.27 : -0.425 + wave * 0.008 },
+    torsoLeanDeg: 6 + wave2 * 3.5,
+    headTiltDeg: -4 + wave * 5.0,
+    handL: { x: 0.10 + wave2 * 0.05, y: -0.58 + Math.abs(wave) * emp * 0.5 },
+    handR: { x: 0.22 + wave * emp, y: -0.68 - Math.max(0, wave) * emp * 1.1 },
+    footL: { x: seated ? 0.16 : -0.10, y: 0 },
+    footR: { x: seated ? 0.22 : 0.11, y: 0 },
+    expression: 'focus',
+  });
+}
+
+function evalCrowdCheer(t, params = {}) {
+  const hz = params.freqHz ?? 2.6;
+  const hopAmp = params.hopAmp ?? 0.07;
+  const style = params.armStyle || 'raise';
+  const ph = (t * hz) % 1;
+  const hop = Math.abs(Math.sin(ph * Math.PI)) * hopAmp;
+  const w = Math.sin(ph * Math.PI * 2);
+  if (style === 'clap') {
+    return poseFrom({
+      pelvis: { x: 0, y: -0.425 - hop * 0.3 },
+      torsoLeanDeg: 4 + w * 2,
+      headTiltDeg: -4 + w * 4,
+      handL: { x: 0.14 - Math.abs(w) * 0.06, y: -0.62 },
+      handR: { x: 0.16 + Math.abs(w) * 0.06, y: -0.62 },
+    });
+  }
+  return poseFrom({
+    pelvis: { x: 0, y: -0.425 - hop },
+    torsoLeanDeg: w * 4,
+    headTiltDeg: -6 + w * 4,
+    handL: { x: -0.18 + w * 0.06, y: -0.92 - hop * 0.6 },
+    handR: { x: 0.20 - w * 0.06, y: -0.94 - hop * 0.6 },
+    footL: { x: -0.09, y: -hop * 0.5 },
+    footR: { x: 0.10, y: -hop * 0.5 },
+  });
+}
+
+function evalGestureOscillate(t, params = {}) {
+  const hz = params.freqHz ?? 2.8;
+  const w = Math.sin(t * hz * Math.PI * 2);
+  const ax = params.ampX ?? 0.09;
+  const ay = params.ampY ?? 0.08;
+  const base = params.basePose === 'sit' ? -0.27 : -0.425;
+  const both = params.joint === 'both_hands';
+  const isL = params.joint === 'hand_l';
+  return poseFrom({
+    pelvis: { x: 0, y: base },
+    torsoLeanDeg: 4 + w * 2,
+    headTiltDeg: -3 + w * 3,
+    handL: (both || isL) ? { x: (isL ? 0.22 : -0.16) + w * ax, y: -0.76 + Math.abs(w) * ay } : { x: -0.11, y: -0.44 },
+    handR: (both || !isL) ? { x: 0.24 + w * ax, y: -0.76 - w * ay } : { x: 0.11, y: -0.44 },
+    footL: { x: params.basePose === 'sit' ? 0.16 : -0.10, y: 0 },
+    footR: { x: params.basePose === 'sit' ? 0.22 : 0.11, y: 0 },
+  });
+}
+
+function evalRecoilImpulse(u, params = {}) {
+  const fallFlat = params.fallFlat !== false;
+  const frames = fallFlat
+    ? [
+        { t: 0.0, pose: poseFrom({ pelvis: { x: 0, y: -0.42 }, torsoLeanDeg: 6, handL: { x: 0.12, y: -0.60 }, handR: { x: 0.18, y: -0.60 } }) },
+        { t: 0.22, ease: 'expo_out', pose: poseFrom({ pelvis: { x: -0.14, y: -0.38 }, torsoLeanDeg: -38, spineCurveDeg: -16, handL: { x: 0.04, y: -0.82 }, handR: { x: -0.18, y: -0.78 }, footL: { x: 0.12, y: 0 }, footR: { x: 0.22, y: -0.08 } }) },
+        { t: 0.65, ease: 'cubic_in', pose: poseFrom({ pelvis: { x: -0.20, y: -0.14 }, torsoLeanDeg: -74, handL: { x: -0.32, y: -0.22 }, handR: { x: -0.08, y: -0.18 }, footL: { x: 0.16, y: -0.02 }, footR: { x: 0.24, y: -0.04 } }) },
+        { t: 1.0, ease: 'back_out', pose: poseFrom({ pelvis: { x: -0.20, y: -0.10 }, torsoLeanDeg: -78, handL: { x: -0.36, y: -0.12 }, handR: { x: -0.04, y: -0.10 }, footL: { x: 0.18, y: 0 }, footR: { x: 0.26, y: 0 } }) },
+      ]
+    : [
+        { t: 0.0, pose: poseFrom({ pelvis: { x: 0, y: -0.42 }, torsoLeanDeg: 6 }) },
+        { t: 0.35, ease: 'expo_out', pose: poseFrom({ pelvis: { x: -0.12, y: -0.38 }, torsoLeanDeg: -26, handL: { x: 0.12, y: -0.68 }, handR: { x: 0.06, y: -0.66 } }) },
+        { t: 1.0, ease: 'sine_in_out', pose: poseFrom({ pelvis: { x: 0, y: -0.42 }, torsoLeanDeg: 4 }) },
+      ];
+  return evalKeyframes(frames, u);
+}
+
+function evalCustomKeyframes(params = {}, u = 0) {
+  const kfs = (params.keyframes || []).map((k) => ({
+    t: k.t ?? 0,
+    ease: k.ease || 'cubic_in_out',
+    pose: poseFrom(k.pose || {}),
+  }));
+  if (!kfs.length) return neutralPose();
+  return evalKeyframes(kfs, u);
+}
+
 export function evaluateMotion(motionId, localT, durationSec, params = {}, clipRegistry = {}) {
   const u = durationSec > 0 ? clamp(localT / durationSec, 0, 1) : 0;
   switch (motionId) {
+    // v0.3 General Atomic Behaviors
+    case 'locomote': return evalLocomote(localT, params);
+    case 'speak_pulse': return evalSpeakPulse(localT, params);
+    case 'crowd_cheer': return evalCrowdCheer(localT, params);
+    case 'gesture_oscillate': return evalGestureOscillate(localT, params);
+    case 'recoil_impulse': return evalRecoilImpulse(u, params);
+    case 'pose_hold': return poseFrom(params.pose || {});
+    case 'keyframe_track': return evalCustomKeyframes(params, u);
+    case 'sit_rest': return evalSitAndType(localT);
+    case 'airborne_arc': return evalKeyframes(JUMP_FRAMES, u);
+    case 'slide_low': return evalKeyframes(SLIDE_FRAMES, u);
+    // v0.2 Backwards-compatible motion IDs
     case 'idle_breathe': return evalIdle(localT);
     case 'walk_cycle': return evalWalk(localT, params.speed || 1.0);
     case 'run_cycle': return evalRun(localT, params.speed || 1.0);

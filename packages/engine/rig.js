@@ -20,6 +20,71 @@ export const RIG_PROPORTIONS = {
   strokeNeck: 0.036,
 };
 
+export const PROPORTION_PRESETS = {
+  standard: RIG_PROPORTIONS,
+  heroic_broad: {
+    ...RIG_PROPORTIONS,
+    headRadius: 0.088, neckLength: 0.040, torsoUpper: 0.180, torsoLower: 0.160,
+    upperArm: 0.180, forearm: 0.168, upperLeg: 0.220, lowerLeg: 0.220,
+    strokeTorso: 0.064, strokeLimbUpper: 0.048, strokeLimbLower: 0.040,
+  },
+  compact_cute: {
+    ...RIG_PROPORTIONS,
+    headRadius: 0.145, neckLength: 0.028, torsoUpper: 0.135, torsoLower: 0.125,
+    upperArm: 0.140, forearm: 0.130, upperLeg: 0.175, lowerLeg: 0.175,
+    strokeTorso: 0.056, strokeLimbUpper: 0.042, strokeLimbLower: 0.038,
+  },
+  tall_slender: {
+    ...RIG_PROPORTIONS,
+    headRadius: 0.080, neckLength: 0.050, torsoUpper: 0.180, torsoLower: 0.170,
+    upperArm: 0.185, forearm: 0.175, upperLeg: 0.240, lowerLeg: 0.240,
+    strokeTorso: 0.036, strokeLimbUpper: 0.028, strokeLimbLower: 0.024,
+  },
+};
+
+export function resolveProportions(actor) {
+  const base = PROPORTION_PRESETS[actor?.proportions] || RIG_PROPORTIONS;
+  if (actor?.proportionOverrides) return { ...base, ...actor.proportionOverrides };
+  return base;
+}
+
+/**
+ * Universal named socket transform resolver (Spine / DragonBones slot pattern).
+ * Returns world { x, y, angleDeg, facing, scale } so ANY primitive asset/cloth/chain
+ * attaches cleanly to ANY socket on ANY rig.
+ */
+export function getSocketTransform(rig, socketId, groundY = null) {
+  const j = rig.joints;
+  const hPx = rig.heightPx;
+  const facing = rig.facing;
+  const boneAng = (a, b) => (a && b ? (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI : 0);
+
+  switch (socketId) {
+    case 'head':
+    case 'face':
+      return { x: j.head.x, y: j.head.y, angleDeg: boneAng(j.neck, j.head) + 90, facing, hPx };
+    case 'neck':
+      return { x: j.neck.x, y: j.neck.y, angleDeg: boneAng(j.chest, j.neck) + 90, facing, hPx };
+    case 'chest':
+    case 'back':
+      return { x: j.chest.x, y: j.chest.y, angleDeg: boneAng(j.spine, j.chest) + 90, facing, hPx };
+    case 'pelvis':
+      return { x: j.pelvis.x, y: j.pelvis.y, angleDeg: boneAng(j.pelvis, j.spine) + 90, facing, hPx };
+    case 'hand_l':
+      return { x: j.hand_l.x, y: j.hand_l.y, angleDeg: boneAng(j.elbow_l, j.hand_l), facing, hPx };
+    case 'hand_r':
+      return { x: j.hand_r.x, y: j.hand_r.y, angleDeg: boneAng(j.elbow_r, j.hand_r), facing, hPx };
+    case 'foot_l':
+      return { x: j.foot_l.x, y: j.foot_l.y, angleDeg: 0, facing, hPx };
+    case 'foot_r':
+      return { x: j.foot_r.x, y: j.foot_r.y, angleDeg: 0, facing, hPx };
+    case 'ground_under':
+      return { x: j.pelvis.x, y: groundY ?? j.foot_r.y, angleDeg: 0, facing, hPx };
+    default:
+      return { x: j.chest.x, y: j.chest.y, angleDeg: 0, facing, hPx };
+  }
+}
+
 /**
  * High-level local pose descriptor (in normalized H, facing +X):
  *   pelvis: { x, y }         (relative to ground anchor (0,0), typical standing y ~ -0.43)

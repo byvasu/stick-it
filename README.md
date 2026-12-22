@@ -13,14 +13,21 @@ When a user asks (even *without* typing a slash command):
 
 ---
 
-## Status: v0.2 — Working Engine, Foley Synth, BVH Bridge & Local Plugin
+## Status: v0.3 — Primitives-First Scene Graph & General Asset Engine
 
-Everything in v0.2 is **built, verified, and runnable right now**:
-1. **Zero-dependency JS/Canvas 2D engine** (`packages/engine/`) — 15-joint FK/2-bone analytical IK + FABRIK rig, Verlet scarf/headband chains, 2-pass unified silhouette rim lighting, smears, hitstop, trauma screen shake, 9 parallax world presets, weather, and interactive live preview player (`player.html`) with onion-skinning & debug bone overlay.
-2. **Python BVH → `stick-it` 2D converter** (`scripts/bvh_to_stickit.py`) — parses real hierarchical `.bvh` mocap files (CMU MoCap, Mixamo, etc.) into normalized 17-joint 2D animation clips (includes `--generate-sample` for offline testing).
-3. **Procedural CC0 foley synthesizer** (`scripts/foley_synth.py`) — generates frame-locked stereo WAV audio (footsteps, puddle splashes, blade whooshes, metal clangs, punches, landings, chimes, rain, wind) straight from the motion event log with `numpy` + `scipy`.
-4. **Deterministic Chrome + FFmpeg renderer** (`scripts/render.py`) — captures exact frames from installed Chrome/Edge via Playwright, builds a QA contact sheet, mixes audio, and exports **MP4** (with frame-0 poster bake), palette-optimized **looping GIF**, or **PNG** poster using bundled `imageio-ffmpeg` (no system `ffmpeg` required!).
-5. **Curated `dump/` library & multi-IDE plugin manifests** — auto-triggers from natural language prompts or `/stick-it`.
+`stick-it` has **zero scenario bias**: no hardcoded heroes, weapons, or scene templates. Just like **OpenUSD**, **Blender Geometry Nodes**, and **Paper.js**, it ships **7 orthogonal primitive families** so the AI IDE improvises *any* scene (press conference, war rally, cooking show, concert, courtroom, explainer, or storm clash) by **building reusable assets first, then staging and shooting them**:
+
+1. **7-family Primitive Catalog (`dump/primitives/`)** — indexed by [`registry-index.json`](dump/primitives/registry-index.json):
+   - `geometry.json` (17 vector shapes, modifiers: `mirror`/`linear_array`/`radial_array`, `point_instancer`)
+   - `materials-and-light.json` (gradients, 2-pass rim light, light cones, glows, shadows, fog, blend modes, 10 mood palettes)
+   - `dynamics.json` (`verlet_chain`, `verlet_cloth`, `particle_emitter`, `fractal_path`, `beam_ray`, `shell_dome`, `smear_sweep`, `rigid_debris`, `weather_field`, `speed_lines`, `shockwave_ring`)
+   - `rig-and-sockets.json` (universal articulated rig, 13 named sockets, 4 proportion presets, `actorGroups` crowd instancing)
+   - `motion-atoms.json` (13 parameterized motor atoms incl. `keyframe_track` + `sync_marker` + 12 principles)
+   - `audio-atoms.json` (composable synth graph: oscillators, noise colors, filters, envelopes, `repeat` crowd/applause/shutter bursts)
+   - `cinematography.json` (framings, camera moves, transitions, `lower_third`, `speech_bubble`, `title`)
+2. **Modular Engine (`packages/engine/`)** — `primitives.js`, `dynamics.js`, socket-aware `rig.js`, atom-powered `motions.js`, unified scene-graph `renderer.js`, and interactive `player.html` (100% backwards-compatible with v0.2 scenes!).
+3. **Composable CC0 Foley Engine (`scripts/foley_synth.py`)** — evaluates arbitrary `audio.patches{}` graphs directly from `scene.json`.
+4. **Developer Extension Guide & Contract Validator** — [`docs/extending-stick-it.md`](docs/extending-stick-it.md) + `scripts/validate.py` so future devs extend `stick-it` without breaking anything.
 
 ---
 
@@ -31,22 +38,14 @@ Everything in v0.2 is **built, verified, and runnable right now**:
 uv venv .venv --python 3.10
 uv pip install --python .venv\Scripts\python.exe numpy scipy pillow imageio-ffmpeg playwright
 
-# 2. Check environment (detects Chrome/Edge + bundled FFmpeg automatically)
-.venv\Scripts\python.exe scripts\render.py doctor
+# 2. Validate primitive registry, schemas & examples
+.venv\Scripts\python.exe scripts\validate.py
 
-# 3. Render flagship MP4 demo (with procedural foley + frame-0 poster bake)
-.venv\Scripts\python.exe scripts\render.py render examples\neon-rooftop-run.json --out stick-it-output\neon --format mp4 --poster-sec 7.8
+# 3. Render two completely different v0.3 primitives-only MP4 demos
+.venv\Scripts\python.exe scripts\render.py render examples\v3-press-conference.json --out stick-it-output\v3-press-conference --format mp4 --poster-sec 2.7
+.venv\Scripts\python.exe scripts\render.py render examples\v3-storm-clash.json --out stick-it-output\v3-storm-clash --format mp4 --poster-sec 3.1
 
-# 4. Render seamless looping GIF demo
-.venv\Scripts\python.exe scripts\render.py render examples\desk-aha-loop.json --out stick-it-output\desk --format gif
-
-# 5. Convert a BVH mocap clip (or generate a sample) -> 2D stick-it clip
-.venv\Scripts\python.exe scripts\bvh_to_stickit.py --generate-sample examples\sample_walk.bvh --out examples\clips\sample_walk_clip.json
-.venv\Scripts\python.exe scripts\render.py render examples\bvh-mocap-walk.json --out stick-it-output\bvh --format gif
-```
-
-Interactive preview player (live scrub, onion-skinning, debug bones):
-```powershell
+# 4. Interactive preview player (live scrub, onion-skinning, debug bones)
 python -m http.server 8765
 # Open http://127.0.0.1:8765/packages/engine/player.html
 ```

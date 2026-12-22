@@ -1,0 +1,149 @@
+{
+  "schemaVersion": "0.3.0",
+  "meta": {
+    "title": "Storm Clash (Primitives Demo)",
+    "logline": "Demonstrates the exact same general v0.3 primitives composing an atmospheric clash: Verlet cloth capes, socket-attached headgear/tools, fractal skybolt, beam ray, ripple dome & bouncing rigid debris.",
+    "format": "mp4",
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "durationSec": 8.0,
+    "stepOnTwos": true,
+    "seed": 707
+  },
+  "world": {
+    "preset": "custom",
+    "lineStyle": "crisp_rim_lit",
+    "weather": ["rain_streaks"],
+    "groundYRatio": 0.79
+  },
+  "assets": {
+    "winged_helm": {
+      "type": "group",
+      "children": [
+        { "type": "arc", "x": 0, "y": -6, "r": 24, "startDeg": 180, "endDeg": 360, "closed": true, "fill": "#cbd5e1", "stroke": "#64748b", "strokeWidth": 2 },
+        { "type": "polygon", "points": [[-16, -8], [-40, -34], [-22, -2]], "fill": "#f8fafc", "modifiers": [{ "id": "mirror", "axis": "x" }] }
+      ]
+    },
+    "iron_hood_mask": {
+      "type": "group",
+      "children": [
+        { "type": "circle", "x": 0, "y": 0, "r": 27, "fill": "#14532d", "stroke": "#22c55e", "strokeWidth": 2 },
+        { "type": "rounded_rect", "x": 6, "y": 2, "w": 22, "h": 28, "r": 8, "fill": "#94a3b8", "stroke": "#475569", "strokeWidth": 2 },
+        { "type": "rect", "x": 12, "y": -3, "w": 8, "h": 3.5, "fill": "#4ade80", "glowColor": "#22c55e", "glowBlur": 12 }
+      ]
+    },
+    "heavy_hammer": {
+      "type": "group",
+      "children": [
+        { "type": "capsule", "x": 0, "y": 0, "len": 56, "r": 5, "angleDeg": -90, "fill": "#78350f" },
+        { "type": "rounded_rect", "x": 0, "y": -64, "w": 52, "h": 30, "r": 5, "fill": "#cbd5e1", "stroke": "#e0f2fe", "strokeWidth": 2.5, "glowColor": "#38f2ff", "glowBlur": 18 }
+      ]
+    },
+    "long_axe": {
+      "type": "group",
+      "children": [
+        { "type": "capsule", "x": 0, "y": 0, "len": 96, "r": 5, "angleDeg": -90, "fill": "#78350f" },
+        { "type": "polygon", "points": [[0, -104], [38, -118], [46, -84], [4, -76]], "fill": "#e2e8f0", "stroke": "#67e8f9", "strokeWidth": 2, "glowColor": "#38f2ff", "glowBlur": 14 }
+      ]
+    }
+  },
+  "layers": [
+    {
+      "id": "storm_bg",
+      "depth": 0,
+      "parallax": 0.1,
+      "nodes": [
+        { "type": "rect", "x": 640, "y": 360, "w": 1500, "h": 840, "fill": { "kind": "linear", "x0": 0, "y0": 0, "x1": 0, "y1": 1, "stops": [[0, "#050b14"], [0.55, "#0d2233"], [1, "#12262e"]] } },
+        { "type": "radial_glow", "x": 380, "y": 240, "r": 360, "color": "rgba(56,242,255,0.18)" },
+        { "type": "radial_glow", "x": 920, "y": 300, "r": 320, "color": "rgba(34,197,94,0.16)" },
+        { "type": "polygon", "points": [[-100, 580], [180, 390], [360, 470], [580, 350], [820, 480], [1080, 360], [1400, 580]], "fill": "#0a121c" },
+        { "type": "rect", "x": 640, "y": 650, "w": 1500, "h": 220, "fill": "#060b12" },
+        { "type": "line", "x1": -100, "y1": 569, "x2": 1400, "y2": 569, "stroke": "#38bdf8", "strokeWidth": 2.5, "glowColor": "#38bdf8", "glowBlur": 12 }
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "fighter_a",
+      "name": "Storm A",
+      "rig": "humanoid-15joint",
+      "proportions": "heroic_broad",
+      "heightPx": 238,
+      "color": "#0d1320",
+      "rimColor": "#62e6ff",
+      "accentColor": "#dc2626",
+      "attachments": [
+        { "socket": "back", "layer": "back", "cloth": { "rows": 7, "length": 0.62, "topWidth": 0.08, "bottomWidth": 0.34, "windX": -480, "color": "#b91c1c", "highlightColor": "#fca5a5" } },
+        { "socket": "head", "asset": "winged_helm", "layer": "front", "offsetY": -0.02 },
+        { "socket": "hand_r", "asset": "heavy_hammer", "layer": "front", "followBone": true, "rotDeg": 90 },
+        { "socket": "hand_l", "asset": "long_axe", "layer": "back", "followBone": true, "rotDeg": 70 }
+      ],
+      "tracks": [
+        { "motion": "keyframe_track", "startSec": 0.0, "durationSec": 2.0, "facing": "right", "startPos": [380, 0], "endPos": [400, 0], "params": { "keyframes": [
+          { "t": 0.0, "pose": { "pelvis": { "x": 0, "y": -0.40 }, "torsoLeanDeg": 12, "footL": { "x": -0.16, "y": 0 }, "footR": { "x": 0.16, "y": 0 }, "handL": { "x": -0.22, "y": -0.62 }, "handR": { "x": 0.24, "y": -0.62 }, "expression": "focus" } },
+          { "t": 0.5, "pose": { "pelvis": { "x": 0, "y": -0.39 }, "torsoLeanDeg": 16, "footL": { "x": -0.18, "y": 0 }, "footR": { "x": 0.18, "y": 0 }, "handL": { "x": -0.24, "y": -0.68 }, "handR": { "x": 0.28, "y": -0.68 }, "expression": "focus" } },
+          { "t": 1.0, "pose": { "pelvis": { "x": 0, "y": -0.40 }, "torsoLeanDeg": 14, "footL": { "x": -0.16, "y": 0 }, "footR": { "x": 0.16, "y": 0 }, "handL": { "x": -0.20, "y": -0.60 }, "handR": { "x": 0.24, "y": -0.98 }, "expression": "focus" } }
+        ] } },
+        { "motion": "keyframe_track", "startSec": 2.0, "durationSec": 2.4, "blendInSec": 0.12, "facing": "right", "startPos": [400, 0], "endPos": [400, 0], "params": { "keyframes": [
+          { "t": 0.0, "pose": { "pelvis": { "x": 0, "y": -0.41 }, "torsoLeanDeg": 6, "footL": { "x": -0.18, "y": 0 }, "footR": { "x": 0.18, "y": 0 }, "handL": { "x": -0.22, "y": -0.64 }, "handR": { "x": 0.18, "y": -1.04 }, "expression": "focus" } },
+          { "t": 0.65, "pose": { "pelvis": { "x": 0, "y": -0.42 }, "torsoLeanDeg": 2, "footL": { "x": -0.18, "y": 0 }, "footR": { "x": 0.18, "y": 0 }, "handL": { "x": -0.22, "y": -0.68 }, "handR": { "x": 0.14, "y": -1.06 }, "expression": "focus" } },
+          { "t": 1.0, "pose": { "pelvis": { "x": 0, "y": -0.34 }, "torsoLeanDeg": 28, "footL": { "x": -0.18, "y": 0 }, "footR": { "x": 0.22, "y": 0 }, "handL": { "x": -0.20, "y": -0.58 }, "handR": { "x": 0.34, "y": -0.58 }, "expression": "focus" } }
+        ] } },
+        { "motion": "locomote", "startSec": 4.4, "durationSec": 0.7, "blendInSec": 0.08, "facing": "right", "startPos": [400, 0], "endPos": [650, 0], "params": { "stride": 0.34, "lift": 0.16, "cadence": 2.4, "torsoLeanDeg": 28, "bob": 0.06 } },
+        { "motion": "pose_hold", "startSec": 5.1, "durationSec": 2.9, "blendInSec": 0.10, "facing": "right", "startPos": [650, 0], "endPos": [650, 0], "params": { "pose": { "pelvis": { "x": 0, "y": -0.42 }, "torsoLeanDeg": 8, "footL": { "x": -0.16, "y": 0 }, "footR": { "x": 0.18, "y": 0 }, "handL": { "x": -0.18, "y": -0.58 }, "handR": { "x": 0.22, "y": -0.96 }, "expression": "focus" } } }
+      ]
+    },
+    {
+      "id": "fighter_b",
+      "name": "Iron B",
+      "rig": "humanoid-15joint",
+      "proportions": "heroic_broad",
+      "heightPx": 244,
+      "color": "#15201c",
+      "rimColor": "#4ade80",
+      "accentColor": "#22c55e",
+      "attachments": [
+        { "socket": "back", "layer": "back", "cloth": { "rows": 7, "length": 0.64, "topWidth": 0.09, "bottomWidth": 0.36, "windX": -360, "color": "#14532d", "highlightColor": "#4ade80" } },
+        { "socket": "face", "asset": "iron_hood_mask", "layer": "front", "endSec": 5.15 }
+      ],
+      "tracks": [
+        { "motion": "pose_hold", "startSec": 0.0, "durationSec": 5.0, "facing": "left", "startPos": [870, 0], "endPos": [870, 0], "params": { "pose": { "pelvis": { "x": 0, "y": -0.42 }, "torsoLeanDeg": 12, "footL": { "x": -0.16, "y": 0 }, "footR": { "x": 0.16, "y": 0 }, "handL": { "x": 0.26, "y": -0.66 }, "handR": { "x": 0.34, "y": -0.66 }, "expression": "focus" } } },
+        { "motion": "recoil_impulse", "startSec": 5.0, "durationSec": 3.0, "blendInSec": 0.08, "facing": "left", "startPos": [870, 0], "endPos": [920, 0], "params": { "fallFlat": true } }
+      ]
+    }
+  ],
+  "fx": [
+    { "type": "beam_ray", "x1": 790, "y1": 402, "x2": 465, "y2": 402, "width": 16, "color": "#22c55e", "clashOrb": true, "clashPos": 0.96, "clashOrbRadius": 26, "startSec": 0.6, "endSec": 2.0 },
+    { "type": "shell_dome", "cx": 462, "cy": 412, "radius": 84, "startDeg": -75, "endDeg": 75, "pattern": "rings", "color": "#38f2ff", "startSec": 0.6, "endSec": 2.0 },
+    { "type": "fractal_path", "x1": 445, "y1": 0, "x2": 438, "y2": 325, "displacement": 95, "branches": 4, "color": "#62e6ff", "lineWidth": 5.5, "startSec": 2.1, "endSec": 4.3, "seed": 55 },
+    { "type": "smear_sweep", "cx": 690, "cy": 420, "scale": 210, "facing": 1, "startDeg": -125, "endDeg": 45, "color": "#38f2ff", "startSec": 4.95, "endSec": 5.18 },
+    { "id": "mask_shards", "type": "rigid_debris", "cx": 860, "cy": 380, "count": 14, "speedRange": [180, 440], "angleRangeDeg": [-160, -15], "color": "#94a3b8", "stroke": "#e2e8f0", "startSec": 5.08, "endSec": 8.0, "seed": 19 }
+  ],
+  "syncMarkers": [
+    { "id": "skybolt_hit", "time": 2.12, "cameraShake": 0.55, "flashWhite": true, "sfx": "thunder_crack", "sfxGain": 0.92 },
+    { "id": "clash_break", "time": 5.08, "cameraShake": 0.85, "hitstopSec": 0.14, "invertFlash": true, "sfx": "metal_clang", "sfxGain": 0.95, "vfx": "impact_star", "actorId": "fighter_b" }
+  ],
+  "shots": [
+    { "id": "standoff", "startSec": 0.0, "durationSec": 2.0, "framing": "wide_action", "cameraMove": "slow_push_in", "focusPos": [640, 360], "letterbox": true },
+    { "id": "charge", "startSec": 2.0, "durationSec": 2.4, "framing": "dutch_tilt", "cameraMove": "slow_push_in", "focusPos": [620, 360], "letterbox": true },
+    { "id": "impact", "startSec": 4.4, "durationSec": 1.4, "framing": "medium_shot", "cameraMove": "crash_zoom", "focusPos": [760, 360], "letterbox": true },
+    { "id": "aftermath", "startSec": 5.8, "durationSec": 2.2, "framing": "wide_action", "cameraMove": "slow_push_in", "focusPos": [720, 360], "letterbox": true }
+  ],
+  "overlays": [
+    { "type": "title", "text": "PRIMITIVES ONLY", "subtitle": "cloth · sockets · fractal bolt · beam ray · rigid debris", "startSec": 5.9, "endSec": 8.0, "holdToEnd": true, "xRatio": 0.5, "yRatio": 0.25, "color": "#ffffff", "glowColor": "#38f2ff" }
+  ],
+  "audio": {
+    "enabled": true,
+    "ambience": "ambient_rain",
+    "patches": {
+      "thunder_crack": {
+        "durationSec": 1.8,
+        "layers": [
+          { "source": "white_noise", "filter": { "kind": "bandpass", "lowHz": 600, "highHz": 4200 }, "env": { "kind": "exp_decay", "decay": 11 }, "gain": 0.78 },
+          { "source": "brown_noise", "filter": { "kind": "lowpass", "cutoffHz": 240 }, "env": { "kind": "exp_decay", "decay": 2.1 }, "gain": 0.95 }
+        ]
+      }
+    }
+  }
+}

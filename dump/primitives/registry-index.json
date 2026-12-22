@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "0.3.0",
+  "engine": "stick-it",
+  "philosophy": "Primitives-first, zero scenario bias. Compose reusable assets in <output>/assets/ from these orthogonal families, then stage them on the deterministic scene graph.",
+  "compatibilityPolicy": {
+    "additiveOnlyWithinMajor": true,
+    "deprecationNotice": "Never remove or rename an existing primitive id or required field without bumping major version and adding a deprecation alias.",
+    "extensionGuide": "docs/extending-stick-it.md"
+  },
+  "families": [
+    { "id": "geometry", "path": "dump/primitives/geometry.json", "stability": "stable", "role": "2D vector shapes, curves, scene-graph nodes, modifiers, arrays, point instancers" },
+    { "id": "materials_and_light", "path": "dump/primitives/materials-and-light.json", "stability": "stable", "role": "Fills, gradients, strokes, rim lights, light cones, shadows, reflections, fog, blend modes, color harmonies" },
+    { "id": "dynamics", "path": "dump/primitives/dynamics.json", "stability": "stable", "role": "Verlet chains/cloth, particle emitters, fractal paths, beams, shell domes, smear sweeps, rigid debris" },
+    { "id": "rig_and_sockets", "path": "dump/primitives/rig-and-sockets.json", "stability": "stable", "role": "Universal articulated skeleton, named sockets, attachment contract, proportion presets, crowd instancing" },
+    { "id": "motion_atoms", "path": "dump/primitives/motion-atoms.json", "stability": "stable", "role": "Atomic parameterized motor behaviors, keyframes, easings, 12 principles, sync markers & constraints" },
+    { "id": "audio_atoms", "path": "dump/primitives/audio-atoms.json", "stability": "stable", "role": "Composable oscillators, noises, filters, envelopes, modulators, burst_repeat crowd/foley layers" },
+    { "id": "cinematography", "path": "dump/primitives/cinematography.json", "stability": "stable", "role": "Cameras, follow/shake, transitions, layout frames, typography & broadcast overlays" }
+  ],
+  "externalReferences": "dump/datasets/open-sources.json"
+}

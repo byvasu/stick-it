@@ -199,7 +199,15 @@ def cmd_render(args: argparse.Namespace) -> int:
         wav_path = None
         if audio_enabled:
             wav_path = out_dir / "audio.wav"
-            foley_synth.render_mix(events, meta["durationSec"], wav_path, ambience=ambience, seed=int(scene["meta"].get("seed", 42)))
+            patches = scene.get("audio", {}).get("patches")
+            foley_synth.render_mix(
+                events,
+                meta["durationSec"],
+                wav_path,
+                ambience=ambience,
+                seed=int(scene["meta"].get("seed", 42)),
+                patches=patches,
+            )
             print(f"Synthesized foley mix: {wav_path}")
 
         cmd = [

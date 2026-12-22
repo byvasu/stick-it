@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "0.3.0",
+  "family": "motion_atoms",
+  "description": "General, parameterized motor atoms + arbitrary keyframe pose tracks + synchronization primitives. Never encode a single story scenario into the engine.",
+  "easings": ["linear", "sine_in_out", "quad_in", "quad_out", "quad_in_out", "cubic_in", "cubic_out", "cubic_in_out", "expo_out", "expo_in_out", "back_out", "spring_overshoot"],
+  "atoms": [
+    { "id": "pose_hold", "params": { "pose": "poseObject" }, "use": "Hold any custom pose with subtle breathing drift." },
+    { "id": "locomote", "params": { "stride": 0.24, "lift": 0.09, "cadence": 1.1, "torsoLeanDeg": 8, "bob": 0.035, "armSwing": 0.85 }, "use": "One continuous formula covers stroll, sneak, march, limp, swagger, jog, and sprint!" },
+    { "id": "gesture_oscillate", "params": { "joint": "hand_r|hand_l|both_hands|head", "ampX": 0.08, "ampY": 0.08, "freqHz": 3.0, "basePose": "stand|sit" }, "use": "Waves, applause, cheering, pounding podium, nodding, shaking head, conducting, stirring, hammering." },
+    { "id": "speak_pulse", "params": { "cadenceHz": 2.4, "emphasisAmp": 0.12, "seated": false }, "use": "Speeches, press conferences, debates, teaching, announcements, singing." },
+    { "id": "crowd_cheer", "params": { "hopAmp": 0.08, "freqHz": 2.8, "armStyle": "raise|clap|wave_banner" }, "use": "Rallies, concerts, stadiums, celebrations, protests, audiences." },
+    { "id": "airborne_arc", "params": { "crouchDepth": 0.15, "apexY": -0.52, "stretch": 1.24, "squash": 0.74 }, "use": "Jumps, leaps, vaults, dives, rocket hops, dunk arcs." },
+    { "id": "slide_low", "params": { "leanBackDeg": -54 }, "use": "Skidding stops, parkour slides, tripping glides, baseball slides." },
+    { "id": "roll_spin", "params": { "rotations": 1, "tuckY": -0.28 }, "use": "Tumbles, flips, cartwheels, gymnastics, dodge rolls." },
+    { "id": "recoil_impulse", "params": { "dir": -1, "knockDistH": 0.35, "fallFlat": true }, "use": "Hit reactions, shockwaves, getting pushed, tripping backward, collapsing." },
+    { "id": "sit_rest", "params": { "pelvisY": -0.27, "armMode": "lap|type|desk_lean|hold_up" }, "use": "Offices, audiences, classrooms, press panels, vehicles, cafes, benches." },
+    { "id": "reach_ik", "params": { "hand": "hand_r|hand_l", "target": [0.25, -0.65] }, "use": "Pressing buttons, handing off objects, grabbing ropes, pointing at charts/screens." },
+    { "id": "keyframe_track", "params": { "keyframes": [{ "t": 0.0, "ease": "cubic_in_out", "pose": {} }] }, "use": "UNLIMITED improvisational freedom: LLM authors exact golden poses & timing directly in scene.json!" },
+    { "id": "bvh_clip", "params": { "clipId": "string", "loop": true }, "use": "Real 3D mocap converted via scripts/bvh_to_stickit.py (CMU, Motifect, Mixamo, Rokoko)." }
+  ],
+  "syncPrimitives": [
+    {
+      "id": "sync_marker",
+      "description": "Named shared timestamp tying together multiple actors, VFX bursts, camera shake, flash-invert, and audio patches cleanly.",
+      "fields": { "id": "string", "time": "number (sec)", "cameraShake": "0..1", "hitstopSec": "number", "invertFlash": "boolean", "flashWhite": "boolean", "sfx": "string (patch or recipe id)", "sfxGain": "number" }
+    }
+  ],
+  "twelvePrinciplesQuickRef": {
+    "squashStretch": "Preserve area: scaleX = 1 / scaleY (0.72–1.30x on extremes).",
+    "anticipation": "Coil opposite direction 12–25% of move duration (min 3 frames @24fps).",
+    "easing": "Never linear for organic motion — cubic_in_out for shifts, expo_out for snaps, spring_overshoot for pops.",
+    "followThrough": "Delay distal chains (cloth/scarf/hair/antenna) behind root motion via Verlet physics.",
+    "timingWeight": "2–4f = snappy/light; 8–14f = heavy; hold key poses 4–12f for readability.",
+    "hitstop": "2–7 frames freeze on peak contact while camera trauma continues shaking."
+  }
+}

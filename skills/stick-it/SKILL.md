@@ -1,55 +1,60 @@
 ---
 name: stick-it
-description: Create cinematic 2D stick-figure videos (MP4), looping GIFs, or stills/posters (PNG) from a plain natural-language prompt — no slash command required. Use whenever someone asks for a stickman, stick figure, 2D animated character scene, stick fight, animated GIF loop, whiteboard sketch animation, or cinematic 2D world animation.
+description: Create cinematic 2D stick-figure videos (MP4), looping GIFs, or stills/posters (PNG) for ANY scenario — rallies, press conferences, explainers, comedy, tutorials, sports, or action — from a plain natural-language prompt, no slash command required. Builds custom reusable assets on demand from general-purpose primitives.
 ---
 
-# stick-it (v0.2)
+# stick-it (v0.3 — Primitives-First)
 
-Turn any plain natural-language prompt into a **cinematic 2D stick-figure video (MP4), looping GIF, or PNG poster** using `stick-it`'s deterministic Canvas/IK/Verlet engine, procedural CC0 foley synthesizer, optional BVH mocap converter, and headless Chrome + FFmpeg exporter.
+Turn **any** plain prompt into a **cinematic 2D stick-figure video (MP4), looping GIF, or PNG poster**.
 
-## Skill & Runtime Location
+> **Core rule:** Never limit yourself to built-in scenario presets or write a giant one-off HTML script. **First build the exact props, gear, crowds, environments, VFX, and sounds the prompt needs out of `dump/primitives/`**, then stage and shoot them on `stick-it`'s deterministic scene graph!
 
-`<skill-dir>` is the directory containing this `SKILL.md`. The `stick-it` root directory (`<stick-it-root>`) is **two levels up** from `<skill-dir>` (`<skill-dir>/../..`). If the Python virtual environment lives at `d:\work\stick-it\.venv\Scripts\python.exe` (dev checkout) or inside `<stick-it-root>/.venv`, prefer that Python executable; otherwise run with `uv run --project <stick-it-root> python ...`.
+## Runtime Paths
 
-## Auto-Trigger & Format Routing
+- `<stick-it-root>` = two levels up from `<skill-dir>` (`<skill-dir>/../..`).
+- Prefer `d:\work\stick-it\.venv\Scripts\python.exe` (or `<stick-it-root>/.venv/Scripts/python.exe`) when present.
 
-Trigger automatically on natural-language requests (even without `/stick-it`):
+## Auto-Trigger & Format Routing (no slash command required)
+
 - `"GIF"`, `"loop"`, `"sticker"` → **`gif`** (2–6s, seamless loop, 15fps, palette-optimized)
 - `"image"`, `"poster"`, `"still"`, `"wallpaper"`, `"thumbnail"` → **`png`** (single hero frame)
-- `"video"`, `"short"`, `"reel"`, `"clip"`, `"story"`, `"animation"` → **`mp4`** (8–22s, 24fps, frame-locked procedural foley + frame-0 poster baked)
+- `"video"`, `"short"`, `"reel"`, `"clip"`, `"story"`, `"animation"` → **`mp4`** (8–22s, 24fps, procedural audio + frame-0 poster baked)
 
-Optional explicit flags when invoked as `/stick-it`:
-`--format mp4|gif|png` · `--aspect 16:9|9:16|1:1` · `--style <preset>` · `--duration <s>` · `--loop` · `--no-audio`
+## The 4-Stage Improvisational Workflow
 
-## End-to-End Workflow
+### 1. BREAKDOWN
+Parse the prompt into the exact ingredients needed:
+- **World / depth layers** (sky/backdrop, midground structures, foreground occluders like podiums/barriers/tables, lighting cones, reflections)
+- **Actors & crowds** (proportion presets, colors/rims, instanced `actorGroups[]` for crowds/audiences/formations)
+- **Custom assets & socket attachments** (hats, helmets, masks, ties, instruments, microphones, podiums, vehicles, banners, tools, weapons — anything!)
+- **Dynamics / VFX** (`verlet_chain`, `verlet_cloth`, `particle_emitter`, `fractal_path`, `beam_ray`, `shell_dome`, `smear_sweep`, `rigid_debris`, `flash_radial`, `weather_field`)
+- **Audio synthesis patches** (composable noise/oscillator/filter/envelope/repeat graphs for applause, shutters, thunder, impacts, footsteps, wind, rain, sirens, chimes)
+- **Typography & sync** (`title`, `lower_third` broadcast chyrons, `speech_bubble`, `syncMarkers[]` locking shakes/flashes/SFX to shared timestamps)
 
-1. **Read the curated `dump/` library** (in `<stick-it-root>/dump/`):
-   - Rig: `rig/humanoid-15joint.json`
-   - Motions: `motions/locomotion-and-actions.json` (plus `bvh_clip` for mocap!)
-   - Props & VFX: `objects/props-and-fx.json`
-   - Worlds: `worlds/environments.json` (`neon_rain_city`, `dusk_rooftops`, `bamboo_dojo`, `paper_sketchbook`, `cozy_desk_room`, `desert_canyon`, `snowy_ridge`, `space_window`, `abstract_spotlight_void`)
-   - Cinematography & 12 principles: `cinematography/shots-and-principles.json`
-   - Foley recipes: `audio/foley-recipes.json`
-2. **Optional online reference (cache locally):**
-   - If the user wants a specific move, palette, or CMU/Mixamo BVH clip, fetch/convert it *before* rendering. Store any downloaded files under `<output-dir>/assets/` and record attribution in `credits.json`. Never fetch remote URLs during frame capture.
-   - To convert a 3D `.bvh` file into a `stick-it` 2D clip JSON:
-     ```bash
-     python <stick-it-root>/scripts/bvh_to_stickit.py input.bvh --out <output-dir>/clip.json --yaw 90
-     ```
-3. **Author `scene.json`** conforming to `<stick-it-root>/schemas/scene.schema.json`:
-   - Write it inside `stick-it-output/<slug>/scene.json` (timestamp if folder exists).
-   - Available motion tracks in `packages/engine/motions.js`: `idle_breathe`, `walk_cycle`, `run_cycle`, `sneak_tiptoe`, `jump_arc`, `power_slide`, `sword_slash_arc`, `hero_pose`, `idea_aha`, `punch_combo_3hit`, `sit_and_type`, `victory_bounce`, `wave_friendly`, `dramatic_walk_away`, `bvh_clip`.
-   - Pick a strong **hook** (first 2s), **accessories** (`scarf`, `headband_tails`), **heldProp** (`katana`), **weather** (`rain_streaks`, `snow_drift`, `falling_petals`), **cameraMove** (`tracking_lead`, `slow_push_in`, `crash_zoom`, `locked_subtle_breath`), and **letterbox** for cinematic MP4s.
-4. **Render & Generate QA Contact Sheet:**
-   ```bash
-   python <stick-it-root>/scripts/render.py render <output-dir>/scene.json --out <output-dir> --format mp4
-   ```
-   (Uses installed Chrome/Edge via Playwright + bundled `imageio-ffmpeg` automatically — no system `ffmpeg` required!)
-5. **Visual QA Gate (REQUIRED):**
-   - Open `<output-dir>/qa_contact_sheet.png` (and `poster.jpg` / `poster.png`).
-   - Verify: clean silhouette contrast, no cut rim seams, grounded shadows, scarf drapes naturally, title text doesn't collide with props or characters, hero stays in frame.
-   - If anything looks off, adjust `scene.json` and re-render before delivering!
-6. **Live Interactive Preview (Optional):**
-   - Open `<stick-it-root>/packages/engine/player.html` via local HTTP server for scrubbing, onion-skinning, and debug bone overlay.
-7. **Deliver:**
-   - Tell the user the exact path to `video.mp4` (+ `poster.jpg`), `animation.gif`, or `poster.png`, plus a one-line summary of the creative direction and an offer to tweak a shot, style, or motion!
+### 2. BUILD ASSETS FIRST (from `dump/primitives/`)
+Read `dump/primitives/registry-index.json` and the orthogonal primitive catalogs:
+- `geometry.json` — shapes, paths, gradients, modifiers (`mirror`, `linear_array`, `radial_array`), `point_instancer`
+- `materials-and-light.json` — fills, rims, cones, glows, shadows, blend modes, color harmonies
+- `dynamics.json` — cloth/chains, fractal bolts, beams, domes, smears, rigid debris, weather
+- `rig-and-sockets.json` — universal sockets (`head`, `face`, `neck`, `chest`, `back`, `pelvis`, `hand_l/r`, `foot_l/r`, `ground_under`) & proportion presets
+- `motion-atoms.json` — parameterized atoms (`locomote`, `speak_pulse`, `crowd_cheer`, `gesture_oscillate`, `recoil_impulse`, `pose_hold`, `sit_rest`, `keyframe_track`, `bvh_clip`)
+- `audio-atoms.json` — composable synth graph primitives (`sources`, `filters`, `envelopes`, `repeat`)
+- `cinematography.json` — framing, camera moves, transitions, overlays
+
+Optional online references (`dump/datasets/open-sources.json`):
+- For complex silhouettes, import CC0/CC-BY SVGs (`svg_path` node) or convert real `.bvh` mocap (`scripts/bvh_to_stickit.py`). Cache locally under `<output-dir>/assets/` and record license attribution in `credits.json`. Never fetch URLs during capture.
+
+### 3. STAGE, CHOREOGRAPH & RENDER
+Write `<output-dir>/scene.json` with `assets{}`, `layers[]`, `actors[]`, `actorGroups[]`, `fx[]`, `syncMarkers[]`, `shots[]`, `overlays[]`, and `audio.patches{}` — then render:
+
+```bash
+python <stick-it-root>/scripts/render.py render <output-dir>/scene.json --out <output-dir> --format mp4
+```
+
+### 4. VISUAL QA GATE (REQUIRED)
+Always inspect `<output-dir>/qa_contact_sheet.png` (and `poster.jpg` / `poster.png`):
+- Verify figure-ground silhouette contrast, grounded shadows, natural cloth drape, clean socket attachment alignment, zero awkward text overlaps, and clear narrative beat flow.
+- Fix any issue in `scene.json` and re-render before delivering.
+
+### Extending `stick-it`
+See `<stick-it-root>/docs/extending-stick-it.md` and run `python <stick-it-root>/scripts/validate.py` before committing changes.

@@ -1,8 +1,8 @@
 {
   "name": "stick-it",
   "displayName": "stick-it",
-  "version": "0.2.0",
-  "description": "Create cinematic 2D stick-figure videos (MP4), looping GIFs, and stills (PNG) inside AI IDEs using a deterministic IK/Verlet engine, parallax worlds, BVH mocap import, and procedural CC0 foley.",
+  "version": "0.3.0",
+  "description": "Primitives-first 2D stick-figure animation engine & AI IDE plugin. Build custom props, gear, crowds, worlds, VFX & procedural audio on demand for ANY prompt (MP4, GIF, PNG).",
   "author": {
     "name": "Vasu",
     "url": "https://github.com/byvasu"
@@ -10,8 +10,8 @@
   "homepage": "https://github.com/byvasu/stick-it",
   "repository": "https://github.com/byvasu/stick-it",
   "suggestedPrompts": [
-    "Make a 9-second cinematic video of a stickman running across neon rooftops in the rain and slashing a katana.",
-    "Create a looping GIF of a stick figure typing at a desk and having a glowing lightbulb idea.",
-    "Generate a bamboo dojo silhouette poster of a stickman wearing a flowing red scarf."
+    "Make a 10-second stick-figure press conference video with a crowd, camera flashes, applause, and a live lower-third chyron.",
+    "Create a dramatic storm clash video with Verlet cloth capes, branching lightning, beam clash, and shattering debris.",
+    "Generate a looping GIF of a stick figure teaching at a whiteboard with animated callouts."
   ]
 }

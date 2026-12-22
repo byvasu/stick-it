@@ -176,22 +176,121 @@ def synth_ambience(kind: str, duration_sec: float, seed: int = 123) -> np.ndarra
     return np.zeros((n, 2), dtype=np.float32)
 
 
-def render_mix(events: list[dict], duration_sec: float, out_wav: Path, ambience: str | None = None, seed: int = 42) -> Path:
+def eval_audio_patch(patch: dict, rng: np.random.Generator) -> np.ndarray:
+    """Evaluate a composable v0.3 procedural audio patch graph from dump/primitives/audio-atoms.json."""
+    dur = max(0.02, float(patch.get("durationSec", 0.25)))
+    pj_pct = float(patch.get("pitchJitterPct", 8.0)) / 100.0
+    pj = 1.0 + rng.uniform(-pj_pct, pj_pct)
+    n = max(1, int(SR * dur))
+    t = np.linspace(0, dur, n, endpoint=False)
+    acc = np.zeros(n, dtype=np.float32)
+
+    for layer in patch.get("layers", []):
+        src = layer.get("source", "white_noise")
+        if src == "white_noise":
+            w = rng.normal(0, 1, n)
+        elif src == "pink_noise":
+            w = _pink_noise(n, rng)
+        elif src == "brown_noise":
+            w = _brown_noise(n, rng)
+        elif src == "sine":
+            w = np.sin(2 * np.pi * float(layer.get("freqHz", 440)) * pj * t)
+        elif src == "sine_sweep":
+            w = _sweep_sine(float(layer.get("f0", 180)) * pj, float(layer.get("f1", 45)) * pj, t)
+        elif src == "triangle":
+            w = signal.sawtooth(2 * np.pi * float(layer.get("freqHz", 220)) * pj * t, 0.5)
+        elif src == "saw":
+            w = signal.sawtooth(2 * np.pi * float(layer.get("freqHz", 110)) * pj * t)
+        elif src == "square":
+            w = signal.square(2 * np.pi * float(layer.get("freqHz", 220)) * pj * t)
+        elif src == "inharmonic_bank":
+            freqs = layer.get("freqsHz", [920, 1485, 2240, 3190])
+            w = sum(np.sin(2 * np.pi * float(f) * pj * t) / len(freqs) for f in freqs)
+        else:
+            w = rng.normal(0, 1, n)
+
+        flt = layer.get("filter")
+        if isinstance(flt, dict):
+            fk = flt.get("kind")
+            order = int(flt.get("order", 4))
+            if fk == "lowpass":
+                w = _butter(w, "low", float(flt.get("cutoffHz", 900)) * pj, order)
+            elif fk == "highpass":
+                w = _butter(w, "high", float(flt.get("cutoffHz", 1200)) * pj, order)
+            elif fk == "bandpass":
+                lo = float(flt.get("lowHz", 400)) * pj
+                hi = max(lo + 40.0, float(flt.get("highHz", 2400)) * pj)
+                w = _butter(w, "band", (lo, hi), order)
+
+        env_spec = layer.get("env", {"kind": "exp_decay", "decay": 18})
+        ek = env_spec.get("kind", "exp_decay") if isinstance(env_spec, dict) else "exp_decay"
+        if ek == "exp_decay":
+            atk = max(0.001, float(env_spec.get("attackSec", 0.004)))
+            env = np.minimum(1.0, t / atk) * np.exp(-t * float(env_spec.get("decay", 18)))
+        elif ek == "bell":
+            env = np.sin(np.pi * np.clip(t / dur, 0, 1)) ** float(env_spec.get("power", 1.3))
+        else:
+            env = np.ones(n, dtype=np.float32)
+
+        acc += (w * env * float(layer.get("gain", 0.6))).astype(np.float32)
+
+    peak = np.max(np.abs(acc))
+    if peak > 1e-8:
+        acc = (acc / peak) * float(patch.get("gain", 0.8))
+    return acc
+
+
+def render_mix(
+    events: list[dict],
+    duration_sec: float,
+    out_wav: Path,
+    ambience: str | None = None,
+    seed: int = 42,
+    patches: dict | None = None,
+) -> Path:
     n = max(1, int(round(duration_sec * SR)))
     mix = np.zeros((n, 2), dtype=np.float32)
+    patches = patches or {}
 
     if ambience:
-        mix += synth_ambience(ambience, duration_sec, seed=seed + 500)
+        if ambience in patches:
+            amb = eval_audio_patch({**patches[ambience], "durationSec": duration_sec}, _rng(seed + 500))
+            mix[:, 0] += amb * 0.45
+            mix[:, 1] += amb * 0.45
+        else:
+            mix += synth_ambience(ambience, duration_sec, seed=seed + 500)
 
     rng = _rng(seed)
     for ev in events:
-        t = float(ev.get("time", 0.0))
+        t0 = float(ev.get("time", 0.0))
         kind = ev.get("type", "")
+        if not kind or kind == "__marker__":
+            continue
         gain = float(ev.get("intensity", 0.7)) * 0.72
+
+        if kind in patches:
+            patch = patches[kind]
+            rep = patch.get("repeat") or {}
+            cnt = max(1, int(rep.get("count", 1)))
+            spread = float(rep.get("spreadSec", 0.0))
+            for k in range(cnt):
+                tk = t0 + (spread * (k / max(1, cnt - 1)) if cnt > 1 else 0.0) + rng.uniform(-float(rep.get("jitter", 0.0)), float(rep.get("jitter", 0.0)))
+                clip = eval_audio_patch(patch, rng)
+                start = int(round(tk * SR))
+                if 0 <= start < n:
+                    end = min(n, start + len(clip))
+                    pan = float(rng.uniform(-0.42, 0.42)) if cnt > 1 else float(rng.uniform(-0.18, 0.18))
+                    gl = gain * np.sqrt(0.5 * (1.0 - pan))
+                    gr = gain * np.sqrt(0.5 * (1.0 + pan))
+                    seg = clip[: end - start]
+                    mix[start:end, 0] += seg * gl
+                    mix[start:end, 1] += seg * gr
+            continue
+
         clip = synth_sfx(kind, rng)
         if clip.size <= 1:
             continue
-        start = int(round(t * SR))
+        start = int(round(t0 * SR))
         if start >= n or start < 0:
             continue
         end = min(n, start + len(clip))

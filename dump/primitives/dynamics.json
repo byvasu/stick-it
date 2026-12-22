@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "0.3.0",
+  "family": "dynamics",
+  "description": "General-purpose, deterministic physics & VFX primitives. Every stateful simulation is pre-baked at fixed dt so frame seeking is 100% reproducible.",
+  "primitives": [
+    {
+      "id": "verlet_chain",
+      "params": { "count": 7, "segmentLen": 0.06, "damping": 0.91, "gravity": 650, "windScale": 1.2, "width": 8, "taper": 0.45, "color": "#ff3366" },
+      "use": "Scarves, ties, ribbons, ponytails, cables, microphone cords, ropes, tails, antennas, chains, streamers."
+    },
+    {
+      "id": "verlet_cloth",
+      "params": { "rows": 5, "length": 0.58, "topWidth": 0.08, "bottomWidth": 0.30, "damping": 0.91, "gravity": 680, "windX": -260, "flutterAmp": 14, "color": "#c93b2b", "highlightColor": null },
+      "use": "Capes, cloaks, flags, stage curtains, banners, sails, tablecloths, coats."
+    },
+    {
+      "id": "particle_emitter",
+      "params": { "mode": "burst|continuous", "shape": "circle|streak|polygon|ring|shard|spark", "count": 18, "ratePerSec": 25, "speedRange": [80, 320], "angleRangeDeg": [0, 360], "gravity": 520, "drag": 0.98, "sizeRange": [3, 9], "lifeRange": [0.25, 0.85], "color": "#ffffff", "glow": false, "bounce": 0.0 },
+      "use": "Rain, snow, confetti, sparks, smoke, dust, embers, bubbles, petals, camera flash sparkles, water splashes, applause dots."
+    },
+    {
+      "id": "fractal_path",
+      "algorithm": "recursive_midpoint_displacement",
+      "params": { "x1": 0, "y1": 0, "x2": 0, "y2": 400, "displacement": 85, "roughness": 6, "branches": 3, "color": "#6ee7ff", "coreColor": "#ffffff", "lineWidth": 5, "flickerHz": 18, "additive": true },
+      "use": "Lightning bolts, electrical arcs, ground/glass cracks, tree branches, river tributaries, roots, veins."
+    },
+    {
+      "id": "beam_ray",
+      "algorithm": "multi_layer_additive_taper",
+      "params": { "x1": 0, "y1": 0, "x2": 300, "y2": 0, "widthStart": 6, "widthEnd": 14, "color": "#38f2ff", "coreColor": "#ffffff", "pulseHz": 14, "clashOrb": false, "clashOrbRadius": 26 },
+      "use": "Lasers, energy streams, searchlights, sun shafts, tractor beams, projection cones, scanner lines, beam clashes."
+    },
+    {
+      "id": "shell_dome",
+      "params": { "cx": 0, "cy": 0, "radius": 90, "startDeg": -90, "endDeg": 90, "pattern": "solid|hex|rings", "color": "#38f2ff", "rippleFreq": 16, "rippleAmp": 5, "alpha": 0.55 },
+      "use": "Force shields, umbrellas, glass domes, soundwave pulses, radar sweeps, aura rings, shock bubbles."
+    },
+    {
+      "id": "smear_sweep",
+      "params": { "cx": 0, "cy": 0, "rInner": 60, "rOuter": 140, "startDeg": -140, "endDeg": 25, "color": "#38f2ff", "coreColor": "#ffffff", "alpha": 0.85 },
+      "use": "Fast swings, punches, kicks, door slams, waving flags, thrown object arcs, sword/bat/racket blurs."
+    },
+    {
+      "id": "rigid_debris",
+      "params": { "count": 10, "cx": 0, "cy": 0, "speedRange": [140, 380], "angleRangeDeg": [-160, -20], "spinRange": [-12, 12], "gravity": 980, "restitution": 0.42, "sizeRange": [8, 22], "sidesRange": [3, 5], "color": "#94a3b8", "stroke": "#e2e8f0" },
+      "use": "Shattering glass/masks/walls, kicked boxes, falling bricks/rocks, exploding paper sheets, flying armor plates, tossed props."
+    },
+    {
+      "id": "weather_field",
+      "params": { "kind": "rain_streaks|snow_drift|falling_petals|floating_dust|rising_embers", "density": 120, "angleDeg": 102, "speed": 1000, "color": "auto" },
+      "use": "Screen-space deterministic atmospheric weather and ambient particles."
+    },
+    {
+      "id": "speed_lines",
+      "params": { "mode": "horizontal|radial", "intensity": 0.6, "color": "rgba(255,255,255,0.35)" },
+      "use": "Sprints, vehicles, zooms, sudden reactions, tension close-ups, dramatic reveals."
+    },
+    {
+      "id": "shockwave_ring",
+      "params": { "cx": 0, "cy": 0, "rx": 18, "ry": 18, "expandRate": 480, "color": "#ffffff", "lifeSec": 0.38 },
+      "use": "Heavy landings, explosions, bass drops, mic taps, sonic booms, bell chimes, portal openings."
+    }
+  ]
+}

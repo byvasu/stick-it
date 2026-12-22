@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "0.3.0",
+  "family": "audio_atoms",
+  "description": "Composable procedural CC0 audio synthesis graph primitives evaluated by scripts/foley_synth.py. Lets the LLM invent ANY sound effect or ambience on demand (applause, camera shutters, thunder, sirens, cheers, impacts, UI ticks, wind, rain).",
+  "sampleRate": 44100,
+  "sources": [
+    { "id": "white_noise", "params": {}, "use": "Air, splashes, static, camera shutters, snare, hiss, crunch." },
+    { "id": "pink_noise", "params": {}, "use": "Rain, wind, crowds, whooshes, applause, waterfalls." },
+    { "id": "brown_noise", "params": {}, "use": "Thunder, deep rumble, rocket roar, heavy thuds, ocean, bass ambience." },
+    { "id": "sine", "params": { "freqHz": 440 }, "use": "Sub-bass drops, chimes, pure tones, pings, heartbeats." },
+    { "id": "sine_sweep", "params": { "f0": 180, "f1": 42 }, "use": "Kick/punch thumps, lasers, jumps, drops, sirens, swoops." },
+    { "id": "triangle", "params": { "freqHz": 220 }, "use": "Soft melodic notes, flutes, gentle UI pips." },
+    { "id": "saw", "params": { "freqHz": 110 }, "use": "Brass stabs, buzzers, horns, sci-fi hums, engines." },
+    { "id": "square", "params": { "freqHz": 220 }, "use": "Retro beeps, alarms, ticks, mechanical relays." },
+    { "id": "inharmonic_bank", "params": { "freqsHz": [920, 1485, 2240, 3190] }, "use": "Metal clangs, bells, coins, glass pings, gongs, swords." }
+  ],
+  "filters": [
+    { "id": "lowpass", "params": { "cutoffHz": 800, "order": 4 } },
+    { "id": "highpass", "params": { "cutoffHz": 1500, "order": 4 } },
+    { "id": "bandpass", "params": { "lowHz": 400, "highHz": 2400, "order": 4 } }
+  ],
+  "envelopes": [
+    { "id": "exp_decay", "params": { "decay": 18, "attackSec": 0.004 } },
+    { "id": "bell", "params": { "power": 1.3 }, "use": "Smooth swell in and out (whooshes, swells, thunder rolls)." },
+    { "id": "adsr", "params": { "attack": 0.01, "decay": 0.08, "sustain": 0.4, "release": 0.15 } },
+    { "id": "flat", "params": {}, "use": "Continuous ambiences." }
+  ],
+  "patchSchema": {
+    "durationSec": "number",
+    "repeat": { "count": 1, "spreadSec": 0.0, "jitter": 0.0 },
+    "pitchJitterPct": 8,
+    "gain": 0.8,
+    "layers": [
+      { "source": "pink_noise", "filter": { "kind": "bandpass", "lowHz": 800, "highHz": 3200 }, "env": { "kind": "exp_decay", "decay": 24 }, "gain": 0.7 }
+    ]
+  },
+  "examplePatches": {
+    "camera_shutter": {
+      "durationSec": 0.08,
+      "layers": [
+        { "source": "white_noise", "filter": { "kind": "bandpass", "lowHz": 2200, "highHz": 6800 }, "env": { "kind": "exp_decay", "decay": 85 }, "gain": 0.8 },
+        { "source": "sine_sweep", "f0": 720, "f1": 180, "env": { "kind": "exp_decay", "decay": 95 }, "gain": 0.4 }
+      ]
+    },
+    "applause_burst": {
+      "durationSec": 0.075,
+      "repeat": { "count": 46, "spreadSec": 2.4, "jitter": 0.03 },
+      "pitchJitterPct": 22,
+      "gain": 0.55,
+      "layers": [
+        { "source": "pink_noise", "filter": { "kind": "bandpass", "lowHz": 900, "highHz": 3600 }, "env": { "kind": "exp_decay", "decay": 52 }, "gain": 0.9 }
+      ]
+    },
+    "thunder_crack": {
+      "durationSec": 1.8,
+      "layers": [
+        { "source": "white_noise", "filter": { "kind": "bandpass", "lowHz": 600, "highHz": 4200 }, "env": { "kind": "exp_decay", "decay": 11 }, "gain": 0.75 },
+        { "source": "brown_noise", "filter": { "kind": "lowpass", "cutoffHz": 240 }, "env": { "kind": "exp_decay", "decay": 2.2 }, "gain": 0.95 }
+      ]
+    },
+    "mic_tap": {
+      "durationSec": 0.14,
+      "layers": [
+        { "source": "sine_sweep", "f0": 160, "f1": 62, "env": { "kind": "exp_decay", "decay": 28 }, "gain": 0.8 },
+        { "source": "white_noise", "filter": { "kind": "bandpass", "lowHz": 300, "highHz": 1800 }, "env": { "kind": "exp_decay", "decay": 60 }, "gain": 0.35 }
+      ]
+    }
+  }
+}

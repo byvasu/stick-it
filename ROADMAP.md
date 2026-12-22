@@ -7,7 +7,18 @@
 - [x] Create curated `dump/` library: 15-joint rig, motion primitives, props & VFX, parallax worlds, cinematography & 12 principles, procedural foley recipes, output profiles, and open-source dataset catalog.
 - [x] Draft `scene.schema.json` contract and seed multi-IDE plugin manifests + `SKILL.md`.
 
-## v0.2 — Deterministic Core Engine, Foley & BVH Bridge (Current)
+## v0.3 — General Primitives-First Architecture (Current)
+- [x] 7 orthogonal `dump/primitives/` catalogs + machine-readable `registry-index.json` (zero scenario hardcoding).
+- [x] `packages/engine/primitives.js`: universal 2D scene graph, gradients, SVG paths, modifiers (`mirror`, `linear_array`, `radial_array`), and `point_instancer`.
+- [x] `packages/engine/dynamics.js`: `VerletCloth`, `FractalPath` (recursive midpoint displacement), `BeamRay`, `ShellDome`, `RigidDebris` (bouncing polygons).
+- [x] Universal socket attachment pipeline (`getSocketTransform`) + 4 proportion presets in `rig.js`.
+- [x] Parameterized `motion-atoms` (`locomote`, `speak_pulse`, `crowd_cheer`, `gesture_oscillate`, `recoil_impulse`, `pose_hold`, `keyframe_track`) + `actorGroups[]` crowd instancing + `syncMarkers[]`.
+- [x] Composable procedural audio synth graph evaluator (`audio.patches{}` with `repeat` crowd/applause/shutter bursts) in `scripts/foley_synth.py`.
+- [x] Broadcast `lower_third`, `speech_bubble`, `flash_radial`, and foreground/background `layers[]` in `renderer.js`.
+- [x] Developer extension guide (`docs/extending-stick-it.md`) + contract validator (`scripts/validate.py`).
+- [x] Verified backwards compatibility with v0.2 scenes + two diverse v0.3 demos (`v3-press-conference.json`, `v3-storm-clash.json`).
+
+## v0.2 — Deterministic Core Engine, Foley & BVH Bridge
 - [x] Zero-dependency ESM JS engine (`packages/engine/`):
   - `math.js`: easing curves, Mulberry32 PRNG, 2-bone analytical IK, FABRIK, fixed-timestep Verlet chains.
   - `rig.js`: 15-joint humanoid skeleton, pose blending, squash/stretch, roll, BVH direct-joint playback.

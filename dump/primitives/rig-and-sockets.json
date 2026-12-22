@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "0.3.0",
+  "family": "rig_and_sockets",
+  "description": "Universal articulated humanoid rig with named attachment sockets (Spine/DragonBones slot-attachment pattern — zero hardcoded costumes or scenario gear).",
+  "units": "normalized_height (1.0 H = crown to sole)",
+  "coordSystem": { "x": "+right (default facing)", "y": "+down (Canvas/SVG)", "angleUnit": "degrees", "zeroAngle": "+X" },
+  "proportionPresets": {
+    "standard": { "headRadius": 0.095, "neckLength": 0.042, "torsoUpper": 0.165, "torsoLower": 0.155, "upperArm": 0.168, "forearm": 0.158, "upperLeg": 0.215, "lowerLeg": 0.215, "strokeTorso": 0.048, "strokeLimbUpper": 0.040, "strokeLimbLower": 0.034 },
+    "heroic_broad": { "headRadius": 0.088, "neckLength": 0.040, "torsoUpper": 0.180, "torsoLower": 0.160, "upperArm": 0.180, "forearm": 0.168, "upperLeg": 0.220, "lowerLeg": 0.220, "strokeTorso": 0.064, "strokeLimbUpper": 0.048, "strokeLimbLower": 0.040 },
+    "compact_cute": { "headRadius": 0.145, "neckLength": 0.028, "torsoUpper": 0.135, "torsoLower": 0.125, "upperArm": 0.140, "forearm": 0.130, "upperLeg": 0.175, "lowerLeg": 0.175, "strokeTorso": 0.056, "strokeLimbUpper": 0.042, "strokeLimbLower": 0.038 },
+    "tall_slender": { "headRadius": 0.080, "neckLength": 0.050, "torsoUpper": 0.180, "torsoLower": 0.170, "upperArm": 0.185, "forearm": 0.175, "upperLeg": 0.240, "lowerLeg": 0.240, "strokeTorso": 0.036, "strokeLimbUpper": 0.028, "strokeLimbLower": 0.024 }
+  },
+  "sockets": [
+    { "id": "head", "joint": "head", "inheritsBoneAngle": "head", "defaultLayer": "front", "use": "Helmets, hats, crowns, hoods, hair, headphones, horns, halos, ears." },
+    { "id": "face", "joint": "head", "inheritsBoneAngle": "head", "defaultLayer": "front", "use": "Masks, visors, glasses, goggles, beards, glowing eyes, expressions." },
+    { "id": "neck", "joint": "neck", "inheritsBoneAngle": "torso", "defaultLayer": "back", "use": "Scarves, ties, collars, necklaces, medals, bowties, lanyards." },
+    { "id": "chest", "joint": "chest", "inheritsBoneAngle": "torso", "defaultLayer": "front", "use": "Badges, vests, armor plates, aprons, straps, logos, pockets." },
+    { "id": "back", "joint": "chest", "inheritsBoneAngle": "torso", "defaultLayer": "back", "use": "Capes, backpacks, jetpacks, wings, quivers, oxygen tanks, banners." },
+    { "id": "pelvis", "joint": "pelvis", "inheritsBoneAngle": "torso", "defaultLayer": "front", "use": "Belts, skirts, holsters, tails, utility pouches." },
+    { "id": "shoulder_l", "joint": "shoulder_l", "defaultLayer": "back" },
+    { "id": "shoulder_r", "joint": "shoulder_r", "defaultLayer": "front" },
+    { "id": "hand_l", "joint": "hand_l", "inheritsBoneAngle": "forearm_l", "defaultLayer": "back", "use": "Off-hand tool, shield, mug, mic, clipboard, bag, secondary weapon, phone." },
+    { "id": "hand_r", "joint": "hand_r", "inheritsBoneAngle": "forearm_r", "defaultLayer": "front", "use": "Main-hand tool, pen, wand, mic, sign, instrument, spoon, weapon, flag." },
+    { "id": "foot_l", "joint": "foot_l", "defaultLayer": "back", "use": "Boots, skates, fins, sparks, dust anchors." },
+    { "id": "foot_r", "joint": "foot_r", "defaultLayer": "front", "use": "Boots, skates, fins, sparks, dust anchors." },
+    { "id": "ground_under", "joint": "ground", "defaultLayer": "back", "use": "Shadows, ripples, puddles, aura rings, podium step anchors." }
+  ],
+  "attachmentContract": {
+    "required": ["socket"],
+    "source": "Either `asset` (ref to scene.assets.<id>), `node` (inline geometry node), OR `cloth` / `chain` dynamics descriptor.",
+    "optional": {
+      "offsetX": "number (in normalized H, flipped with facing)",
+      "offsetY": "number (in normalized H)",
+      "rotDeg": "number (additional rotation in degrees)",
+      "followBone": "boolean (default false for head/chest/back, true optional for hands)",
+      "scale": "number (default 1.0)",
+      "layer": "'back'|'front'",
+      "startSec": "number (optional visibility window start — e.g. dropped prop or broken mask!)",
+      "endSec": "number (optional visibility window end)"
+    }
+  },
+  "ikChains": [
+    { "id": "arm_l", "solver": "two_bone_analytic", "joints": ["shoulder_l", "elbow_l", "hand_l"] },
+    { "id": "arm_r", "solver": "two_bone_analytic", "joints": ["shoulder_r", "elbow_r", "hand_r"] },
+    { "id": "leg_l", "solver": "two_bone_analytic", "joints": ["hip_l", "knee_l", "foot_l"] },
+    { "id": "leg_r", "solver": "two_bone_analytic", "joints": ["hip_r", "knee_r", "foot_r"] },
+    { "id": "spine_ik", "solver": "fabrik", "joints": ["pelvis", "spine", "chest", "neck"] }
+  ],
+  "actorGroupInstancing": {
+    "description": "Clone any base actor rig into N crowd/formation members with deterministic variation.",
+    "patterns": ["row", "grid", "arc", "scatter_rect"],
+    "varyingFields": ["position", "heightScale", "facing", "color", "rimColor", "accentColor", "phaseOffsetSec", "motion"]
+  }
+}

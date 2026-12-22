@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "0.3.0",
+  "family": "geometry",
+  "description": "Orthogonal 2D vector primitives, hierarchical scene-graph nodes, non-destructive modifiers, and instancing (inspired by OpenUSD UsdGeom, Blender Geometry Nodes, and Paper.js).",
+  "coordinateSystem": { "x": "+right", "y": "+down", "angleUnit": "degrees", "pivotDefault": [0, 0] },
+  "shapes": [
+    { "id": "rect", "params": { "w": 100, "h": 100, "centered": true }, "use": "Walls, desks, pillars, screens, books, buildings, hammer heads, podiums, placards." },
+    { "id": "rounded_rect", "params": { "w": 100, "h": 60, "r": 12, "centered": true }, "use": "UI cards, vehicles, shields, briefcases, speaker cabinets, phones, monitors, plaques." },
+    { "id": "circle", "params": { "r": 40 }, "use": "Heads, wheels, sun/moon, orbs, spotlights, buttons, plates, lenses, balloons." },
+    { "id": "ellipse", "params": { "rx": 60, "ry": 30 }, "use": "Shadows, portals, saucers, dishes, speech bases, cloud puffs, perspective bases." },
+    { "id": "arc", "params": { "r": 60, "startDeg": 0, "endDeg": 180, "closed": false }, "use": "Umbrellas, arches, smiles, domes, shock arcs, speed swooshes, curved horns." },
+    { "id": "ring", "params": { "rOuter": 60, "rInner": 42 }, "use": "Portals, halos, gears, tires, target reticles, ripples, steering wheels." },
+    { "id": "polygon", "params": { "points": [[0, -40], [35, 30], [-35, 30]], "closed": true }, "use": "Mountains, roofs, capes, wedges, rocks, arrows, crowns, flags, armor plates, helmets." },
+    { "id": "regular_polygon", "params": { "sides": 6, "r": 45, "rotDeg": 0 }, "use": "Hex shields, nuts, stop signs, crystals, pillars, geometric tiles." },
+    { "id": "star", "params": { "spikes": 8, "rOuter": 60, "rInner": 22 }, "use": "Impact flashes, sparkles, badges, explosions, celestial stars, emblems." },
+    { "id": "line", "params": { "x1": 0, "y1": 0, "x2": 100, "y2": 0 }, "use": "Struts, cables, poles, spears, rain lines, dividers, horizons, staves." },
+    { "id": "polyline", "params": { "points": [[0, 0], [30, -20], [60, 0]], "smooth": false }, "use": "Graphs, mountain ridges, lightning spines, cracks, railings, zigzags." },
+    { "id": "bezier_path", "params": { "d": "M 0 0 C 20 -40, 80 -40, 100 0" }, "use": "Organic curves, flames, curls, wings, sweeping capes, arched banners, silhouettes." },
+    { "id": "capsule", "params": { "len": 90, "r": 14, "angleDeg": 0 }, "use": "Limbs, handles, microphones, batons, bottles, pipes, fuselages, limbs." },
+    { "id": "tapered_stroke", "params": { "x1": 0, "y1": 0, "x2": 100, "y2": 0, "w1": 14, "w2": 4 }, "use": "Brush strokes, rays, blades, horns, tails, whips, dynamic motion lines." },
+    { "id": "svg_path", "params": { "d": "", "viewBox": [0, 0, 512, 512], "scale": 1 }, "use": "Drop-in CC0 / CC-BY vector silhouettes from Kenney, Lucide, SVG Repo, or Game-Icons.net." },
+    { "id": "text", "params": { "text": "", "fontSize": 32, "fontWeight": 800, "align": "center" }, "use": "Signs, banners, screens, placards, podium plates, floating labels, titles." },
+    { "id": "group", "params": { "children": [] }, "use": "Hierarchical container node with local transform (x, y, rotDeg, scaleX, scaleY, pivot)." }
+  ],
+  "nodeContract": {
+    "required": ["type"],
+    "optional": {
+      "id": "string",
+      "x": "number (default 0)",
+      "y": "number (default 0)",
+      "rotDeg": "number (default 0)",
+      "scaleX": "number (default 1)",
+      "scaleY": "number (default 1)",
+      "opacity": "number (0..1, default 1)",
+      "zIndex": "number (default 0)",
+      "visible": "boolean (default true)",
+      "fill": "color string or gradient descriptor",
+      "stroke": "color string",
+      "strokeWidth": "number",
+      "strokeCap": "'round'|'butt'|'square'",
+      "strokeDash": "number[]",
+      "glowColor": "color string",
+      "glowBlur": "number",
+      "blendMode": "'source-over'|'lighter'|'screen'|'multiply'|'difference'",
+      "lineBoil": "number (px jitter re-seeded every 3 frames)",
+      "modifiers": "modifier[]"
+    }
+  },
+  "modifiers": [
+    { "id": "mirror", "params": { "axis": "x|y", "offset": 0 }, "use": "Symmetrical helmets, wings, gates, vehicles, arches, buildings." },
+    { "id": "linear_array", "params": { "count": 5, "dx": 40, "dy": 0, "dRotDeg": 0, "dScale": 1 }, "use": "Columns, stairs, windows, fences, railings, seats, marching ranks." },
+    { "id": "radial_array", "params": { "count": 8, "r": 60, "startDeg": 0, "endDeg": 360 }, "use": "Gears, sun rays, petals, chandeliers, circular crowds, clock ticks, halos." },
+    { "id": "noise_jitter", "params": { "ampPx": 2, "stepFrames": 3 }, "use": "Hand-drawn ink boil, rough sketchbook energy, vibrating machinery." }
+  ],
+  "instancers": [
+    {
+      "id": "point_instancer",
+      "inspiredBy": "OpenUSD UsdGeomPointInstancer / Blender Instance on Points",
+      "patterns": ["row", "grid", "arc", "scatter_rect", "explicit_points"],
+      "params": {
+        "ref": "assetId or actorPrototype",
+        "count": 12,
+        "bounds": [100, 500, 1180, 620],
+        "seed": 42,
+        "scaleRange": [0.85, 1.12],
+        "yJitter": 8,
+        "phaseJitter": 1.0,
+        "colorPalette": []
+      },
+      "use": "Crowds, rallies, press corps, armies, audiences, forests, city blocks, fleets, confetti fields."
+    }
+  ],
+  "compositionPatterns": [
+    "Build complex props as small named `group` entries inside `scene.assets.<assetId>` first.",
+    "Reference built assets via `{ \"type\": \"asset_ref\", \"ref\": \"<assetId>\" }` across actors, sockets, props, and instancers.",
+    "Prefer local origin (0,0) = grip/base/hinge so rotation and socket attachment behave naturally."
+  ]
+}

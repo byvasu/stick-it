@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "0.3.0",
+  "family": "cinematography",
+  "description": "General camera, framing, transition, layout, and typography primitives (for news chyrons, titles, explainers, speeches, action, trailers, and GIF loops).",
+  "framings": [
+    { "id": "extreme_wide_establishing", "zoom": 0.88, "use": "Scale, crowds, landscapes, architecture." },
+    { "id": "wide_action", "zoom": 1.0, "use": "Full-body movement, rallies, group blocking, fights." },
+    { "id": "medium_shot", "zoom": 1.24, "use": "Speeches, gestures, desk work, interactions." },
+    { "id": "close_up_silhouette", "zoom": 1.56, "use": "Reactions, emotion, key prop focus, reveals." },
+    { "id": "dutch_tilt", "zoom": 1.16, "rollDeg": -5.5, "use": "Tension, urgency, chaos, momentum." },
+    { "id": "custom", "zoom": "numeric", "rollDeg": "numeric", "focusPos": "[x, y]", "use": "Exact director control." }
+  ],
+  "cameraMoves": [
+    { "id": "locked_subtle_breath", "use": "Stages, press conferences, explainers, looping GIFs." },
+    { "id": "tracking_lead", "use": "Follow actor with room ahead in movement direction." },
+    { "id": "slow_push_in", "use": "Build tension, sincerity, or dramatic focus." },
+    { "id": "slow_pull_out", "use": "Reveal scale, crowd size, or loneliness." },
+    { "id": "crash_zoom", "use": "Shock, realization, punchline, peak moment." },
+    { "id": "pan_to", "use": "Sweep smoothly from speaker to audience, or across a scene." }
+  ],
+  "transitions": [
+    { "id": "cut", "durationSec": 0 },
+    { "id": "dip_to_bg", "durationSec": 0.35 },
+    { "id": "flash_white", "durationSec": 0.20 },
+    { "id": "iris_wipe", "durationSec": 0.45 }
+  ],
+  "overlayTypes": [
+    { "id": "title", "fields": ["text", "subtitle", "startSec", "endSec", "xRatio", "yRatio", "color", "glowColor", "holdToEnd"] },
+    { "id": "lower_third", "fields": ["text", "subtitle", "badge", "accentColor", "startSec", "endSec", "xRatio", "yRatio"], "use": "Broadcast news, press conferences, speaker names, documentary captions, tutorials." },
+    { "id": "speech_bubble", "fields": ["text", "x", "y", "w", "h", "tailX", "tailY", "bgColor", "textColor", "startSec", "endSec"], "use": "Dialogue, quotes, reactions, explainers." },
+    { "id": "thought_bubble", "fields": ["text", "x", "y", "w", "h", "tailX", "tailY", "startSec", "endSec"] },
+    { "id": "callout_tag", "fields": ["text", "x", "y", "accentColor", "startSec", "endSec"], "use": "Diagrams, annotations, labels, counters." }
+  ],
+  "readabilityFloor": {
+    "shortLabelSec": 0.8,
+    "perWordSec": 0.3,
+    "rule": "Fast-in, then hold. Never flash readable text faster than viewers can read."
+  }
+}

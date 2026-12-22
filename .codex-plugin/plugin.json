@@ -1,7 +1,7 @@
 {
   "name": "stick-it",
-  "version": "0.2.0",
-  "description": "Create cinematic 2D stick-figure videos (MP4), looping GIFs, and stills (PNG) inside AI IDEs using a deterministic IK/Verlet engine, parallax worlds, BVH mocap import, and procedural CC0 foley.",
+  "version": "0.3.0",
+  "description": "Primitives-first 2D stick-figure animation engine & AI IDE plugin. Build custom props, gear, crowds, worlds, VFX & procedural audio on demand for ANY prompt (MP4, GIF, PNG).",
   "author": {
     "name": "Vasu",
     "url": "https://github.com/byvasu"
@@ -9,20 +9,20 @@
   "homepage": "https://github.com/byvasu/stick-it",
   "repository": "https://github.com/byvasu/stick-it",
   "license": "MIT",
-  "keywords": ["stick-figure", "stickman", "animation", "2d", "video", "gif", "ik", "bvh", "skill"],
+  "keywords": ["stick-figure", "stickman", "primitives", "scene-graph", "animation", "2d", "video", "gif", "ik", "bvh", "skill"],
   "skills": "./skills/",
   "interface": {
     "displayName": "stick-it",
-    "shortDescription": "Cinematic 2D stick-figure videos, GIFs, and stills from a prompt.",
-    "longDescription": "Turns plain natural-language prompts into cinematic 2D stick-figure animations, looping GIFs, and silhouette posters using FK/IK rigs, Verlet secondary motion, parallax worlds, BVH mocap conversion, visual QA contact sheets, and frame-locked procedural foley.",
+    "shortDescription": "Build & animate ANY 2D stick-figure scene from general primitives.",
+    "longDescription": "Primitives-first 2D animation engine turning any prompt (press conference, rally, tutorial, action, comedy) into deterministic MP4 videos, looping GIFs, and PNG stills with custom scene-graph assets, socket rigs, instanced crowds, Verlet cloth, procedural VFX, and composable CC0 audio synthesis.",
     "developerName": "byvasu",
     "category": "Creative",
     "capabilities": ["Read", "Write", "Execute"],
     "websiteURL": "https://github.com/byvasu/stick-it",
     "defaultPrompt": [
-      "Make a 9-second cinematic video of a stickman running across neon rooftops in the rain.",
-      "Create a looping GIF of a stick figure thinking at a desk and having an aha moment.",
-      "Generate a dusk silhouette poster of two stickmen clashing swords."
+      "Make a stick-figure press conference with a cheering crowd, camera flashes, and a live lower-third.",
+      "Create a dramatic storm clash with capes, lightning, a beam clash, and shattering debris.",
+      "Make a looping GIF of a stick figure thinking at a desk and having an aha moment."
     ]
   }
 }
