@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "0.1.0",
+  "twelvePrinciplesInCode": [
+    { "principle": "Squash & Stretch", "rule": "Preserve area: scaleX = 1 / scaleY. Max dramatic stretch ~1.35x, squash ~0.68x for 2-3 frames." },
+    { "principle": "Anticipation", "rule": "Before fast motion > 0.5H, coil opposite direction for 12-25% of clip (min 3 frames at 24fps)." },
+    { "principle": "Staging", "rule": "One clear focal action per shot. Frame actor silhouette against high-contrast sky/wall band." },
+    { "principle": "Pose-to-Pose", "rule": "Author golden keyframes (contact, recoil, extreme, settle) first; ease/blend between them." },
+    { "principle": "Follow-Through & Overlap", "rule": "Delay forearms/head 2-3 frames behind torso; drive scarves/capes/hair via Verlet chains." },
+    { "principle": "Slow In / Slow Out", "rule": "Never linear interpolation for organic motion. Use cubic_in_out, expo_out (snaps), or damped spring." },
+    { "principle": "Arcs", "rule": "Interpolate hand/foot tips and jumps along curved quadratic/parabolic trajectories." },
+    { "principle": "Secondary Action", "rule": "Add small supporting detail (head turn, dust kick, breathing, UI blink) without stealing focus." },
+    { "principle": "Timing", "rule": "Frames define weight: 2-4 frames = snappy/light, 8-14 frames = heavy/effortful, hold peak poses 4-10 frames." },
+    { "principle": "Exaggeration", "rule": "Lean torso 22-30° on sprints (not 8°), push sword windups past vertical." },
+    { "principle": "Solid Drawing", "rule": "Keep bone lengths constant, avoid unintentional twin symmetry, separate front/back limb depth." },
+    { "principle": "Appeal", "rule": "Clean tapered strokes, expressive silhouette accessory (scarf, hat, cape, glowing eyes)." }
+  ],
+  "actionRules": {
+    "hitstopFrames": { "light": 2, "medium": 3, "heavy": 5, "finisher": 7 },
+    "impactInvertFrame": "1 single white/black inverted frame on finisher hits",
+    "screenShakeTrauma": {
+      "decayPerSec": 2.4,
+      "maxOffsetPxAt1080p": 24,
+      "maxRotationDeg": 1.6,
+      "formula": "offset = maxOffset * (trauma^2) * noise(t)"
+    },
+    "lineOfAction": "Every key pose should read as one sweeping C-curve or S-curve from rear foot through spine to crown/lead hand."
+  },
+  "shots": [
+    { "id": "extreme_wide_establishing", "actorHeightRatio": 0.12, "use": "Open a story; sell world scale and mood." },
+    { "id": "wide_action", "actorHeightRatio": 0.28, "use": "Full-body choreography, fights, leaps, platforming." },
+    { "id": "medium_shot", "actorHeightRatio": 0.52, "use": "Acting beats, desk work, dialogue, gestures." },
+    { "id": "close_up_silhouette", "actorHeightRatio": 0.95, "use": "Tension, scarf whip, eye glint, decision beat." },
+    { "id": "low_angle_hero", "horizonRatio": 0.78, "use": "Make character feel towering, triumphant, or ominous." },
+    { "id": "high_angle_vulnerable", "horizonRatio": 0.22, "use": "Isolation, falling, cliff edge, overwhelming odds." },
+    { "id": "dutch_tilt", "rollDeg": 8, "use": "Chaos, speed, danger, mid-impact energy." }
+  ],
+  "cameraMoves": [
+    { "id": "locked_subtle_breath", "params": { "driftPx": 6, "freqHz": 0.18 }, "use": "Quiet scenes & readable titles." },
+    { "id": "tracking_lead", "params": { "lookAheadRatio": 0.18, "followLag": 0.12 }, "use": "Keep running/falling subject off-center with room ahead." },
+    { "id": "slow_push_in", "params": { "zoomStart": 1.0, "zoomEnd": 1.18, "easing": "sine_in_out" }, "use": "Build tension before a reveal or strike." },
+    { "id": "crash_zoom", "params": { "zoomDelta": 0.42, "durationSec": 0.22, "easing": "expo_out" }, "use": "Comedy shock, sudden realization, finisher punch." },
+    { "id": "whip_pan", "params": { "durationSec": 0.18, "motionBlur": true }, "use": "Snap between two combatants or scenes." },
+    { "id": "orbit_parallax_pan", "params": { "panX": 0.3 }, "use": "Show off layered world depth." },
+    { "id": "letterbox_cinematic", "params": { "barHeightRatio": 0.09 }, "use": "Instant theatrical 2.39:1 drama on 16:9 canvas." }
+  ],
+  "transitions": [
+    { "id": "hard_cut", "use": "Action beats, comedy, rhythm cuts." },
+    { "id": "match_action_cut", "use": "Cut mid-jump or mid-slash into new angle/world." },
+    { "id": "iris_circle_wipe", "use": "Classic cartoon intro/outro on head or logo." },
+    { "id": "dip_to_bg", "durationSec": 0.35, "use": "Clean scene change without muddy double-exposure." },
+    { "id": "slash_wipe", "durationSec": 0.22, "use": "Diagonal blade/accent wipe between duel scenes." }
+  ]
+}

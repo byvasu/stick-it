@@ -1,0 +1,270 @@
+{
+  "schemaVersion": "0.1.0",
+  "baselineFps": 24,
+  "note": "Parametric motion primitives defining timing, phases, poses, anticipation, easing, hitstop, smears, and SFX contact events. Used by the AI director and procedural runtime.",
+  "motions": [
+    {
+      "id": "idle_breathe",
+      "category": "idle",
+      "loop": true,
+      "durationSec": 2.4,
+      "stepOnTwos": false,
+      "description": "Subtle weight shift and chest rise/fall with slight head drift.",
+      "params": {
+        "pelvisBobH": 0.014,
+        "chestExpandDeg": 2.5,
+        "armSwayDeg": 4.0,
+        "headDriftDeg": 2.0
+      },
+      "easing": "sine_in_out",
+      "events": []
+    },
+    {
+      "id": "walk_cycle",
+      "category": "locomotion",
+      "loop": true,
+      "durationSec": 0.92,
+      "speedHPerSec": 1.15,
+      "stepOnTwos": true,
+      "keyPhases": [
+        { "phase": 0.00, "pose": "contact_r", "pelvisY": -0.42, "torsoLeanDeg": 5, "note": "Right heel strikes forward, left arm forward." },
+        { "phase": 0.12, "pose": "down_r", "pelvisY": -0.40, "torsoLeanDeg": 6, "note": "Weight absorbs into right knee (lowest point)." },
+        { "phase": 0.25, "pose": "passing_r", "pelvisY": -0.435, "torsoLeanDeg": 4, "note": "Left leg passes under pelvis." },
+        { "phase": 0.37, "pose": "up_r", "pelvisY": -0.455, "torsoLeanDeg": 3, "note": "Push off right toe (highest point)." },
+        { "phase": 0.50, "pose": "contact_l", "pelvisY": -0.42, "torsoLeanDeg": 5, "note": "Mirror: left heel strikes forward." },
+        { "phase": 0.62, "pose": "down_l", "pelvisY": -0.40, "torsoLeanDeg": 6 },
+        { "phase": 0.75, "pose": "passing_l", "pelvisY": -0.435, "torsoLeanDeg": 4 },
+        { "phase": 0.87, "pose": "up_l", "pelvisY": -0.455, "torsoLeanDeg": 3 }
+      ],
+      "easing": "cubic_in_out",
+      "events": [
+        { "phase": 0.00, "type": "footstep", "foot": "r", "intensity": 0.45 },
+        { "phase": 0.50, "type": "footstep", "foot": "l", "intensity": 0.45 }
+      ]
+    },
+    {
+      "id": "run_cycle",
+      "category": "locomotion",
+      "loop": true,
+      "durationSec": 0.54,
+      "speedHPerSec": 3.4,
+      "stepOnTwos": true,
+      "keyPhases": [
+        { "phase": 0.00, "pose": "contact_r", "pelvisY": -0.39, "torsoLeanDeg": 24, "note": "Aggressive forward lean, bent elbows." },
+        { "phase": 0.14, "pose": "squash_r", "pelvisY": -0.355, "torsoLeanDeg": 26, "note": "Deep absorption crouch." },
+        { "phase": 0.28, "pose": "pushoff_air_r", "pelvisY": -0.47, "torsoLeanDeg": 22, "note": "Flight phase: BOTH feet off ground." },
+        { "phase": 0.50, "pose": "contact_l", "pelvisY": -0.39, "torsoLeanDeg": 24 },
+        { "phase": 0.64, "pose": "squash_l", "pelvisY": -0.355, "torsoLeanDeg": 26 },
+        { "phase": 0.78, "pose": "pushoff_air_l", "pelvisY": -0.47, "torsoLeanDeg": 22 }
+      ],
+      "easing": "quad_in_out",
+      "smear": { "limbs": ["foot_l", "foot_r"], "phases": [[0.20, 0.36], [0.70, 0.86]] },
+      "events": [
+        { "phase": 0.00, "type": "footstep", "foot": "r", "intensity": 0.85, "vfx": "dust_puff_small" },
+        { "phase": 0.50, "type": "footstep", "foot": "l", "intensity": 0.85, "vfx": "dust_puff_small" }
+      ]
+    },
+    {
+      "id": "sneak_tiptoe",
+      "category": "locomotion",
+      "loop": true,
+      "durationSec": 1.4,
+      "speedHPerSec": 0.55,
+      "stepOnTwos": true,
+      "params": { "torsoLeanDeg": 30, "kneeLiftH": 0.22, "pelvisBobH": 0.05, "armsHeldHigh": true },
+      "easing": "expo_in_out",
+      "events": [
+        { "phase": 0.15, "type": "footstep_soft", "foot": "r", "intensity": 0.18 },
+        { "phase": 0.65, "type": "footstep_soft", "foot": "l", "intensity": 0.18 }
+      ]
+    },
+    {
+      "id": "jump_arc",
+      "category": "acrobatics",
+      "loop": false,
+      "durationSec": 1.08,
+      "stepOnTwos": true,
+      "keyPhases": [
+        { "phase": 0.00, "pose": "neutral", "note": "Start" },
+        { "phase": 0.18, "pose": "anticipation_crouch", "squash": [1.18, 0.72], "torsoLeanDeg": 32, "note": "Hold coil 2 frames before launch!" },
+        { "phase": 0.28, "pose": "launch_stretch", "squash": [0.78, 1.30], "torsoLeanDeg": 8, "vfx": "dust_burst" },
+        { "phase": 0.52, "pose": "apex_tuck", "squash": [1.0, 1.0], "note": "Brief hangtime slow-down at apex." },
+        { "phase": 0.78, "pose": "fall_extend", "squash": [0.85, 1.18], "note": "Arms trail upward." },
+        { "phase": 0.85, "pose": "land_squash", "squash": [1.26, 0.68], "vfx": "dust_ring", "cameraShake": 0.28 },
+        { "phase": 1.00, "pose": "recover", "squash": [1.0, 1.0] }
+      ],
+      "events": [
+        { "phase": 0.24, "type": "jump_launch", "intensity": 0.7 },
+        { "phase": 0.85, "type": "land_thud", "intensity": 0.9 }
+      ]
+    },
+    {
+      "id": "power_slide",
+      "category": "acrobatics",
+      "loop": false,
+      "durationSec": 0.72,
+      "stepOnTwos": true,
+      "description": "Low baseball/parkour slide with trailing dust sparks and scarf whip.",
+      "params": { "torsoLeanDeg": -52, "frontLegExtend": true, "rearLegTuck": true },
+      "events": [
+        { "phase": 0.12, "type": "scrape_slide", "durationSec": 0.45, "vfx": "dust_trail" }
+      ]
+    },
+    {
+      "id": "parkour_roll",
+      "category": "acrobatics",
+      "loop": false,
+      "durationSec": 0.66,
+      "stepOnTwos": true,
+      "description": "Shoulder roll tuck transitioning seamlessly back to sprint.",
+      "params": { "rotationDeg": 360, "tuckRadiusH": 0.22 },
+      "events": [
+        { "phase": 0.15, "type": "land_soft", "vfx": "dust_puff_small" },
+        { "phase": 0.80, "type": "footstep", "intensity": 0.65 }
+      ]
+    },
+    {
+      "id": "climb_ledge",
+      "category": "acrobatics",
+      "loop": false,
+      "durationSec": 1.0,
+      "description": "Catch edge, brief hang swing (anticipation), heave chest up, vault knee over."
+    },
+    {
+      "id": "sit_and_type",
+      "category": "everyday",
+      "loop": true,
+      "durationSec": 1.6,
+      "params": { "headNodDeg": 3.5, "handAlternateHz": 6.5, "hunchDeg": 16 },
+      "events": [
+        { "phase": 0.1, "type": "key_tap", "intensity": 0.25 },
+        { "phase": 0.35, "type": "key_tap", "intensity": 0.22 },
+        { "phase": 0.6, "type": "key_tap", "intensity": 0.28 },
+        { "phase": 0.85, "type": "key_tap", "intensity": 0.24 }
+      ]
+    },
+    {
+      "id": "idea_aha",
+      "category": "acting",
+      "loop": false,
+      "durationSec": 1.25,
+      "keyPhases": [
+        { "phase": 0.00, "pose": "ponder_chin" },
+        { "phase": 0.22, "pose": "mini_drop_anticipation" },
+        { "phase": 0.34, "pose": "pop_upright_finger_up", "squash": [0.9, 1.15], "vfx": "lightbulb_pop" },
+        { "phase": 0.50, "pose": "settle_proud_hold", "note": "Hold readable pose!" }
+      ],
+      "events": [
+        { "phase": 0.34, "type": "chime_bright", "intensity": 0.75 }
+      ]
+    },
+    {
+      "id": "wave_friendly",
+      "category": "acting",
+      "loop": false,
+      "durationSec": 1.4,
+      "params": { "forearmSwingDeg": 32, "waves": 3, "headTiltDeg": 8 }
+    },
+    {
+      "id": "double_take",
+      "category": "acting",
+      "loop": false,
+      "durationSec": 0.95,
+      "keyPhases": [
+        { "phase": 0.00, "pose": "glance_pass" },
+        { "phase": 0.30, "pose": "pause_realize", "note": "4-frame freeze sells comedy." },
+        { "phase": 0.42, "pose": "whip_snap_back", "smear": true, "squash": [1.14, 0.88] },
+        { "phase": 0.58, "pose": "lean_in_shock", "vfx": "exclamation_pop" }
+      ],
+      "events": [
+        { "phase": 0.42, "type": "whoosh_fast", "intensity": 0.65 },
+        { "phase": 0.46, "type": "impact_soft", "intensity": 0.5 }
+      ]
+    },
+    {
+      "id": "fall_ragdoll_tumble",
+      "category": "acting",
+      "loop": false,
+      "durationSec": 1.3,
+      "description": "Slip, comedic midair flail, hard bounce impact, brief dizzy wobble.",
+      "events": [
+        { "phase": 0.10, "type": "whoosh_up" },
+        { "phase": 0.68, "type": "impact_heavy", "cameraShake": 0.45, "hitstopFrames": 4, "vfx": "impact_star" },
+        { "phase": 0.86, "type": "impact_soft", "intensity": 0.4 }
+      ]
+    },
+    {
+      "id": "punch_combo_3hit",
+      "category": "combat",
+      "loop": false,
+      "durationSec": 1.15,
+      "stepOnTwos": true,
+      "keyPhases": [
+        { "phase": 0.00, "pose": "guard_stance" },
+        { "phase": 0.14, "pose": "jab_l_coil" },
+        { "phase": 0.22, "pose": "jab_l_extend", "hitstopFrames": 2, "smear": true, "vfx": "impact_flash_small" },
+        { "phase": 0.38, "pose": "cross_r_coil" },
+        { "phase": 0.48, "pose": "cross_r_extend", "hitstopFrames": 3, "smear": true, "vfx": "impact_flash_med" },
+        { "phase": 0.68, "pose": "uppercut_deep_crouch", "note": "Big silhouette contrast!" },
+        { "phase": 0.80, "pose": "uppercut_launch", "hitstopFrames": 6, "smear": true, "vfx": "shockwave_ring", "cameraShake": 0.65 },
+        { "phase": 1.00, "pose": "follow_through_land" }
+      ],
+      "events": [
+        { "phase": 0.20, "type": "whoosh_fast" },
+        { "phase": 0.22, "type": "punch_light" },
+        { "phase": 0.46, "type": "whoosh_fast" },
+        { "phase": 0.48, "type": "punch_medium" },
+        { "phase": 0.77, "type": "whoosh_heavy" },
+        { "phase": 0.80, "type": "punch_heavy" }
+      ]
+    },
+    {
+      "id": "sword_slash_arc",
+      "category": "combat",
+      "loop": false,
+      "durationSec": 0.82,
+      "stepOnTwos": true,
+      "keyPhases": [
+        { "phase": 0.00, "pose": "low_ready" },
+        { "phase": 0.32, "pose": "draw_back_extreme", "note": "Hold silhouette 3 frames for anticipation." },
+        { "phase": 0.42, "pose": "slash_smear_frame", "smear": "crescent_blade_arc_150deg", "hitstopFrames": 5 },
+        { "phase": 0.56, "pose": "follow_through_opposite_hip", "vfx": "sparks_directional" },
+        { "phase": 1.00, "pose": "sheathe_settle" }
+      ],
+      "events": [
+        { "phase": 0.38, "type": "blade_whoosh", "intensity": 0.9 },
+        { "phase": 0.43, "type": "metal_clang_optional", "intensity": 0.95 }
+      ]
+    },
+    {
+      "id": "block_parry",
+      "category": "combat",
+      "loop": false,
+      "durationSec": 0.55,
+      "hitstopFrames": 5,
+      "cameraShake": 0.4,
+      "events": [
+        { "phase": 0.18, "type": "metal_clang", "vfx": "spark_burst", "intensity": 0.9 }
+      ]
+    },
+    {
+      "id": "dramatic_walk_away",
+      "category": "cinematic",
+      "loop": false,
+      "durationSec": 3.0,
+      "speedHPerSec": 0.85,
+      "description": "Slow, steady stride away from spotlight or exploding/falling background; scarf trails gently.",
+      "params": { "torsoLeanDeg": 2, "armSwingMultiplier": 0.65, "cameraPullBack": true }
+    },
+    {
+      "id": "victory_bounce",
+      "category": "acting",
+      "loop": true,
+      "durationSec": 0.7,
+      "params": { "armsRaisedDeg": -130, "hopHeightH": 0.14 },
+      "events": [
+        { "phase": 0.0, "type": "land_soft", "intensity": 0.35 }
+      ]
+    }
+  ]
+}

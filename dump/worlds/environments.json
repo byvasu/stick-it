@@ -1,0 +1,141 @@
+{
+  "schemaVersion": "0.1.0",
+  "worlds": [
+    {
+      "id": "paper_sketchbook",
+      "name": "Minimal Paper Sketchbook",
+      "mood": ["playful", "educational", "dev-log", "clean"],
+      "palette": { "skyTop": "#faf6ee", "skyBottom": "#efe7d6", "ground": "#d8ceb8", "actorPrimary": "#1c1b18", "accent": "#e04f33" },
+      "lineStyle": "rough_boil",
+      "layers": [
+        { "id": "grain_bg", "parallax": 0.0, "type": "paper_texture" },
+        { "id": "margin_doodles", "parallax": 0.15, "type": "faint_grid_or_notes" },
+        { "id": "ground_line", "parallax": 1.0, "type": "hand_drawn_horizon" }
+      ],
+      "lighting": { "shadowType": "soft_oval", "vignette": 0.08 }
+    },
+    {
+      "id": "neon_rain_city",
+      "name": "Neon Rain City",
+      "mood": ["cyberpunk", "noir", "chase", "cinematic"],
+      "palette": { "skyTop": "#070b18", "skyBottom": "#1b1433", "ground": "#0b0e16", "actorPrimary": "#0a0c10", "actorRim": "#38f2ff", "accent": "#ff2d8b" },
+      "lineStyle": "crisp_rim_lit",
+      "layers": [
+        { "id": "distant_skyline", "parallax": 0.12, "type": "rect_silhouettes_glow_windows" },
+        { "id": "mid_towers_billboards", "parallax": 0.32, "type": "silhouettes_neon_signs" },
+        { "id": "foreground_rooftops", "parallax": 1.0, "type": "wet_concrete_puddles" },
+        { "id": "rain_front", "parallax": 1.25, "type": "rain_streaks" }
+      ],
+      "lighting": { "wetReflections": true, "bloom": 0.45, "vignette": 0.35 }
+    },
+    {
+      "id": "dusk_rooftops",
+      "name": "Golden Dusk Rooftops",
+      "mood": ["heroic", "action", "parkour", "anime"],
+      "palette": { "skyTop": "#24224a", "skyBottom": "#f28c5e", "sun": "#ffd68a", "ground": "#1b1626", "actorPrimary": "#110d18", "accent": "#ff5a3c" },
+      "lineStyle": "crisp_silhouette",
+      "layers": [
+        { "id": "huge_setting_sun", "parallax": 0.04, "type": "disk_glow" },
+        { "id": "clouds", "parallax": 0.08, "type": "layered_bands" },
+        { "id": "city_far", "parallax": 0.2, "type": "silhouette_haze" },
+        { "id": "water_towers_antennas", "parallax": 0.55, "type": "silhouette_mid" },
+        { "id": "roof_ledge", "parallax": 1.0, "type": "solid_dark" }
+      ],
+      "lighting": { "rimLightSide": "back_warm", "godRays": true, "vignette": 0.25 }
+    },
+    {
+      "id": "bamboo_dojo",
+      "name": "Mist Bamboo Dojo",
+      "mood": ["martial-arts", "duel", "zen", "dramatic"],
+      "palette": { "skyTop": "#dce5df", "skyBottom": "#a9bfb6", "ground": "#25302d", "actorPrimary": "#111615", "accent": "#c93b2b" },
+      "lineStyle": "ink_brush",
+      "layers": [
+        { "id": "mist_sun", "parallax": 0.05, "type": "soft_pale_disk" },
+        { "id": "bamboo_far", "parallax": 0.2, "type": "vertical_stalks_faded" },
+        { "id": "bamboo_mid", "parallax": 0.5, "type": "vertical_stalks_swaying" },
+        { "id": "stone_path", "parallax": 1.0, "type": "flat_ground_moss" },
+        { "id": "falling_petals", "parallax": 1.15, "type": "weather" }
+      ],
+      "lighting": { "atmosphereFog": 0.35, "vignette": 0.18 }
+    },
+    {
+      "id": "desert_canyon",
+      "name": "Crimson Desert Canyon",
+      "mood": ["epic", "western", "adventure", "standoff"],
+      "palette": { "skyTop": "#3d1e2b", "skyBottom": "#f29b4b", "ground": "#2b1214", "actorPrimary": "#17090b", "accent": "#ffd166" },
+      "lineStyle": "crisp_silhouette",
+      "layers": [
+        { "id": "sun", "parallax": 0.05, "type": "low_horizon_sun" },
+        { "id": "mesas_far", "parallax": 0.18, "type": "flat_top_cliffs" },
+        { "id": "dunes_mid", "parallax": 0.45, "type": "curved_ridges" },
+        { "id": "ground_rock", "parallax": 1.0, "type": "cracked_ledge" }
+      ],
+      "ambientParticles": "wind_dust_streaks"
+    },
+    {
+      "id": "cozy_desk_room",
+      "name": "Cozy Late-Night Desk",
+      "mood": ["coding", "study", "relatable", "lo-fi", "gif-loop"],
+      "palette": { "skyTop": "#141826", "skyBottom": "#21273d", "ground": "#191a22", "actorPrimary": "#f2efe9", "accent": "#ffbd59" },
+      "lineStyle": "clean_flat",
+      "layers": [
+        { "id": "window_night_city", "parallax": 0.1, "type": "window_frame_stars" },
+        { "id": "desk_lamp_glow", "parallax": 0.9, "type": "radial_warm_cone" },
+        { "id": "desk_setup", "parallax": 1.0, "type": "props_desk_chair_mug" }
+      ],
+      "lighting": { "monitorGlow": true, "vignette": 0.3 }
+    },
+    {
+      "id": "snowy_ridge",
+      "name": "Stormy Mountain Ridge",
+      "mood": ["survival", "solitude", "journey", "dramatic"],
+      "palette": { "skyTop": "#1c2838", "skyBottom": "#7e98b0", "ground": "#e6eef5", "actorPrimary": "#141a21", "accent": "#d93829" },
+      "lineStyle": "crisp_silhouette",
+      "layers": [
+        { "id": "peaks_far", "parallax": 0.14, "type": "jagged_triangles" },
+        { "id": "ridge_mid", "parallax": 0.42, "type": "angled_slope" },
+        { "id": "snow_front", "parallax": 1.0, "type": "drift_ground" },
+        { "id": "snow_storm", "parallax": 1.3, "type": "snow_drift" }
+      ],
+      "ambientParticles": "wind_snow"
+    },
+    {
+      "id": "space_window",
+      "name": "Orbital Observation Deck",
+      "mood": ["sci-fi", "wonder", "calm", "reveal"],
+      "palette": { "skyTop": "#03050a", "skyBottom": "#09152c", "ground": "#12161f", "actorPrimary": "#edf2f7", "accent": "#4cc9f0" },
+      "lineStyle": "crisp_rim_lit",
+      "layers": [
+        { "id": "starfield", "parallax": 0.02, "type": "twinkling_stars" },
+        { "id": "planet_arc", "parallax": 0.08, "type": "curved_atmosphere_glow" },
+        { "id": "window_mullions", "parallax": 0.75, "type": "industrial_frame" },
+        { "id": "deck_floor", "parallax": 1.0, "type": "reflective_metal" }
+      ]
+    },
+    {
+      "id": "underwater_trench",
+      "name": "Deep Sunlit Reef / Trench",
+      "mood": ["dreamy", "mystery", "floaty"],
+      "palette": { "skyTop": "#0f5c78", "skyBottom": "#041624", "ground": "#071c28", "actorPrimary": "#060d14", "accent": "#7cf3e5" },
+      "lineStyle": "soft_silhouette",
+      "layers": [
+        { "id": "caustics_rays", "parallax": 0.15, "type": "god_rays" },
+        { "id": "kelp_sway", "parallax": 0.55, "type": "verlet_ribbons" },
+        { "id": "seabed", "parallax": 1.0, "type": "curved_sand" }
+      ],
+      "physicsOverride": { "gravityScale": 0.25, "drag": 0.94 }
+    },
+    {
+      "id": "abstract_spotlight_void",
+      "name": "Editorial Spotlight Void",
+      "mood": ["trailer", "product-metaphor", "punchy", "minimal"],
+      "palette": { "skyTop": "#0b0c10", "skyBottom": "#161822", "ground": "#0d0e14", "actorPrimary": "#f7f7f5", "accent": "#ff5f1f" },
+      "lineStyle": "bold_vector",
+      "layers": [
+        { "id": "spotlight_cone", "parallax": 0.2, "type": "diagonal_soft_cone" },
+        { "id": "floor_reflection", "parallax": 1.0, "type": "gloss_horizon" }
+      ],
+      "lighting": { "bloom": 0.25, "vignette": 0.4 }
+    }
+  ]
+}

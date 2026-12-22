@@ -1,0 +1,34 @@
+# Outputs & scratch
+stick-it-output/
+stick-it-output-*/
+*.mp4
+*.mov
+*.webm
+*.gif
+*.wav
+*.ogg
+*.mp3
+
+# Keep curated docs/examples if explicitly added later
+!examples/**/*.gif
+!examples/**/*.png
+!examples/**/*.jpg
+
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Env / secrets
+.env
+.env.*
+*.pem
+*.key

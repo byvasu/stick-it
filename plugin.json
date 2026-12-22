@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "stick-it",
+  "version": "0.1.0",
+  "description": "Create cinematic 2D stick-figure videos, looping GIFs, and stills inside AI IDEs using deterministic IK/Verlet animation and layered parallax worlds.",
+  "author": {
+    "name": "Vasu",
+    "url": "https://github.com/byvasu"
+  },
+  "homepage": "https://github.com/byvasu/stick-it",
+  "repository": "https://github.com/byvasu/stick-it",
+  "license": "MIT",
+  "keywords": ["stick-figure", "stickman", "animation", "2d", "video", "gif", "ik", "skill"]
+}

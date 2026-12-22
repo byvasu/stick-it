@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/byvasu/stick-it/schemas/scene.schema.json",
+  "title": "stick-it Scene Composition",
+  "description": "Declarative contract between the AI director and the deterministic 2D stick-figure renderer.",
+  "type": "object",
+  "required": ["schemaVersion", "meta", "world", "actors", "shots"],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "0.1.0" },
+    "meta": {
+      "type": "object",
+      "required": ["title", "format", "width", "height", "fps", "durationSec"],
+      "properties": {
+        "title": { "type": "string" },
+        "logline": { "type": "string" },
+        "format": { "enum": ["mp4", "gif", "png", "spritesheet"] },
+        "width": { "type": "integer", "minimum": 64 },
+        "height": { "type": "integer", "minimum": 64 },
+        "fps": { "type": "integer", "enum": [12, 15, 24, 30, 60] },
+        "durationSec": { "type": "number", "minimum": 0.1 },
+        "stepOnTwos": { "type": "boolean", "default": true },
+        "loop": { "type": "boolean", "default": false },
+        "seed": { "type": "integer", "default": 42 }
+      }
+    },
+    "world": {
+      "type": "object",
+      "required": ["preset"],
+      "properties": {
+        "preset": { "type": "string", "description": "ID from dump/worlds/environments.json or 'custom'." },
+        "paletteOverrides": { "type": "object" },
+        "lineStyle": { "enum": ["clean_flat", "rough_boil", "crisp_silhouette", "crisp_rim_lit", "ink_brush", "bold_vector"] },
+        "weather": { "type": "array", "items": { "type": "string" } },
+        "groundYRatio": { "type": "number", "minimum": 0.2, "maximum": 0.95, "default": 0.8 },
+        "props": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "type", "x", "y"],
+            "properties": {
+              "id": { "type": "string" },
+              "type": { "type": "string" },
+              "x": { "type": "number" },
+              "y": { "type": "number" },
+              "scale": { "type": "number", "default": 1.0 },
+              "layer": { "enum": ["back", "mid", "front"], "default": "mid" }
+            }
+          }
+        }
+      }
+    },
+    "actors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "rig", "color"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "rig": { "type": "string", "default": "humanoid-15joint" },
+          "heightPx": { "type": "number", "default": 280 },
+          "color": { "type": "string" },
+          "rimColor": { "type": "string" },
+          "accentColor": { "type": "string" },
+          "accessories": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "heldProp": { "type": "string" },
+          "tracks": {
+            "type": "array",
+            "description": "Ordered motion clips referencing dump/motions/ or custom/BVH clips.",
+            "items": {
+              "type": "object",
+              "required": ["motion", "startSec", "durationSec"],
+              "properties": {
+                "motion": { "type": "string" },
+                "startSec": { "type": "number", "minimum": 0 },
+                "durationSec": { "type": "number", "minimum": 0.05 },
+                "blendInSec": { "type": "number", "default": 0.12 },
+                "facing": { "enum": ["right", "left"], "default": "right" },
+                "startPos": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+                "endPos": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+                "params": { "type": "object" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "startSec", "durationSec", "framing"],
+        "properties": {
+          "id": { "type": "string" },
+          "startSec": { "type": "number", "minimum": 0 },
+          "durationSec": { "type": "number", "minimum": 0.1 },
+          "framing": { "type": "string" },
+          "cameraMove": { "type": "string" },
+          "focusActor": { "type": "string" },
+          "letterbox": { "type": "boolean", "default": false },
+          "transitionOut": { "type": "string" }
+        }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "ambience": { "type": "string" },
+        "musicTrack": { "type": "string" },
+        "musicVolume": { "type": "number", "minimum": 0, "maximum": 0.6, "default": 0.28 },
+        "foleyOverrides": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "credits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "asset": { "type": "string" },
+          "source": { "type": "string" },
+          "license": { "type": "string" }
+        }
+      }
+    }
+  }
+}

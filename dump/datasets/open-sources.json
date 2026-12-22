@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "0.1.0",
+  "datasets": [
+    {
+      "id": "cmu-mocap",
+      "name": "CMU Graphics Lab Motion Capture Database",
+      "url": "http://mocap.cs.cmu.edu/",
+      "mirror": "https://github.com/una-dinosauria/cmu-mocap",
+      "scale": "2,500+ motion sequences, 144 subjects",
+      "format": "ASF/AMC & BVH",
+      "license": "Free for all uses (including commercial)",
+      "useInStickIt": "Convert BVH 3D joint positions to 2D projected 15-joint stick-it clips for realistic walks, dances, climbs, martial arts."
+    },
+    {
+      "id": "amass",
+      "name": "AMASS (Archive of Motion Capture as Surface Shapes)",
+      "url": "https://amass.is.tue.mpg.de/",
+      "scale": "11,000+ motions, 40+ hours",
+      "format": "SMPL / SMPL-H / SMPL-X",
+      "license": "Academic/research (registration required)",
+      "useInStickIt": "Research reference for unified skeleton definitions."
+    },
+    {
+      "id": "humanml3d",
+      "name": "HumanML3D",
+      "url": "https://github.com/EricGuo5513/HumanML3D",
+      "scale": "14,616 motions, 44,970 text descriptions",
+      "format": "263-D feature vectors / skeleton",
+      "license": "MIT codebase / research dataset",
+      "useInStickIt": "Taxonomy reference for mapping natural language verbs to motion primitives."
+    },
+    {
+      "id": "kit-ml",
+      "name": "KIT Motion-Language Dataset",
+      "url": "https://motion-annotation.humanoids.kit.edu/dataset/",
+      "scale": "3,911 motions + text annotations",
+      "format": "MMM / BVH",
+      "license": "Academic/research",
+      "useInStickIt": "Reference vocabulary for everyday action phrasing."
+    },
+    {
+      "id": "mixamo",
+      "name": "Adobe Mixamo",
+      "url": "https://www.mixamo.com/",
+      "hfMirror": "https://huggingface.co/datasets/jasongzy/Mixamo",
+      "scale": "Thousands of artist-cleaned animations",
+      "format": "FBX / BVH",
+      "license": "Free to use in projects (check Adobe terms before redistributing raw files)",
+      "useInStickIt": "Optional user-supplied BVH import source for combat/parkour/emote clips."
+    }
+  ],
+  "openSourceProjects": [
+    { "id": "hyperframes", "url": "https://github.com/heygen-com/hyperframes", "license": "Apache-2.0", "role": "Inspiration: deterministic HTML/Playwright/FFmpeg video pipeline" },
+    { "id": "brag", "url": "https://github.com/latent-spaces/brag", "license": "MIT", "role": "Inspiration: multi-IDE plugin layout, storyboard rubric, poster-bake, audio cues" },
+    { "id": "stykanimate", "url": "https://github.com/filippocalippo/StykAnimate-App", "license": "Open Source", "role": "Reference: stick figure IK, onion-skinning, Pivot .piv compatibility" },
+    { "id": "stick-figure-animation-kit", "url": "https://github.com/CodeByJJ/stick-figure-animation-kit", "license": "MIT", "role": "Reference: zero-dep HTML5 Canvas poser + CLI SVG spritesheet generator" },
+    { "id": "pose-animator", "url": "https://github.com/yemount/pose-animator", "license": "Apache-2.0", "role": "Reference: mapping pose landmarks onto SVG vector rigs" },
+    { "id": "sticknodes-rs", "url": "https://github.com/vinceTheProgrammer/sticknodes-rs", "license": "Open Source", "role": "Reference: parsing Stick Nodes .nodes files" }
+  ],
+  "packages": {
+    "javascript": [
+      { "name": "playwright", "role": "Headless Chromium deterministic frame capture" },
+      { "name": "roughjs", "role": "Hand-drawn / sketchbook line jitter style (MIT)" },
+      { "name": "matter-js", "role": "Optional 2D rigid-body physics (MIT)" },
+      { "name": "gsap", "role": "Optional easing/timeline helper (if not using custom pure-math easings)" },
+      { "name": "jsfxr", "role": "Optional retro procedural SFX synth" }
+    ],
+    "python": [
+      { "name": "imageio-ffmpeg", "role": "Bundled FFmpeg binary fallback when system ffmpeg is missing" },
+      { "name": "av", "role": "PyAV direct libavcodec streaming encoder" },
+      { "name": "skia-python", "role": "High-speed headless 2D vector renderer alternative" },
+      { "name": "pycairo", "role": "Crisp mathematical vector/SVG renderer alternative" },
+      { "name": "pymunk", "role": "2D Chipmunk rigid-body physics pre-baker (MIT)" },
+      { "name": "pillow", "role": "Contact sheets, post-processing, GIF/PNG helpers" },
+      { "name": "numpy", "role": "Procedural audio synthesis & vector math" },
+      { "name": "scipy", "role": "Audio filters (Butterworth/bandpass) for foley synthesis" },
+      { "name": "librosa", "role": "Optional music beat & cue extraction" },
+      { "name": "mediapipe", "role": "Optional video/image → 2D stickman pose extractor" },
+      { "name": "bvh", "role": "Optional CMU/Mixamo BVH parser for mocap conversion" }
+    ]
+  },
+  "audioSources": [
+    { "id": "kenney-cc0", "name": "Kenney.nl Audio Packs", "url": "https://kenney.nl/assets", "license": "CC0" },
+    { "id": "opengameart-cc0", "name": "OpenGameArt CC0 SFX", "url": "https://opengameart.org/", "license": "CC0 (filter per asset)" },
+    { "id": "sfxr-me", "name": "sfxr / jsfxr", "url": "https://sfxr.me/", "license": "Public Domain / MIT" }
+  ]
+}

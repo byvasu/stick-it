@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "humanoid-15joint",
+  "name": "Standard 15-Joint 2D Stickman Rig",
+  "units": "normalized_height (1.0 = crown to sole)",
+  "coordSystem": {
+    "x": "+right (default facing)",
+    "y": "+down (Canvas/SVG)",
+    "angleUnit": "degrees",
+    "zeroAngle": "+X"
+  },
+  "proportions": {
+    "headRadius": 0.095,
+    "neckLength": 0.035,
+    "torsoUpperLength": 0.165,
+    "torsoLowerLength": 0.155,
+    "shoulderWidthHint": 0.03,
+    "hipWidthHint": 0.02,
+    "upperArmLength": 0.165,
+    "forearmLength": 0.155,
+    "upperLegLength": 0.215,
+    "lowerLegLength": 0.215,
+    "footLength": 0.065,
+    "strokeWidth": {
+      "torso": 0.042,
+      "limbUpper": 0.036,
+      "limbLower": 0.032,
+      "neck": 0.032,
+      "headOutline": 0.034,
+      "headFillMode": "solid_or_hollow"
+    }
+  },
+  "joints": [
+    { "id": "pelvis", "parent": null, "role": "root", "localRest": [0, -0.43] },
+    { "id": "spine", "parent": "pelvis", "boneLength": 0.155, "restAngleDeg": -90, "limitsDeg": [-135, -45] },
+    { "id": "chest", "parent": "spine", "boneLength": 0.165, "restAngleDeg": -90, "limitsDeg": [-135, -45] },
+    { "id": "neck", "parent": "chest", "boneLength": 0.035, "restAngleDeg": -90, "limitsDeg": [-125, -55] },
+    { "id": "head", "parent": "neck", "boneLength": 0.095, "restAngleDeg": -90, "limitsDeg": [-135, -45], "renderAs": "circle" },
+    { "id": "shoulder_l", "parent": "chest", "boneLength": 0.025, "layer": "back" },
+    { "id": "elbow_l", "parent": "shoulder_l", "boneLength": 0.165, "layer": "back", "bendSign": -1 },
+    { "id": "hand_l", "parent": "elbow_l", "boneLength": 0.155, "layer": "back", "socket": "off_hand" },
+    { "id": "shoulder_r", "parent": "chest", "boneLength": 0.025, "layer": "front" },
+    { "id": "elbow_r", "parent": "shoulder_r", "boneLength": 0.165, "layer": "front", "bendSign": -1 },
+    { "id": "hand_r", "parent": "elbow_r", "boneLength": 0.155, "layer": "front", "socket": "main_hand" },
+    { "id": "hip_l", "parent": "pelvis", "boneLength": 0.02, "layer": "back" },
+    { "id": "knee_l", "parent": "hip_l", "boneLength": 0.215, "layer": "back", "bendSign": 1 },
+    { "id": "foot_l", "parent": "knee_l", "boneLength": 0.215, "layer": "back", "groundContact": true },
+    { "id": "hip_r", "parent": "pelvis", "boneLength": 0.02, "layer": "front" },
+    { "id": "knee_r", "parent": "hip_r", "boneLength": 0.215, "layer": "front", "bendSign": 1 },
+    { "id": "foot_r", "parent": "knee_r", "boneLength": 0.215, "layer": "front", "groundContact": true }
+  ],
+  "ikChains": [
+    { "id": "arm_l", "solver": "two_bone_analytic", "joints": ["shoulder_l", "elbow_l", "hand_l"], "preferredBend": "back" },
+    { "id": "arm_r", "solver": "two_bone_analytic", "joints": ["shoulder_r", "elbow_r", "hand_r"], "preferredBend": "back" },
+    { "id": "leg_l", "solver": "two_bone_analytic", "joints": ["hip_l", "knee_l", "foot_l"], "preferredBend": "forward", "footLockSupported": true },
+    { "id": "leg_r", "solver": "two_bone_analytic", "joints": ["hip_r", "knee_r", "foot_r"], "preferredBend": "forward", "footLockSupported": true },
+    { "id": "spine_ik", "solver": "fabrik", "joints": ["pelvis", "spine", "chest", "neck"], "maxIterations": 6 }
+  ],
+  "secondaryMotionAnchors": [
+    { "id": "scarf", "parent": "neck", "solver": "verlet_chain", "segments": 6, "segmentLength": 0.055, "damping": 0.92, "gravityScale": 0.35, "windScale": 1.6 },
+    { "id": "cape", "parent": "chest", "solver": "verlet_mesh_strip", "segments": 7, "segmentLength": 0.08, "damping": 0.94, "gravityScale": 0.55, "windScale": 1.9 },
+    { "id": "headband_tails", "parent": "head", "solver": "verlet_chain", "segments": 4, "segmentLength": 0.05, "damping": 0.90, "gravityScale": 0.25, "windScale": 2.0 },
+    { "id": "ponytail", "parent": "head", "solver": "verlet_chain", "segments": 4, "segmentLength": 0.045, "damping": 0.88, "gravityScale": 0.65, "windScale": 1.2 }
+  ],
+  "visualReadability": {
+    "depthTintBackLimbs": "darken 18-28% or reduce opacity to 0.82 so front vs back limbs never tangle in silhouette",
+    "jointCapStyle": "round",
+    "taperedLimbs": { "upperToLowerRatio": 1.15, "note": "subtle taper reads much more dynamic than uniform lines" },
+    "expressionHooks": ["head_tilt_deg", "squash_y", "hollow_eyes_minimal", "sweat_drop", "exclamation_mark"],
+    "smearTriggers": { "limbTipSpeedHPerSec": 3.8, "maxSmearFrames": 2, "style": "tapered_arc_wedge" }
+  },
+  "mocapMapping": {
+    "cmuBvhToStickIt": {
+      "pelvis": "Hips",
+      "spine": "LowerBack",
+      "chest": "Spine1",
+      "neck": "Neck",
+      "head": "Head",
+      "shoulder_l": "LeftArm",
+      "elbow_l": "LeftForeArm",
+      "hand_l": "LeftHand",
+      "shoulder_r": "RightArm",
+      "elbow_r": "RightForeArm",
+      "hand_r": "RightHand",
+      "hip_l": "LeftUpLeg",
+      "knee_l": "LeftLeg",
+      "foot_l": "LeftFoot",
+      "hip_r": "RightUpLeg",
+      "knee_r": "RightLeg",
+      "foot_r": "RightFoot"
+    },
+    "mediapipePoseToStickIt": {
+      "pelvis": "midpoint(23, 24)",
+      "chest": "midpoint(11, 12)",
+      "head": "0 (nose, offset up by 0.04H)",
+      "shoulder_l": "11",
+      "elbow_l": "13",
+      "hand_l": "15",
+      "shoulder_r": "12",
+      "elbow_r": "14",
+      "hand_r": "16",
+      "hip_l": "23",
+      "knee_l": "25",
+      "foot_l": "27",
+      "hip_r": "24",
+      "knee_r": "26",
+      "foot_r": "28"
+    }
+  }
+}

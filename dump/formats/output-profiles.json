@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "0.1.0",
+  "profiles": [
+    {
+      "id": "mp4_landscape_cinematic",
+      "format": "mp4",
+      "width": 1920,
+      "height": 1080,
+      "fps": 24,
+      "codec": "libx264",
+      "pixFmt": "yuv420p",
+      "crf": 18,
+      "preset": "medium",
+      "movflags": "+faststart",
+      "audioCodec": "aac",
+      "audioBitrate": "192k",
+      "bakePosterFrame0": true,
+      "defaultDurationSec": [8, 22],
+      "ffmpegExample": "ffmpeg -y -framerate 24 -i frame_%05d.png -i mix.wav -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart out.mp4"
+    },
+    {
+      "id": "mp4_vertical_reel",
+      "format": "mp4",
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "codec": "libx264",
+      "pixFmt": "yuv420p",
+      "crf": 19,
+      "movflags": "+faststart",
+      "bakePosterFrame0": true,
+      "safeMarginTopBottomRatio": 0.14
+    },
+    {
+      "id": "mp4_square",
+      "format": "mp4",
+      "width": 1080,
+      "height": 1080,
+      "fps": 30,
+      "codec": "libx264",
+      "pixFmt": "yuv420p",
+      "crf": 19,
+      "movflags": "+faststart",
+      "bakePosterFrame0": true
+    },
+    {
+      "id": "gif_loop_crisp",
+      "format": "gif",
+      "width": 720,
+      "height": 405,
+      "fps": 15,
+      "defaultDurationSec": [2.0, 6.0],
+      "loop": 0,
+      "paletteColors": 128,
+      "dither": "sierra2_4a",
+      "ffmpegExample": "ffmpeg -y -framerate 15 -i frame_%05d.png -vf \"scale=720:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=128:stats_mode=diff[p];[s1][p]paletteuse=dither=sierra2_4a\" -loop 0 out.gif"
+    },
+    {
+      "id": "png_poster_hd",
+      "format": "png",
+      "width": 1920,
+      "height": 1080,
+      "transparentBgOptional": true
+    },
+    {
+      "id": "qa_contact_sheet",
+      "format": "png",
+      "gridCols": 4,
+      "tileWidth": 480,
+      "sampling": "start, mid-action, peak/impact, mid-transition, settled hold, end"
+    }
+  ]
+}

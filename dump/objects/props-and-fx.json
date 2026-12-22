@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "0.1.0",
+  "props": [
+    { "id": "katana", "category": "weapon", "socket": "main_hand", "lengthH": 0.72, "trailCapable": true, "styleNotes": "Slight curve, bright edge highlight against dark silhouette." },
+    { "id": "bo_staff", "category": "weapon", "socket": "two_hand", "lengthH": 1.35, "trailCapable": true },
+    { "id": "bow_arrow", "category": "weapon", "socket": "two_hand", "riggedString": true, "projectile": "arrow" },
+    { "id": "umbrella", "category": "accessory", "socket": "main_hand", "blocksRain": true, "verletTilt": true },
+    { "id": "coffee_mug", "category": "everyday", "socket": "main_hand", "ambientVfx": "steam_curl" },
+    { "id": "desk_and_laptop", "category": "furniture", "widthH": 1.2, "heightH": 0.6, "screenGlow": true },
+    { "id": "office_chair", "category": "furniture", "swivel": true, "wheels": true },
+    { "id": "skateboard", "category": "vehicle", "widthH": 0.62, "physics": "rolling_tilt" },
+    { "id": "bicycle", "category": "vehicle", "widthH": 1.35, "wheelsSpin": true, "pedalIkTargets": true },
+    { "id": "streetlamp", "category": "environment", "heightH": 2.4, "lightCone": true, "flickerSupported": true },
+    { "id": "torii_gate", "category": "environment", "heightH": 2.9, "accentColor": "#c93b2b" },
+    { "id": "tree_swaying", "category": "environment", "heightH": 2.8, "windSway": true, "leafEmitter": true },
+    { "id": "swinging_rope", "category": "interactive", "solver": "verlet_chain", "segments": 12, "grabbable": true },
+    { "id": "boulder", "category": "interactive", "radiusH": 0.48, "physics": "rigid_circle", "dustOnBounce": true },
+    { "id": "door_frame", "category": "environment", "heightH": 1.45, "animatedSwing": true, "backlightReveal": true },
+    { "id": "portal_ring", "category": "scifi", "radiusH": 0.95, "glowPulse": true, "particleSwirl": true },
+    { "id": "floating_ui_card", "category": "meta", "roundedRect": true, "draggable": true, "note": "Great for Alan-Becker-style 'coding inside the IDE' scenes." },
+    { "id": "speech_bubble", "category": "story", "tailTarget": "head", "popEasing": "spring_overshoot" },
+    { "id": "lightbulb", "category": "story", "glowColor": "#ffd84d", "rays": 8 },
+    { "id": "exclamation_mark", "category": "story", "popScale": 1.4, "holdSec": 0.45 }
+  ],
+  "vfx": [
+    { "id": "dust_puff_small", "type": "particles", "count": 5, "lifetimeSec": 0.35, "shape": "expanding_soft_circle", "color": "ground_tint_alpha" },
+    { "id": "dust_ring", "type": "shockwave_ellipse", "count": 12, "lifetimeSec": 0.48, "spreadX": 0.9 },
+    { "id": "dust_trail", "type": "continuous_emitter", "ratePerSec": 18, "lifetimeSec": 0.4 },
+    { "id": "impact_flash_small", "type": "star_burst", "spikes": 6, "lifetimeSec": 0.1, "invertFrame": false },
+    { "id": "impact_flash_med", "type": "star_burst", "spikes": 10, "lifetimeSec": 0.14, "invertFrame": false },
+    { "id": "impact_star", "type": "comic_flash", "spikes": 14, "lifetimeSec": 0.18, "invertFrame": true, "note": "1-frame black/white invert sells huge anime/stickman impact!" },
+    { "id": "shockwave_ring", "type": "expanding_ring", "strokeWidthStart": 14, "strokeWidthEnd": 1, "lifetimeSec": 0.36 },
+    { "id": "speed_lines", "type": "screen_space_lines", "modes": ["radial_focus", "horizontal_rush"], "opacity": 0.45 },
+    { "id": "smear_arc", "type": "velocity_mesh", "fill": "actor_or_accent_color", "alphaStart": 0.85, "decayFrames": 2 },
+    { "id": "sparks_directional", "type": "streaks", "count": 14, "gravity": 1.2, "lifetimeSec": 0.42 },
+    { "id": "rain_streaks", "type": "weather", "angleDeg": 102, "density": 140, "splashOnGround": true },
+    { "id": "snow_drift", "type": "weather", "density": 75, "sineDrift": true, "depthScale": true },
+    { "id": "fire_embers", "type": "weather", "density": 35, "riseSpeed": 0.6, "flickerGlow": true },
+    { "id": "falling_petals", "type": "weather", "density": 30, "tumble": true, "color": "#f4a7b9" },
+    { "id": "god_rays", "type": "lighting", "blendMode": "screen", "angleDeg": 55, "softness": 0.8 }
+  ]
+}

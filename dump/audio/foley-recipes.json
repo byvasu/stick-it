@@ -1,0 +1,125 @@
+{
+  "schemaVersion": "0.1.0",
+  "sampleRate": 44100,
+  "license": "Procedural synthesis recipes (outputs are 100% CC0 / public domain)",
+  "mixGuidelines": {
+    "masterPeakDb": -1.5,
+    "musicBedGain": 0.28,
+    "foleyGainRange": [0.45, 0.80],
+    "ambientGainRange": [0.10, 0.22],
+    "note": "Keep repeated footsteps soft and pitch-varied (±8%) so loops never sound robotic."
+  },
+  "recipes": [
+    {
+      "id": "footstep_concrete",
+      "category": "foley",
+      "durationSec": 0.11,
+      "layers": [
+        { "source": "white_noise", "filter": "bandpass", "freqHz": [600, 2200], "envDecay": 28, "gain": 0.55 },
+        { "source": "sine_pitch_drop", "freqStartHz": 140, "freqEndHz": 55, "envDecay": 34, "gain": 0.45 }
+      ],
+      "randomPitchJitterPct": 8
+    },
+    {
+      "id": "footstep_puddle",
+      "category": "foley",
+      "durationSec": 0.22,
+      "layers": [
+        { "source": "white_noise", "filter": "highpass", "freqHz": [1800], "envDecay": 14, "gain": 0.5 },
+        { "source": "band_noise_splash", "freqHz": [900, 4200], "envDecay": 10, "gain": 0.35 }
+      ],
+      "randomPitchJitterPct": 12
+    },
+    {
+      "id": "whoosh_fast",
+      "category": "motion",
+      "durationSec": 0.20,
+      "layers": [
+        { "source": "pink_noise", "filter": "bandpass_sweep", "freqStartHz": 260, "freqPeakHz": 1900, "freqEndHz": 420, "q": 1.6, "env": "bell_skew_early", "gain": 0.7 }
+      ]
+    },
+    {
+      "id": "blade_whoosh",
+      "category": "combat",
+      "durationSec": 0.26,
+      "layers": [
+        { "source": "white_noise", "filter": "bandpass_sweep", "freqStartHz": 900, "freqPeakHz": 5200, "freqEndHz": 1200, "q": 3.0, "env": "sharp_arc", "gain": 0.65 },
+        { "source": "sine_sweep", "freqStartHz": 1800, "freqEndHz": 420, "envDecay": 18, "gain": 0.18 }
+      ]
+    },
+    {
+      "id": "metal_clang",
+      "category": "combat",
+      "durationSec": 0.42,
+      "layers": [
+        { "source": "inharmonic_sines", "freqsHz": [920, 1485, 2240, 3190], "envDecay": 9, "gain": 0.55 },
+        { "source": "white_noise", "filter": "highpass", "freqHz": [3000], "envDecay": 55, "gain": 0.4 }
+      ]
+    },
+    {
+      "id": "punch_heavy",
+      "category": "combat",
+      "durationSec": 0.24,
+      "layers": [
+        { "source": "sine_pitch_drop", "freqStartHz": 190, "freqEndHz": 38, "envDecay": 18, "gain": 0.85 },
+        { "source": "brown_noise", "filter": "lowpass", "freqHz": [650], "envDecay": 22, "gain": 0.65 },
+        { "source": "white_noise", "filter": "bandpass", "freqHz": [1400, 3600], "envDecay": 48, "gain": 0.3 }
+      ]
+    },
+    {
+      "id": "land_thud",
+      "category": "motion",
+      "durationSec": 0.18,
+      "layers": [
+        { "source": "sine_pitch_drop", "freqStartHz": 120, "freqEndHz": 42, "envDecay": 20, "gain": 0.78 },
+        { "source": "brown_noise", "filter": "lowpass", "freqHz": [480], "envDecay": 24, "gain": 0.52 }
+      ]
+    },
+    {
+      "id": "jump_launch",
+      "category": "motion",
+      "durationSec": 0.14,
+      "layers": [
+        { "source": "pink_noise", "filter": "bandpass_sweep", "freqStartHz": 220, "freqEndHz": 980, "envDecay": 16, "gain": 0.5 },
+        { "source": "sine_sweep", "freqStartHz": 160, "freqEndHz": 320, "envDecay": 22, "gain": 0.25 }
+      ]
+    },
+    {
+      "id": "chime_bright",
+      "category": "story",
+      "durationSec": 0.75,
+      "layers": [
+        { "source": "sine_harmonics", "freqsHz": [880, 1760, 2637], "envDecay": 5.5, "gain": 0.45 }
+      ]
+    },
+    {
+      "id": "key_tap",
+      "category": "everyday",
+      "durationSec": 0.045,
+      "layers": [
+        { "source": "white_noise", "filter": "bandpass", "freqHz": [1500, 5000], "envDecay": 95, "gain": 0.4 },
+        { "source": "sine_pitch_drop", "freqStartHz": 480, "freqEndHz": 180, "envDecay": 110, "gain": 0.22 }
+      ],
+      "randomPitchJitterPct": 14
+    },
+    {
+      "id": "ambient_rain",
+      "category": "ambience",
+      "loop": true,
+      "durationSec": 6.0,
+      "layers": [
+        { "source": "pink_noise", "filter": "bandpass", "freqHz": [450, 5200], "gain": 0.20 },
+        { "source": "sparse_droplet_impulses", "rateHz": 22, "freqHz": [2200, 6800], "gain": 0.10 }
+      ]
+    },
+    {
+      "id": "ambient_wind",
+      "category": "ambience",
+      "loop": true,
+      "durationSec": 6.0,
+      "layers": [
+        { "source": "brown_noise", "filter": "bandpass_lfo", "freqRangeHz": [180, 720], "lfoHz": 0.18, "q": 2.4, "gain": 0.28 }
+      ]
+    }
+  ]
+}

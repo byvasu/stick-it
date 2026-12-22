@@ -1,0 +1,12 @@
+{
+  "name": "stick-it",
+  "description": "Create cinematic 2D stick-figure videos, looping GIFs, and stills inside AI IDEs using deterministic IK/Verlet animation and layered parallax worlds.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Vasu"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/byvasu/stick-it",
+  "repository": "https://github.com/byvasu/stick-it",
+  "keywords": ["stick-figure", "stickman", "animation", "2d", "video", "gif", "ik", "skill"]
+}
