@@ -7,7 +7,16 @@
 - [x] Create curated `dump/` library: 15-joint rig, motion primitives, props & VFX, parallax worlds, cinematography & 12 principles, procedural foley recipes, output profiles, and open-source dataset catalog.
 - [x] Draft `scene.schema.json` contract and seed multi-IDE plugin manifests + `SKILL.md`.
 
-## v1.0.0 — Public Launch (Current)
+## v2.0.0 — Dual 2D + Unified 3D Multi-POV Engine (Current)
+- [x] Offline-vendored Three.js `0.188` + Rapier3D `0.21` WASM (`packages/engine-3d/vendor/`).
+- [x] Stylized 3D toon/cel + Grease Pencil inverted-hull ink stick rig with 3D sockets (`rig3d.js`).
+- [x] Unified 3D stage, `InstancedMesh` crowds, Blender-like multi-cam lenses/splines/orbit, NLE `edit[]` timeline (`stage3d.js`, `player3d.html`).
+- [x] Exact C0-continuous ballistic chains, contact distance audit (`auditContacts`), 180° axis-of-action checker (`check180Rule`), J/L audio cuts (`physics3d.js`, `continuity.js`).
+- [x] Headless SwiftShader WebGL exporter + `qa_report_3d.json` (`scripts/render_3d.py`).
+- [x] Film grammar & continuity guide (`docs/cinematography-and-continuity-guide.md`) + `dump/primitives/camera-and-3d.json`.
+- [x] 9 new 3D unit tests (`scripts/test_3d_physics_continuity.mjs`) + 6-camera 3D cricket demo (`examples/v2-3d-cricket-multicam.json`).
+
+## v1.0.0 — Public Launch
 - [x] Theatrical 14-second `ECLIPSE` demo rendered 100% from primitives (`assets/eclipse-demo.mp4`, `assets/eclipse-preview.gif`, `assets/hero-poster.png`).
 - [x] Square vector logo (`assets/logo.svg`), `.claude-plugin/marketplace.json`, `.github/workflows/ci.yml`, `CHANGELOG.md`, `CONTRIBUTING.md`, `docs/other-agents.md`.
 - [x] Public GitHub repo (`byvasu/stick-it`) + annotated `v1.0.0` release.

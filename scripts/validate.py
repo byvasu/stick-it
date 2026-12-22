@@ -51,14 +51,19 @@ def main() -> int:
                 if "schemaVersion" not in data:
                     errors.append(f"Missing schemaVersion in {fam['path']}")
 
-    # 3. Verify example scenes have required fields
+    # 3. Verify example scenes have required fields (supports both 2D and 3D mode!)
     for sp in sorted((ROOT / "examples").glob("*.json")):
         sc = load_json(sp)
-        for key in ("schemaVersion", "meta", "shots"):
-            if key not in sc:
-                errors.append(f"Example scene {sp.name} missing required field '{key}'")
-        if not sc.get("actors") and not sc.get("actorGroups"):
-            errors.append(f"Example scene {sp.name} must define 'actors' or 'actorGroups'")
+        if sc.get("mode") == "3d":
+            for key in ("schemaVersion", "meta", "stage", "cameras", "edit"):
+                if key not in sc:
+                    errors.append(f"3D example scene {sp.name} missing required field '{key}'")
+        else:
+            for key in ("schemaVersion", "meta", "shots"):
+                if key not in sc:
+                    errors.append(f"Example scene {sp.name} missing required field '{key}'")
+            if not sc.get("actors") and not sc.get("actorGroups"):
+                errors.append(f"Example scene {sp.name} must define 'actors' or 'actorGroups'")
 
     # 4. Verify core runtime files exist
     for rel in [

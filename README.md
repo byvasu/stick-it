@@ -6,10 +6,10 @@
 
 **Turn a plain prompt into a cinematic 2D stick-figure video, looping GIF, or poster — right inside your AI IDE.**
 
-[![Version](https://img.shields.io/badge/version-1.0.0-38f2ff?style=flat-square&labelColor=0a0e17)](https://github.com/byvasu/stick-it/releases)
+[![Version](https://img.shields.io/badge/version-2.0.0-38f2ff?style=flat-square&labelColor=0a0e17)](https://github.com/byvasu/stick-it/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/byvasu/stick-it/ci.yml?branch=main&style=flat-square&labelColor=0a0e17)](https://github.com/byvasu/stick-it/actions)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4ade80?style=flat-square&labelColor=0a0e17)](LICENSE)
-[![Primitives First](https://img.shields.io/badge/architecture-primitives--first-ff5e3a?style=flat-square&labelColor=0a0e17)](dump/primitives/registry-index.json)
+[![Dual 2D + 3D](https://img.shields.io/badge/engine-2D%20%2B%20Three.js%203D-ff5e3a?style=flat-square&labelColor=0a0e17)](dump/primitives/camera-and-3d.json)
 
 <br/>
 
@@ -63,6 +63,22 @@ Then open **Customizations** to confirm `stick-it` is enabled. Full matrix in [`
 
 ---
 
+## New in `v2.0.0` — Unified 3D Stage, Multi-POV Cameras & Contact Sync
+
+No more disconnected sub-scenes or floating hits!
+
+- **Single Source of Truth 3D Stage (`packages/engine-3d/`):** Vendored offline **Three.js `0.188`** + **Rapier3D `0.21` WASM** rendered headlessly via Chrome SwiftShader — styled with quantized **toon cel-shading + Grease Pencil inverted-hull ink outlines**.
+- **Blender-Like Multi-POV Cameras & NLE Edit Track:** Define named cameras (`pos`, `spline`, `orbit`, `trackTarget`, real full-frame `focalLengthMm` 24–85mm, `rollDeg`, `traumaShake`) and cut between them seamlessly with **smooth blends**, **J-cuts / L-cuts**, and an **automated 180° rule checker**.
+- **Exact Contact-First Physics (`physics3d.js`):** Chain moving objects with `compileTrajectoryChain` (`C0` continuity — zero teleporting!) and `solveBallisticFixedTime3D` so every ball/projectile arrives at exact bat/hand coordinates at exact `t_contact` — verified automatically by `auditContacts()` in `qa_report_3d.json`.
+- **Smart Mode Routing:** Prompt defaults to crisp **2D** when 3D/multi-POV isn't requested, and switches to **3D** automatically when the prompt needs orbit, dolly, crane, multiple camera angles, or stadium/room depth.
+- **Film Grammar Guide:** [`docs/cinematography-and-continuity-guide.md`](docs/cinematography-and-continuity-guide.md).
+
+[![3D Unified Stage Demo — Exact Contact Sync & 6 POV Cameras](assets/cricket-3d-poster.png)](assets/cricket-3d-demo.mp4)
+
+[▶ Watch 3D Multi-POV Cricket Demo MP4](assets/cricket-3d-demo.mp4) · Source: [`examples/v2-3d-cricket-multicam.json`](examples/v2-3d-cricket-multicam.json)
+
+---
+
 ## Showcase
 
 <div align="center">
@@ -111,6 +127,7 @@ Indexed by [`dump/primitives/registry-index.json`](dump/primitives/registry-inde
 | **Motion Atoms** | [`motion-atoms.json`](dump/primitives/motion-atoms.json) | `locomote`, `speak_pulse`, `crowd_cheer`, `gesture_oscillate`, `airborne_arc`, `recoil_impulse`, `sit_rest`, `pose_hold`, `keyframe_track`, `bvh_clip`, `syncMarkers[]` |
 | **Audio Atoms** | [`audio-atoms.json`](dump/primitives/audio-atoms.json) | Composable CC0 synthesis graphs (oscillators, noise colors, filters, envelopes, `repeat` crowd/applause/shutter layers) |
 | **Cinematography** | [`cinematography.json`](dump/primitives/cinematography.json) | Framings, camera moves, Dutch tilt, trauma shake, letterbox, `title`, `lower_third`, `speech_bubble`, `callout_tag` |
+| **Camera & 3D** | [`camera-and-3d.json`](dump/primitives/camera-and-3d.json) | Unified Three.js 3D stage, toon/ink rigs, Rapier3D physics, Blender-like multi-cam lenses, C0 contact trajectories & NLE continuity rules |
 | **Math & Physics** | [`math-and-physics.json`](dump/primitives/math-and-physics.json) | Spring-dampers, exact ballistic arcs, nonlinear pendulum, momentum-conserving circle collisions, boids flocking, `fbm2D` noise, arc-length Catmull-Rom splines, COM balance checks |
 
 ---

@@ -1,65 +1,38 @@
 ---
 name: stick-it
-description: Create cinematic 2D stick-figure videos (MP4), looping GIFs, or stills/posters (PNG) for ANY scenario — rallies, press conferences, explainers, comedy, tutorials, sports, or action — from a plain natural-language prompt, no slash command required. Builds custom reusable assets on demand from general-purpose primitives.
+description: Create cinematic 2D or true 3D stick-figure videos (MP4), looping GIFs, or stills/posters (PNG) for ANY scenario — sports, rallies, press conferences, explainers, comedy, tutorials, or action — from a plain natural-language prompt, no slash command required. Enforces real physics, exact contact sync, film continuity (180° rule, eyeline match, match-on-action, J/L cuts), and multi-POV Blender-like cameras.
 ---
 
-# stick-it (v1.0 — Primitives-First)
+# stick-it (v2.0 — Dual 2D + Unified 3D Multi-POV Engine)
 
-Turn **any** plain prompt into a **cinematic 2D stick-figure video (MP4), looping GIF, or PNG poster**.
+Turn **any** prompt into a **cinematic, physically accurate, contact-synced 2D or 3D stick-figure video (MP4), looping GIF, or PNG poster** — **built to look right on the first attempt.**
 
-> **Core rule:** Never limit yourself to built-in scenario presets or write a giant one-off HTML script. **First build the exact props, gear, crowds, environments, VFX, and sounds the prompt needs out of `dump/primitives/`**, then stage and shoot them on `stick-it`'s deterministic scene graph!
+## Mode Selection (Always Follow User Prompt)
 
-## Runtime Paths
+- **Default (`2d`):** If the prompt does **not** mention 3D, camera orbits, or multiple POV angles, use the crisp deterministic **2D scene-graph engine** (`packages/engine/` + `scripts/render.py`).
+- **True 3D (`3d`):** Whenever the prompt mentions **3D, multiple angles/POVs, over-the-shoulder, orbit, crane/dolly, stadium/court/room geometry, or complex relative depth**, use the **unified Three.js + Rapier3D multi-POV engine** (`packages/engine-3d/` + `scripts/render_3d.py`)!
+- Never draw separate disconnected cutaway HTML scenes that fail to match the main world! Build **ONE world once** and move virtual cameras inside it.
 
-- `<stick-it-root>` = two levels up from `<skill-dir>` (`<skill-dir>/../..`).
-- Prefer `d:\work\stick-it\.venv\Scripts\python.exe` (or `<stick-it-root>/.venv/Scripts/python.exe`) when present.
+## Non-Negotiable Quality Laws (Read `docs/cinematography-and-continuity-guide.md`)
 
-## Auto-Trigger & Format Routing (no slash command required)
+1. **CONTACT-FIRST SYNC:** Never time interacting objects on separate guessed timers.
+   - Define `contactEvents[]` first (release, bounce, strike, catch, handoff).
+   - Chain object paths with `compileTrajectoryChain` / `solveBallisticFixedTime3D` (3D) or `solveBallisticArc` (2D) so every segment inherits the exact previous endpoint (`C0` continuity — **zero teleporting, zero floating gaps**).
+   - Time actor anticipation → explosive swing → follow-through **around** `t_contact` so impact lands on the exact contact frame!
+2. **CONTINUITY & FILM GRAMMAR:**
+   - **180° Rule:** Keep consecutive cameras on the same side of the axis of action unless passing through a neutral on-axis/overhead bridge shot (or intentional `allowAxisCross`).
+   - **Eyeline Match & Match-on-Action:** Anchor `lookAt`/`trackTarget` to live world actors/objects; cut mid-action to hide edits.
+   - **Lens Discipline:** `24–28mm` establishing, `35–50mm` story, `65–85mm` dramatic close-ups.
+   - **J-Cuts & L-Cuts:** Use `audioLeadSec` / `audioTrailSec` so sound cushions cuts like real film.
+3. **PRIMITIVES FIRST:** Assemble reusable props, gear, crowds, stages, VFX, and audio patches from `dump/primitives/` (zero scenario hardcoding).
+4. **FIRST-ATTEMPT QA GATE (MANDATORY):**
+   - For **2D**: `scripts/render.py render <scene.json> --out <dir> --format mp4|gif|png` → inspect `qa_contact_sheet.png` + `qa_report.json`.
+   - For **3D**: `scripts/render_3d.py <scene.json> --out <dir> --format mp4|gif|png` → verify `qa_report_3d.json` shows **`contacts.ok: true`**, check `axis180` warnings, AND visually inspect `qa_contact_sheet.png` + `poster.jpg`!
+   - Fix any floating hit, clipped limb, off-axis flip, or overlapping text **before delivering**.
 
-- `"GIF"`, `"loop"`, `"sticker"` → **`gif`** (2–6s, seamless loop, 15fps, palette-optimized)
-- `"image"`, `"poster"`, `"still"`, `"wallpaper"`, `"thumbnail"` → **`png`** (single hero frame)
-- `"video"`, `"short"`, `"reel"`, `"clip"`, `"story"`, `"animation"` → **`mp4`** (8–22s, 24fps, procedural audio + frame-0 poster baked)
+## Runtime Paths & Verification
 
-## The 4-Stage Improvisational Workflow
-
-### 1. BREAKDOWN
-Parse the prompt into the exact ingredients needed:
-- **World / depth layers** (sky/backdrop, midground structures, foreground occluders like podiums/barriers/tables, lighting cones, reflections)
-- **Actors & crowds** (proportion presets, colors/rims, instanced `actorGroups[]` for crowds/audiences/formations)
-- **Custom assets & socket attachments** (hats, helmets, masks, ties, instruments, microphones, podiums, vehicles, banners, tools, weapons — anything!)
-- **Dynamics / VFX** (`verlet_chain`, `verlet_cloth`, `particle_emitter`, `fractal_path`, `beam_ray`, `shell_dome`, `smear_sweep`, `rigid_debris`, `flash_radial`, `weather_field`)
-- **Audio synthesis patches** (composable noise/oscillator/filter/envelope/repeat graphs for applause, shutters, thunder, impacts, footsteps, wind, rain, sirens, chimes)
-- **Typography & sync** (`title`, `lower_third` broadcast chyrons, `speech_bubble`, `syncMarkers[]` locking shakes/flashes/SFX to shared timestamps)
-
-### 2. BUILD ASSETS FIRST (from `dump/primitives/`)
-Read `dump/primitives/registry-index.json` and the orthogonal primitive catalogs:
-- `geometry.json` — shapes, paths, gradients, modifiers (`mirror`, `linear_array`, `radial_array`), `point_instancer`
-- `materials-and-light.json` — fills, rims, cones, glows, shadows, blend modes, color harmonies
-- `dynamics.json` — cloth/chains, fractal bolts, beams, domes, smears, rigid debris, weather
-- `rig-and-sockets.json` — universal sockets (`head`, `face`, `neck`, `chest`, `back`, `pelvis`, `hand_l/r`, `foot_l/r`, `ground_under`) & proportion presets
-- `motion-atoms.json` — parameterized atoms (`locomote`, `speak_pulse`, `crowd_cheer`, `gesture_oscillate`, `recoil_impulse`, `pose_hold`, `sit_rest`, `keyframe_track`, `bvh_clip`)
-- `audio-atoms.json` — composable synth graph primitives (`sources`, `filters`, `envelopes`, `repeat`)
-- `math-and-physics.json` — deterministic springs, ballistics, pendulums, impulse collisions, boids, fBM noise, arc-length splines, CSG cutout/smooth/offset & Fields/Primvars
-- `cinematography.json` — framing, camera moves, transitions, overlays
-
-Optional online references (`dump/datasets/open-sources.json`):
-- For complex silhouettes, import CC0/CC-BY SVGs (`scripts/import_svg_asset.py` → `svg_path` node) or convert real `.bvh` mocap (`scripts/bvh_to_stickit.py`). Cache locally under `<output-dir>/assets/` and record license attribution in `credits.json`. Never fetch URLs during capture.
-
-Physics & math layer (`packages/engine/physics.js`, `geometry_ops.js`, `fields.js`):
-- Use `scene.physics[]` for `pendulum`, `ballistic_arc` (exact target hit), `circle_world` (momentum-conserving collisions), and `boids_flock` steering!
-- Use `cutout` (boolean even-odd holes), `smooth_poly` (Chaikin curves), `xform`, and `primvars` (Fields) for rich vector assets!
-
-### 3. STAGE, CHOREOGRAPH & RENDER
-Write `<output-dir>/scene.json` with `assets{}`, `layers[]`, `actors[]`, `actorGroups[]`, `fx[]`, `syncMarkers[]`, `shots[]`, `overlays[]`, and `audio.patches{}` — then render:
-
-```bash
-python <stick-it-root>/scripts/render.py render <output-dir>/scene.json --out <output-dir> --format mp4
-```
-
-### 4. VISUAL QA GATE (REQUIRED)
-Always inspect `<output-dir>/qa_contact_sheet.png` (and `poster.jpg` / `poster.png`):
-- Verify figure-ground silhouette contrast, grounded shadows, natural cloth drape, clean socket attachment alignment, zero awkward text overlaps, and clear narrative beat flow.
-- Fix any issue in `scene.json` and re-render before delivering.
-
-### Extending `stick-it`
-See `<stick-it-root>/docs/extending-stick-it.md` and run `python <stick-it-root>/scripts/validate.py` before committing changes.
+- `<stick-it-root>` = two levels up from `<skill-dir>`.
+- Prefer `d:\work\stick-it\.venv\Scripts\python.exe` (or `<stick-it-root>/.venv/Scripts/python.exe`).
+- 2D/3D engines run **100% offline** (Three.js `0.188` & Rapier3D `0.21` are vendored inside `packages/engine-3d/vendor/`).
+- Optional external assets: `scripts/import_svg_asset.py` (CC0/MIT/CC-BY SVGs) & `scripts/bvh_to_stickit.py` (CMU/Mixamo/Motifect BVH mocap).

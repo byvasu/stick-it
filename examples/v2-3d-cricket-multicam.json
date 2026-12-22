@@ -1,0 +1,252 @@
+{
+  "schemaVersion": "2.0.0",
+  "mode": "3d",
+  "meta": {
+    "title": "Last Ball Six — 3D Unified Stage & Multi-POV Demo",
+    "logline": "One true 3D stadium, one C0-continuous ballistic chain, 6 Blender-like POV cameras, 280 instanced spectators, verified 180-degree rule & exact bat-ball contact sync.",
+    "format": "mp4",
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "durationSec": 10.0,
+    "letterbox": true,
+    "showCamHud": true,
+    "seed": 2026
+  },
+  "continuityAxis": {
+    "a": [0, 0, -9],
+    "b": [0, 0, 9]
+  },
+  "stage": {
+    "background": "#081224",
+    "fog": { "color": "#0b1830", "density": 0.011 },
+    "gravity": 9.81,
+    "lights": [
+      { "type": "ambient", "color": "#94b4e0", "intensity": 0.68 },
+      { "type": "directional", "color": "#fff5e0", "intensity": 1.85, "pos": [18, 28, 16], "castShadow": true },
+      { "type": "directional", "color": "#38bdf8", "intensity": 0.65, "pos": [-20, 14, -18] }
+    ],
+    "nodes": [
+      { "type": "plane", "size": [140, 140], "pos": [0, 0, 0], "color": "#14532d", "castShadow": false, "receiveShadow": true },
+      { "type": "ring", "rInner": 22.0, "rOuter": 22.35, "pos": [0, 0.02, 0], "color": "#f8fafc", "flat": true, "castShadow": false },
+      { "type": "torus", "radius": 22.2, "tube": 0.14, "pos": [0, 0.14, 0], "rotDeg": [90, 0, 0], "color": "#f8fafc", "emissive": "#cbd5e1", "castShadow": false },
+      { "type": "box", "size": [3.2, 0.04, 21.0], "pos": [0, 0.02, 0], "color": "#d6be96", "castShadow": false, "receiveShadow": true },
+      { "type": "box", "size": [2.6, 0.05, 0.08], "pos": [0, 0.03, -8.5], "color": "#f8fafc", "flat": true, "castShadow": false },
+      { "type": "box", "size": [2.6, 0.05, 0.08], "pos": [0, 0.03, 8.5], "color": "#f8fafc", "flat": true, "castShadow": false },
+      { "type": "group", "pos": [0, 0, -9.6], "children": [
+        { "type": "cylinder", "rTop": 0.03, "rBot": 0.03, "height": 0.85, "pos": [-0.14, 0.42, 0], "color": "#f5deb3", "outline": true },
+        { "type": "cylinder", "rTop": 0.03, "rBot": 0.03, "height": 0.85, "pos": [0.0, 0.42, 0], "color": "#f5deb3", "outline": true },
+        { "type": "cylinder", "rTop": 0.03, "rBot": 0.03, "height": 0.85, "pos": [0.14, 0.42, 0], "color": "#f5deb3", "outline": true }
+      ] },
+      { "type": "group", "pos": [0, 0, 9.6], "children": [
+        { "type": "cylinder", "rTop": 0.03, "rBot": 0.03, "height": 0.85, "pos": [-0.14, 0.42, 0], "color": "#f5deb3", "outline": true },
+        { "type": "cylinder", "rTop": 0.03, "rBot": 0.03, "height": 0.85, "pos": [0.0, 0.42, 0], "color": "#f5deb3", "outline": true },
+        { "type": "cylinder", "rTop": 0.03, "rBot": 0.03, "height": 0.85, "pos": [0.14, 0.42, 0], "color": "#f5deb3", "outline": true }
+      ] },
+      { "type": "ring", "rInner": 25.0, "rOuter": 33.5, "pos": [0, 0.6, 0], "color": "#1e293b", "castShadow": false },
+      { "type": "instanced_crowd", "count": 280, "radius": 26.2, "tiers": 5, "tierSpacing": 1.45, "tierHeight": 1.05, "baseY": 1.1, "seed": 404 },
+      { "type": "cylinder", "rTop": 0.25, "rBot": 0.45, "height": 22, "pos": [28, 11, -20], "color": "#334155", "castShadow": false },
+      { "type": "box", "size": [4.2, 1.8, 0.5], "pos": [28, 22, -20], "rotDeg": [0, -35, 0], "color": "#ffffff", "flat": true, "castShadow": false },
+      { "type": "cylinder", "rTop": 0.25, "rBot": 0.45, "height": 22, "pos": [-28, 11, -20], "color": "#334155", "castShadow": false },
+      { "type": "box", "size": [4.2, 1.8, 0.5], "pos": [-28, 22, -20], "rotDeg": [0, 35, 0], "color": "#ffffff", "flat": true, "castShadow": false },
+      { "type": "cylinder", "rTop": 0.25, "rBot": 0.45, "height": 22, "pos": [28, 11, 20], "color": "#334155", "castShadow": false },
+      { "type": "box", "size": [4.2, 1.8, 0.5], "pos": [28, 22, 20], "rotDeg": [0, -145, 0], "color": "#ffffff", "flat": true, "castShadow": false },
+      { "type": "cylinder", "rTop": 0.25, "rBot": 0.45, "height": 22, "pos": [-28, 11, 20], "color": "#334155", "castShadow": false },
+      { "type": "box", "size": [4.2, 1.8, 0.5], "pos": [-28, 22, 20], "rotDeg": [0, 145, 0], "color": "#ffffff", "flat": true, "castShadow": false }
+    ]
+  },
+  "assets": {
+    "cricket_bat": {
+      "type": "group",
+      "children": [
+        { "type": "cylinder", "rTop": 0.025, "rBot": 0.025, "height": 0.34, "pos": [0, -0.17, 0], "color": "#1e293b", "outline": true },
+        { "type": "box", "size": [0.14, 0.62, 0.05], "pos": [0, -0.62, 0], "color": "#e9c46a", "outline": true }
+      ]
+    },
+    "cricket_cap_blue": {
+      "type": "group",
+      "children": [
+        { "type": "sphere", "radius": 0.175, "pos": [0, 0.18, 0], "color": "#2563eb", "outline": true },
+        { "type": "box", "size": [0.22, 0.03, 0.18], "pos": [0, 0.15, 0.13], "color": "#1d4ed8", "outline": true }
+      ]
+    },
+    "umpire_hat": {
+      "type": "group",
+      "children": [
+        { "type": "cylinder", "rTop": 0.30, "rBot": 0.32, "height": 0.04, "pos": [0, 0.26, 0], "color": "#f8fafc", "outline": true },
+        { "type": "cylinder", "rTop": 0.16, "rBot": 0.17, "height": 0.18, "pos": [0, 0.34, 0], "color": "#f8fafc", "outline": true }
+      ]
+    }
+  },
+  "actors": [
+    {
+      "id": "striker",
+      "color": "#f8fafc",
+      "accentColor": "#2563eb",
+      "accentBand": true,
+      "outlineColor": "#060b16",
+      "scale": 1.15,
+      "pos": [0, 0, -8.3],
+      "rotYDeg": 0,
+      "attachments": [
+        { "socket": "head", "asset": "cricket_cap_blue" },
+        { "socket": "hand_r", "asset": "cricket_bat", "rotDeg": [0, 0, 0] }
+      ],
+      "tracks": [
+        { "motion": "bat_ready", "startSec": 0.0, "durationSec": 2.45, "startPos": [0, 0, -8.3], "endPos": [0, 0, -8.3], "rotYDeg": 0 },
+        { "motion": "bat_swing", "startSec": 2.45, "durationSec": 1.45, "startPos": [0, 0, -8.3], "endPos": [0, 0, -8.1], "rotYDeg": 12, "params": { "contactFrac": 0.41 } },
+        { "motion": "celebrate", "startSec": 6.4, "durationSec": 3.6, "startPos": [0, 0, -8.1], "endPos": [0, 0, -8.1], "rotYDeg": 18 }
+      ]
+    },
+    {
+      "id": "bowler",
+      "color": "#ef4444",
+      "accentColor": "#991b1b",
+      "accentBand": true,
+      "outlineColor": "#060b16",
+      "scale": 1.15,
+      "pos": [0, 0, 14.5],
+      "rotYDeg": 180,
+      "tracks": [
+        { "motion": "run", "startSec": 0.0, "durationSec": 1.4, "startPos": [0, 0, 14.5], "endPos": [0, 0, 9.6], "rotYDeg": 180 },
+        { "motion": "bowl_deliver", "startSec": 1.4, "durationSec": 1.0, "startPos": [0, 0, 9.6], "endPos": [0, 0, 8.6], "rotYDeg": 180, "params": { "releaseFrac": 0.65 } },
+        { "motion": "idle", "startSec": 2.4, "durationSec": 4.2, "startPos": [0, 0, 8.6], "endPos": [0, 0, 8.6], "rotYDeg": 180 },
+        { "motion": "kneel_sad", "startSec": 6.6, "durationSec": 3.4, "startPos": [0, 0, 8.6], "endPos": [0, 0, 8.6], "rotYDeg": 180 }
+      ]
+    },
+    {
+      "id": "umpire",
+      "color": "#f1f5f9",
+      "accentColor": "#0f172a",
+      "scale": 1.12,
+      "pos": [-1.8, 0, 10.6],
+      "rotYDeg": 170,
+      "attachments": [
+        { "socket": "head", "asset": "umpire_hat" }
+      ],
+      "tracks": [
+        { "motion": "idle", "startSec": 0.0, "durationSec": 6.8, "startPos": [-1.8, 0, 10.6], "endPos": [-1.8, 0, 10.6], "rotYDeg": 170 },
+        { "motion": "umpire_six", "startSec": 6.8, "durationSec": 3.2, "startPos": [-1.8, 0, 10.6], "endPos": [-1.8, 0, 10.6], "rotYDeg": 170 }
+      ]
+    },
+    {
+      "id": "fielder",
+      "color": "#14b8a6",
+      "accentColor": "#facc15",
+      "accentBand": true,
+      "scale": 1.15,
+      "pos": [12.0, 0, -14.0],
+      "rotYDeg": -35,
+      "tracks": [
+        { "motion": "idle", "startSec": 0.0, "durationSec": 3.3, "startPos": [12.0, 0, -14.0], "endPos": [12.0, 0, -14.0], "rotYDeg": -35 },
+        { "motion": "run", "startSec": 3.3, "durationSec": 2.3, "startPos": [12.0, 0, -14.0], "endPos": [13.2, 0, -16.8], "rotYDeg": 152 },
+        { "motion": "dive_catch", "startSec": 5.6, "durationSec": 1.5, "startPos": [13.2, 0, -16.8], "endPos": [13.8, 0, -18.0], "rotYDeg": 152 }
+      ]
+    }
+  ],
+  "trajectories": [
+    {
+      "id": "ball",
+      "trail": true,
+      "trailColor": "#ffd166",
+      "mesh": { "type": "sphere", "radius": 0.14, "color": "#dc2626", "emissive": "#ef4444", "outline": true },
+      "segments": [
+        { "id": "in_hand", "kind": "linear", "t0": 0.0, "t1": 2.05, "start": [-0.15, 1.5, 14.5], "end": [-0.18, 2.25, 8.95] },
+        { "id": "delivery_pitch", "kind": "ballistic", "t0": 2.05, "t1": 2.60, "end": [0.0, 0.14, -4.4], "gravity": 9.81 },
+        { "id": "pitch_bounce", "kind": "ballistic", "t0": 2.60, "t1": 3.05, "end": [0.02, 0.86, -7.85], "gravity": 9.81 },
+        { "id": "six_sky_arc", "kind": "ballistic_apex", "t0": 3.05, "t1": 6.45, "end": [14.6, 0.18, -19.6], "apexAbove": 10.5, "gravity": 9.81 },
+        { "id": "rest_outside_rope", "kind": "hold", "t0": 6.45, "t1": 10.0 }
+      ]
+    }
+  ],
+  "contactEvents": [
+    { "id": "pitch_bounce", "time": 2.60, "a": "ball", "b": "ball", "tolerance": 0.01 },
+    { "id": "bat_sweet_spot", "time": 3.05, "a": "ball", "b": "striker.hand_r", "tolerance": 0.65 }
+  ],
+  "rapierBodies": [
+    { "id": "confetti_orb_1", "pos": [2.2, 6.0, -7.5], "vel": [1.5, 2.0, -1.0], "radius": 0.18, "color": "#facc15", "restitution": 0.72 },
+    { "id": "confetti_orb_2", "pos": [-2.2, 6.4, -7.0], "vel": [-1.4, 1.8, 0.8], "radius": 0.18, "color": "#38bdf8", "restitution": 0.72 }
+  ],
+  "cameras": {
+    "cam_wide": {
+      "pos": [22, 9.5, 10],
+      "lookAt": [0, 1.2, 0],
+      "focalLengthMm": 28
+    },
+    "cam_bowler_side": {
+      "spline": [[7.5, 3.2, 16], [6.5, 2.8, 11], [5.8, 2.4, 6]],
+      "trackTarget": "ball",
+      "focalLengthMm": 35
+    },
+    "cam_impact_cu": {
+      "pos": [5.6, 1.9, -4.8],
+      "lookAt": [0, 1.15, -8.1],
+      "focalLengthMm": 46
+    },
+    "cam_ball_track": {
+      "pos": [19.5, 11.5, 4.5],
+      "trackTarget": "ball",
+      "trackOffset": [-3, -3.5, 3],
+      "focalLengthMm": 24
+    },
+    "cam_boundary_dive": {
+      "pos": [19.5, 4.2, -11.5],
+      "lookAt": [13.8, 0.9, -18.2],
+      "focalLengthMm": 36
+    },
+    "cam_orbit_finale": {
+      "orbit": { "center": [0, 1.2, -1], "radius": 18.5, "height": 5.5, "startDeg": 15, "speedDegPerSec": 18 },
+      "lookAt": [0, 1.2, -3.5],
+      "focalLengthMm": 34
+    }
+  },
+  "edit": [
+    { "id": "shot_establish", "camera": "cam_wide", "startSec": 0.0, "durationSec": 1.6 },
+    { "id": "shot_delivery", "camera": "cam_bowler_side", "startSec": 1.6, "durationSec": 1.15, "blendInSec": 0.25 },
+    { "id": "shot_contact", "camera": "cam_impact_cu", "startSec": 2.75, "durationSec": 0.95 },
+    { "id": "shot_sky_track", "camera": "cam_ball_track", "startSec": 3.7, "durationSec": 2.15 },
+    { "id": "shot_boundary", "camera": "cam_boundary_dive", "startSec": 5.85, "durationSec": 1.55, "audioCue": "crowd_roar", "audioLeadSec": 0.45, "audioGain": 0.85 },
+    { "id": "shot_finale", "camera": "cam_orbit_finale", "startSec": 7.4, "durationSec": 2.6, "blendInSec": 0.4, "allowAxisCross": true }
+  ],
+  "syncMarkers": [
+    { "id": "bat_crack", "time": 3.05, "cameraShake": 0.72, "sfx": "bat_crack", "sfxGain": 0.95 },
+    { "id": "six_signal", "time": 6.80, "sfx": "victory_chime", "sfxGain": 0.78 }
+  ],
+  "overlays": [
+    { "type": "scoreboard", "text": "LAST BALL · NEED 6 TO WIN", "accentColor": "#f59e0b", "startSec": 0.0, "endSec": 6.4 },
+    { "type": "scoreboard", "text": "SIX!  MATCH WON OVER THE ROPE", "accentColor": "#4ade80", "startSec": 6.4, "endSec": 10.0, "holdToEnd": true },
+    { "type": "title", "text": "SIX!", "subtitle": "Single 3D world · 6 POV cameras · Exact contact sync", "startSec": 7.5, "endSec": 10.0, "holdToEnd": true, "yRatio": 0.20, "color": "#fde047", "glowColor": "#f59e0b" }
+  ],
+  "audio": {
+    "enabled": true,
+    "ambience": "stadium_bed",
+    "patches": {
+      "stadium_bed": {
+        "durationSec": 10.0,
+        "layers": [
+          { "source": "pink_noise", "filter": { "kind": "bandpass", "lowHz": 260, "highHz": 1800 }, "env": { "kind": "flat" }, "gain": 0.22 }
+        ]
+      },
+      "bat_crack": {
+        "durationSec": 0.16,
+        "layers": [
+          { "source": "white_noise", "filter": { "kind": "bandpass", "lowHz": 1100, "highHz": 4600 }, "env": { "kind": "exp_decay", "decay": 48 }, "gain": 0.92 },
+          { "source": "sine_sweep", "f0": 420, "f1": 120, "env": { "kind": "exp_decay", "decay": 36 }, "gain": 0.78 }
+        ]
+      },
+      "crowd_roar": {
+        "durationSec": 2.4,
+        "layers": [
+          { "source": "pink_noise", "filter": { "kind": "bandpass", "lowHz": 320, "highHz": 2600 }, "env": { "kind": "bell", "power": 1.1 }, "gain": 0.85 },
+          { "source": "brown_noise", "filter": { "kind": "lowpass", "cutoffHz": 420 }, "env": { "kind": "bell", "power": 1.2 }, "gain": 0.45 }
+        ]
+      },
+      "victory_chime": {
+        "durationSec": 1.6,
+        "layers": [
+          { "source": "inharmonic_bank", "freqsHz": [523.25, 659.25, 783.99, 1046.5], "env": { "kind": "exp_decay", "decay": 2.4 }, "gain": 0.7 }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "2.0.0",
+  "family": "camera_and_3d",
+  "description": "True unified 3D stage primitives (Three.js + toon/Grease Pencil outlines + Rapier3D), Blender-like full-frame cameras, C0-continuous contact trajectories, NLE edit timeline & continuity audit rules.",
+  "modeRouting": {
+    "default": "2d",
+    "autoPick3dWhen": ["3d", "multiple angles", "pov", "over the shoulder", "orbit", "dolly", "crane", "stadium", "pitch", "court", "room interior", "walk around", "camera switching"]
+  },
+  "stage3dPrimitives": ["box", "sphere", "cylinder", "capsule", "cone", "torus", "plane", "ring", "group", "instanced_crowd"],
+  "cameraLensesMm": { "epicWide": 24, "wide": 28, "story": 35, "natural": 50, "portraitCloseup": 65, "tightTension": 85 },
+  "cameraRigs": ["static_lookAt", "spline_catmull_rom", "orbit", "trackTarget", "traumaShake"],
+  "nleEditRules": ["180_degree_axis", "eyeline_match", "match_on_action", "shot_reverse_shot", "j_cut_audioLeadSec", "l_cut_audioTrailSec"],
+  "contactLaws": [
+    "Always declare contactEvents[] FIRST before authoring trajectories.",
+    "Always chain moving object segments with compileTrajectoryChain() so every segment starts at the exact previous end (C0 continuity).",
+    "Time anticipation -> swing -> follow-through around t_contact so impact peaks EXACTLY on t_contact.",
+    "Verify auditContacts() passes and 180° rule shows zero unintended flips before delivering."
+  ]
+}
