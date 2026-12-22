@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "title": "Cozy Desk Aha Loop",
+    "logline": "Late-night coder types hard, pauses to think, gets a glowing lightbulb idea, and celebrates.",
+    "format": "gif",
+    "width": 720,
+    "height": 405,
+    "fps": 15,
+    "durationSec": 3.8,
+    "stepOnTwos": false,
+    "loop": true,
+    "seed": 7
+  },
+  "world": {
+    "preset": "cozy_desk_room",
+    "lineStyle": "clean_flat",
+    "groundYRatio": 0.84,
+    "props": [
+      { "id": "chair", "type": "office_chair", "x": 300, "scale": 0.92 },
+      { "id": "desk", "type": "desk_and_laptop", "x": 420, "scale": 0.92 }
+    ]
+  },
+  "actors": [
+    {
+      "id": "dev",
+      "name": "Dev",
+      "rig": "humanoid-15joint",
+      "heightPx": 180,
+      "color": "#f2ede4",
+      "rimColor": "#ffcf7d",
+      "accentColor": "#ff7052",
+      "accessories": ["scarf"],
+      "tracks": [
+        {
+          "motion": "sit_and_type",
+          "startSec": 0.0,
+          "durationSec": 1.6,
+          "facing": "right",
+          "startPos": [306, 0],
+          "endPos": [306, 0]
+        },
+        {
+          "motion": "idea_aha",
+          "startSec": 1.6,
+          "durationSec": 1.6,
+          "blendInSec": 0.14,
+          "facing": "right",
+          "startPos": [306, 0],
+          "endPos": [306, 0]
+        },
+        {
+          "motion": "sit_and_type",
+          "startSec": 3.2,
+          "durationSec": 0.6,
+          "blendInSec": 0.12,
+          "facing": "right",
+          "startPos": [306, 0],
+          "endPos": [306, 0]
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "desk_medium",
+      "startSec": 0.0,
+      "durationSec": 3.8,
+      "framing": "wide_action",
+      "cameraMove": "locked_subtle_breath",
+      "focusActor": "dev",
+      "letterbox": false
+    }
+  ],
+  "audio": {
+    "enabled": false
+  }
+}

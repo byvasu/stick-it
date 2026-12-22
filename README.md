@@ -13,13 +13,43 @@ When a user asks (even *without* typing a slash command):
 
 ---
 
-## Status: v0.1 — Research & Foundation Dump
+## Status: v0.2 — Working Engine, Foley Synth, BVH Bridge & Local Plugin
 
-This repository currently holds:
-1. **Product idea & technical architecture** (comparing HyperFrames / `brag` and designing a dedicated stick-figure engine).
-2. **Ecosystem research** (rendering engines, IK/physics math, open-source motion datasets like CMU MoCap/AMASS/HumanML3D/Mixamo, existing stickman repos, procedural audio synthesis, and Python vs JS/TS packages).
-3. **Structured knowledge dump (`dump/`)** — machine-readable JSON collections of rigs, locomotion/action primitives, props & VFX, parallax worlds, cinematography & 12-principle rules, foley synthesis recipes, output profiles, and online datasets.
-4. **Seed multi-IDE plugin scaffolding** (`plugin.json`, `.claude-plugin/`, `.codex-plugin/`, `skills/stick-it/SKILL.md`, and `schemas/scene.schema.json`).
+Everything in v0.2 is **built, verified, and runnable right now**:
+1. **Zero-dependency JS/Canvas 2D engine** (`packages/engine/`) — 15-joint FK/2-bone analytical IK + FABRIK rig, Verlet scarf/headband chains, 2-pass unified silhouette rim lighting, smears, hitstop, trauma screen shake, 9 parallax world presets, weather, and interactive live preview player (`player.html`) with onion-skinning & debug bone overlay.
+2. **Python BVH → `stick-it` 2D converter** (`scripts/bvh_to_stickit.py`) — parses real hierarchical `.bvh` mocap files (CMU MoCap, Mixamo, etc.) into normalized 17-joint 2D animation clips (includes `--generate-sample` for offline testing).
+3. **Procedural CC0 foley synthesizer** (`scripts/foley_synth.py`) — generates frame-locked stereo WAV audio (footsteps, puddle splashes, blade whooshes, metal clangs, punches, landings, chimes, rain, wind) straight from the motion event log with `numpy` + `scipy`.
+4. **Deterministic Chrome + FFmpeg renderer** (`scripts/render.py`) — captures exact frames from installed Chrome/Edge via Playwright, builds a QA contact sheet, mixes audio, and exports **MP4** (with frame-0 poster bake), palette-optimized **looping GIF**, or **PNG** poster using bundled `imageio-ffmpeg` (no system `ffmpeg` required!).
+5. **Curated `dump/` library & multi-IDE plugin manifests** — auto-triggers from natural language prompts or `/stick-it`.
+
+---
+
+## Quick Start
+
+```powershell
+# 1. Install Python tools (once) via uv
+uv venv .venv --python 3.10
+uv pip install --python .venv\Scripts\python.exe numpy scipy pillow imageio-ffmpeg playwright
+
+# 2. Check environment (detects Chrome/Edge + bundled FFmpeg automatically)
+.venv\Scripts\python.exe scripts\render.py doctor
+
+# 3. Render flagship MP4 demo (with procedural foley + frame-0 poster bake)
+.venv\Scripts\python.exe scripts\render.py render examples\neon-rooftop-run.json --out stick-it-output\neon --format mp4 --poster-sec 7.8
+
+# 4. Render seamless looping GIF demo
+.venv\Scripts\python.exe scripts\render.py render examples\desk-aha-loop.json --out stick-it-output\desk --format gif
+
+# 5. Convert a BVH mocap clip (or generate a sample) -> 2D stick-it clip
+.venv\Scripts\python.exe scripts\bvh_to_stickit.py --generate-sample examples\sample_walk.bvh --out examples\clips\sample_walk_clip.json
+.venv\Scripts\python.exe scripts\render.py render examples\bvh-mocap-walk.json --out stick-it-output\bvh --format gif
+```
+
+Interactive preview player (live scrub, onion-skinning, debug bones):
+```powershell
+python -m http.server 8765
+# Open http://127.0.0.1:8765/packages/engine/player.html
+```
 
 ---
 

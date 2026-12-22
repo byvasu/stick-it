@@ -1,0 +1,161 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "title": "Neon Rooftop Run",
+    "logline": "A cyber-scarfed stickman sprints through a rainy neon skyline, leaps a rooftop chasm, power-slides beneath a laser gate, and unleashes a katana slash.",
+    "format": "mp4",
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "durationSec": 9.0,
+    "stepOnTwos": true,
+    "seed": 42
+  },
+  "world": {
+    "preset": "neon_rain_city",
+    "lineStyle": "crisp_rim_lit",
+    "weather": ["rain_streaks"],
+    "groundYRatio": 0.78,
+    "gaps": [[1080, 1340]],
+    "props": [
+      { "id": "lamp_1", "type": "streetlamp", "x": 380, "scale": 1.0 },
+      { "id": "lamp_2", "type": "streetlamp", "x": 860, "scale": 1.0 },
+      { "id": "gate_1", "type": "neon_gate", "x": 1680, "scale": 1.0 },
+      { "id": "portal_end", "type": "portal_ring", "x": 2360, "scale": 1.05 }
+    ]
+  },
+  "actors": [
+    {
+      "id": "kuro",
+      "name": "Kuro",
+      "rig": "humanoid-15joint",
+      "heightPx": 235,
+      "color": "#070a12",
+      "rimColor": "#38f2ff",
+      "accentColor": "#ff2d6b",
+      "accessories": ["scarf", "headband_tails"],
+      "heldProp": "katana",
+      "tracks": [
+        {
+          "motion": "run_cycle",
+          "startSec": 0.0,
+          "durationSec": 2.2,
+          "facing": "right",
+          "startPos": [180, 0],
+          "endPos": [1030, 0],
+          "params": { "speed": 1.15 }
+        },
+        {
+          "motion": "jump_arc",
+          "startSec": 2.2,
+          "durationSec": 1.25,
+          "blendInSec": 0.08,
+          "facing": "right",
+          "startPos": [1030, 0],
+          "endPos": [1460, 0]
+        },
+        {
+          "motion": "run_cycle",
+          "startSec": 3.45,
+          "durationSec": 0.65,
+          "blendInSec": 0.08,
+          "facing": "right",
+          "startPos": [1460, 0],
+          "endPos": [1620, 0],
+          "params": { "speed": 1.25 }
+        },
+        {
+          "motion": "power_slide",
+          "startSec": 4.1,
+          "durationSec": 1.0,
+          "blendInSec": 0.08,
+          "facing": "right",
+          "startPos": [1620, 0],
+          "endPos": [1940, 0]
+        },
+        {
+          "motion": "sword_slash_arc",
+          "startSec": 5.1,
+          "durationSec": 1.25,
+          "blendInSec": 0.1,
+          "facing": "right",
+          "startPos": [1940, 0],
+          "endPos": [2030, 0]
+        },
+        {
+          "motion": "hero_pose",
+          "startSec": 6.35,
+          "durationSec": 2.65,
+          "blendInSec": 0.18,
+          "facing": "right",
+          "startPos": [2030, 0],
+          "endPos": [2030, 0]
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "wide_chase",
+      "startSec": 0.0,
+      "durationSec": 2.15,
+      "framing": "wide_action",
+      "cameraMove": "tracking_lead",
+      "focusActor": "kuro",
+      "letterbox": true
+    },
+    {
+      "id": "rooftop_leap",
+      "startSec": 2.15,
+      "durationSec": 1.45,
+      "framing": "dutch_tilt",
+      "cameraMove": "tracking_lead",
+      "focusActor": "kuro",
+      "letterbox": true
+    },
+    {
+      "id": "neon_slide",
+      "startSec": 3.6,
+      "durationSec": 1.5,
+      "framing": "medium_shot",
+      "cameraMove": "tracking_lead",
+      "focusActor": "kuro",
+      "letterbox": true
+    },
+    {
+      "id": "slash_climax",
+      "startSec": 5.1,
+      "durationSec": 1.35,
+      "framing": "medium_shot",
+      "cameraMove": "crash_zoom",
+      "focusActor": "kuro",
+      "letterbox": true
+    },
+    {
+      "id": "hero_outro",
+      "startSec": 6.45,
+      "durationSec": 2.55,
+      "framing": "wide_action",
+      "cameraMove": "slow_push_in",
+      "focusActor": "kuro",
+      "letterbox": true
+    }
+  ],
+  "overlays": [
+    {
+      "text": "stick-it",
+      "subtitle": "deterministic 2D stick-figure worlds · from a single prompt",
+      "startSec": 6.6,
+      "endSec": 9.1,
+      "holdToEnd": true,
+      "xRatio": 0.5,
+      "yRatio": 0.27,
+      "color": "#ffffff",
+      "glowColor": "#38f2ff"
+    }
+  ],
+  "audio": {
+    "enabled": true,
+    "ambience": "ambient_rain"
+  }
+}

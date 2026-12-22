@@ -1,7 +1,7 @@
 {
   "name": "stick-it",
-  "version": "0.1.0",
-  "description": "Create cinematic 2D stick-figure videos, looping GIFs, and stills inside AI IDEs using deterministic IK/Verlet animation and layered parallax worlds.",
+  "version": "0.2.0",
+  "description": "Create cinematic 2D stick-figure videos (MP4), looping GIFs, and stills (PNG) inside AI IDEs using a deterministic IK/Verlet engine, parallax worlds, BVH mocap import, and procedural CC0 foley.",
   "author": {
     "name": "Vasu",
     "url": "https://github.com/byvasu"
@@ -9,18 +9,18 @@
   "homepage": "https://github.com/byvasu/stick-it",
   "repository": "https://github.com/byvasu/stick-it",
   "license": "MIT",
-  "keywords": ["stick-figure", "stickman", "animation", "2d", "video", "gif", "ik", "skill"],
+  "keywords": ["stick-figure", "stickman", "animation", "2d", "video", "gif", "ik", "bvh", "skill"],
   "skills": "./skills/",
   "interface": {
     "displayName": "stick-it",
     "shortDescription": "Cinematic 2D stick-figure videos, GIFs, and stills from a prompt.",
-    "longDescription": "Turns plain natural-language prompts into cinematic 2D stick-figure animations, looping GIFs, and silhouette posters using FK/IK rigs, Verlet secondary motion, parallax worlds, visual QA contact sheets, and frame-locked procedural foley.",
+    "longDescription": "Turns plain natural-language prompts into cinematic 2D stick-figure animations, looping GIFs, and silhouette posters using FK/IK rigs, Verlet secondary motion, parallax worlds, BVH mocap conversion, visual QA contact sheets, and frame-locked procedural foley.",
     "developerName": "byvasu",
     "category": "Creative",
     "capabilities": ["Read", "Write", "Execute"],
     "websiteURL": "https://github.com/byvasu/stick-it",
     "defaultPrompt": [
-      "Make a 12-second cinematic video of a stickman running across neon rooftops in the rain.",
+      "Make a 9-second cinematic video of a stickman running across neon rooftops in the rain.",
       "Create a looping GIF of a stick figure thinking at a desk and having an aha moment.",
       "Generate a dusk silhouette poster of two stickmen clashing swords."
     ]

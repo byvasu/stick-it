@@ -1,14 +1,17 @@
 {
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "stick-it",
-  "version": "0.1.0",
-  "description": "Create cinematic 2D stick-figure videos, looping GIFs, and stills inside AI IDEs using deterministic IK/Verlet animation and layered parallax worlds.",
+  "displayName": "stick-it",
+  "version": "0.2.0",
+  "description": "Create cinematic 2D stick-figure videos (MP4), looping GIFs, and stills (PNG) inside AI IDEs using a deterministic IK/Verlet engine, parallax worlds, BVH mocap import, and procedural CC0 foley.",
   "author": {
     "name": "Vasu",
     "url": "https://github.com/byvasu"
   },
   "homepage": "https://github.com/byvasu/stick-it",
   "repository": "https://github.com/byvasu/stick-it",
-  "license": "MIT",
-  "keywords": ["stick-figure", "stickman", "animation", "2d", "video", "gif", "ik", "skill"]
+  "suggestedPrompts": [
+    "Make a 9-second cinematic video of a stickman running across neon rooftops in the rain and slashing a katana.",
+    "Create a looping GIF of a stick figure typing at a desk and having a glowing lightbulb idea.",
+    "Generate a bamboo dojo silhouette poster of a stickman wearing a flowing red scarf."
+  ]
 }

@@ -7,15 +7,20 @@
 - [x] Create curated `dump/` library: 15-joint rig, motion primitives, props & VFX, parallax worlds, cinematography & 12 principles, procedural foley recipes, output profiles, and open-source dataset catalog.
 - [x] Draft `scene.schema.json` contract and seed multi-IDE plugin manifests + `SKILL.md`.
 
-## v0.2 — Deterministic Core Engine (Browser Canvas/SVG)
-- [ ] Zero-dependency TypeScript/ESM runtime (`packages/engine/`):
-  - `rig.ts`: 15-joint skeleton, FK, 2-bone analytical IK, FABRIK, joint angle limits.
-  - `motion.ts`: Pose blending, cubic/spring easing, anticipation/overshoot helpers, foot-lock grounding, contact event emitters.
-  - `secondary.ts`: Fixed-timestep Verlet chain solver (scarves, capes, ropes, hair) with pre-baked cache for deterministic seeking.
-  - `effects.ts`: Velocity-driven smear arcs, dust puffs, impact flashes, speed lines, shockwaves, rain/snow/embers.
-  - `camera.ts`: Dolly, pan, zoom, follow with deadzone, crash zoom, Dutch tilt, trauma-based screen shake, letterbox.
-  - `world.ts`: Multi-layer parallax renderer + crisp ink/rough-sketch/neon/silhouette visual styles.
-- [ ] Live HTML preview player with scrubber, onion-skinning toggle, and debug bone overlay.
+## v0.2 — Deterministic Core Engine, Foley & BVH Bridge (Current)
+- [x] Zero-dependency ESM JS engine (`packages/engine/`):
+  - `math.js`: easing curves, Mulberry32 PRNG, 2-bone analytical IK, FABRIK, fixed-timestep Verlet chains.
+  - `rig.js`: 15-joint humanoid skeleton, pose blending, squash/stretch, roll, BVH direct-joint playback.
+  - `motions.js`: 15+ procedural & keyframe actions + contact/impact/whoosh event emitter.
+  - `worlds.js`: Multi-layer parallax backgrounds, lighting, reflections, props.
+  - `effects.js`: Dust, rings, sparks, impact star + invert flash, lightbulb pop, weather, speed lines, crescent smear arcs.
+  - `camera.js`: Framing presets, tracking lead, slow push, crash zoom, Dutch tilt, trauma screen shake, letterbox.
+  - `renderer.js`: Pre-bake simulator + 2-pass unified silhouette rim Canvas renderer.
+- [x] Live HTML preview player (`packages/engine/player.html`) with scrubber, onion-skinning, and debug bone overlay.
+- [x] Procedural CC0 foley synthesizer (`scripts/foley_synth.py`, `numpy` + `scipy`).
+- [x] BVH → `stick-it` 2D converter (`scripts/bvh_to_stickit.py`) + sample walk demo.
+- [x] Deterministic Chrome/Edge + Playwright + `imageio-ffmpeg` CLI (`scripts/render.py`) exporting MP4 (frame-0 poster bake), palette-optimized GIF, PNG poster, and QA contact sheet.
+- [x] Installed locally as an Antigravity plugin (`~/.gemini/config/plugins/stick-it/`).
 
 ## v0.3 — Capture, QA & Export CLI
 - [ ] `stick-it doctor`: Check Node, Playwright/Chromium, FFmpeg (with `imageio-ffmpeg` fallback), Python optional tools.

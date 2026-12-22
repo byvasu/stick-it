@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>stick-it — Live Preview Player</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: #0a0c12; color: #e8edf5;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+    }
+    body.capture-mode { overflow: hidden; background: #000; }
+    body.capture-mode .chrome { display: none !important; }
+    body.capture-mode .stage-wrap { padding: 0; margin: 0; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+    body.capture-mode canvas { border: none; border-radius: 0; box-shadow: none; }
+    header.chrome {
+      width: 100%; max-width: 1320px; padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid #1e2436;
+    }
+    .brand { font-weight: 800; letter-spacing: 0.04em; font-size: 18px; }
+    .brand span { color: #38f2ff; }
+    .stage-wrap { padding: 16px 20px; width: 100%; max-width: 1320px; display: flex; justify-content: center; }
+    canvas {
+      max-width: 100%; height: auto; border-radius: 12px;
+      border: 1px solid #22293e; box-shadow: 0 24px 70px rgba(0,0,0,0.65);
+      background: #050814;
+    }
+    .controls.chrome {
+      width: 100%; max-width: 1280px; padding: 10px 18px 20px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    button, select {
+      background: #171c2b; color: #e8edf5; border: 1px solid #2b334c;
+      border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer;
+    }
+    button:hover, select:hover { border-color: #38f2ff; }
+    button.active { background: #143647; border-color: #38f2ff; color: #7cf7ff; }
+    input[type="range"] { flex: 1; min-width: 220px; accent-color: #38f2ff; }
+    .readout { font-variant-numeric: tabular-nums; font-size: 12px; color: #9aa7bf; min-width: 155px; text-align: right; }
+  </style>
+</head>
+<body>
+  <header class="chrome">
+    <div class="brand">stick-<span>it</span> <small style="color:#77839d;font-weight:500;">v0.2 preview player</small></div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <select id="presetSelect" title="Built-in demo scenes">
+        <option value="/examples/neon-rooftop-run.json">Neon Rooftop Run (MP4 Demo)</option>
+        <option value="/examples/desk-aha-loop.json">Cozy Desk Aha Loop (GIF Demo)</option>
+        <option value="/examples/bvh-mocap-walk.json">BVH Mocap Walk (Pipeline Demo)</option>
+      </select>
+      <span id="statusBadge" style="font-size:12px;color:#38f2ff;">Loading...</span>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <canvas id="stage" width="1280" height="720"></canvas>
+  </main>
+
+  <section class="controls chrome">
+    <button id="playBtn">Play</button>
+    <button id="stepBackBtn" title="Previous frame">&lt;</button>
+    <button id="stepFwdBtn" title="Next frame">&gt;</button>
+    <input id="scrubber" type="range" min="0" max="100" value="0" />
+    <button id="onionBtn">Onion Skin</button>
+    <button id="bonesBtn">Debug Bones</button>
+    <div class="readout" id="readout">0 / 0 · 0.00s</div>
+  </section>
+
+  <script type="module">
+    import { bakeScene, renderFrame } from './renderer.js';
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('capture') === '1') {
+      document.body.classList.add('capture-mode');
+    }
+
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const playBtn = document.getElementById('playBtn');
+    const scrubber = document.getElementById('scrubber');
+    const readout = document.getElementById('readout');
+    const statusBadge = document.getElementById('statusBadge');
+    const presetSelect = document.getElementById('presetSelect');
+    const onionBtn = document.getElementById('onionBtn');
+    const bonesBtn = document.getElementById('bonesBtn');
+
+    let baked = null;
+    let currentFrame = 0;
+    let playing = false;
+    let rafId = null;
+    let lastTs = 0;
+    let onionSkin = false;
+    let debugBones = false;
+
+    function drawCurrent() {
+      if (!baked) return;
+      renderFrame(ctx, baked, currentFrame, { onionSkin, debugBones });
+      const t = (currentFrame / baked.meta.fps).toFixed(2);
+      const shot = baked.frames[currentFrame]?.shotId || '';
+      readout.textContent = `${currentFrame} / ${baked.meta.totalFrames - 1} · ${t}s · ${shot}`;
+      scrubber.value = String(currentFrame);
+    }
+
+    async function loadSceneFromUrl(url) {
+      statusBadge.textContent = 'Baking...';
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error(`Failed to fetch scene: ${url}`);
+      const scene = await resp.json();
+      await loadSceneObject(scene);
+    }
+
+    async function loadSceneObject(scene) {
+      const clipRegistry = {};
+      if (scene.clips) {
+        for (const [id, clipPath] of Object.entries(scene.clips)) {
+          if (typeof clipPath === 'string') {
+            const cr = await fetch(clipPath);
+            if (cr.ok) clipRegistry[id] = await cr.json();
+          } else {
+            clipRegistry[id] = clipPath;
+          }
+        }
+      }
+      baked = bakeScene(scene, clipRegistry);
+      canvas.width = baked.meta.width;
+      canvas.height = baked.meta.height;
+      scrubber.max = String(baked.meta.totalFrames - 1);
+      currentFrame = 0;
+      drawCurrent();
+      statusBadge.textContent = `${baked.meta.totalFrames} frames · ${baked.events.length} events`;
+    }
+
+    function tick(ts) {
+      if (!playing || !baked) return;
+      if (!lastTs) lastTs = ts;
+      const elapsed = (ts - lastTs) / 1000;
+      const frameStep = Math.floor(elapsed * baked.meta.fps);
+      if (frameStep >= 1) {
+        lastTs = ts;
+        currentFrame = (currentFrame + frameStep) % baked.meta.totalFrames;
+        drawCurrent();
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    playBtn.onclick = () => {
+      playing = !playing;
+      playBtn.textContent = playing ? 'Pause' : 'Play';
+      lastTs = 0;
+      if (playing) rafId = requestAnimationFrame(tick);
+      else if (rafId) cancelAnimationFrame(rafId);
+    };
+    document.getElementById('stepBackBtn').onclick = () => {
+      playing = false; playBtn.textContent = 'Play';
+      if (!baked) return;
+      currentFrame = (currentFrame - 1 + baked.meta.totalFrames) % baked.meta.totalFrames;
+      drawCurrent();
+    };
+    document.getElementById('stepFwdBtn').onclick = () => {
+      playing = false; playBtn.textContent = 'Play';
+      if (!baked) return;
+      currentFrame = (currentFrame + 1) % baked.meta.totalFrames;
+      drawCurrent();
+    };
+    scrubber.oninput = () => {
+      playing = false; playBtn.textContent = 'Play';
+      currentFrame = parseInt(scrubber.value, 10) || 0;
+      drawCurrent();
+    };
+    onionBtn.onclick = () => {
+      onionSkin = !onionSkin;
+      onionBtn.classList.toggle('active', onionSkin);
+      drawCurrent();
+    };
+    bonesBtn.onclick = () => {
+      debugBones = !debugBones;
+      bonesBtn.classList.toggle('active', debugBones);
+      drawCurrent();
+    };
+    presetSelect.onchange = () => {
+      playing = false; playBtn.textContent = 'Play';
+      loadSceneFromUrl(presetSelect.value);
+    };
+
+    // Deterministic automation API used by scripts/render.py
+    window.STICK_IT = {
+      ready: false,
+      loadScene: loadSceneObject,
+      loadSceneFromUrl,
+      renderFrame: (idx) => {
+        currentFrame = idx;
+        renderFrame(ctx, baked, idx, { onionSkin: false, debugBones: false });
+      },
+      getMeta: () => baked?.meta || null,
+      getEvents: () => baked?.events || [],
+      captureFrameDataURL: (type = 'image/png') => canvas.toDataURL(type),
+    };
+
+    const initialScene = params.get('scene') || '/examples/neon-rooftop-run.json';
+    if (Array.from(presetSelect.options).some((o) => o.value === initialScene)) {
+      presetSelect.value = initialScene;
+    }
+    loadSceneFromUrl(initialScene)
+      .then(() => { window.STICK_IT.ready = true; })
+      .catch((err) => { statusBadge.textContent = err.message; console.error(err); });
+  </script>
+</body>
+</html>

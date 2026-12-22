@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "title": "BVH Mocap Walk Demo",
+    "logline": "Stick figure animated directly from a converted 3D BVH motion-capture clip in a misty bamboo dojo.",
+    "format": "gif",
+    "width": 720,
+    "height": 405,
+    "fps": 24,
+    "durationSec": 3.0,
+    "stepOnTwos": false,
+    "loop": true,
+    "seed": 11
+  },
+  "clips": {
+    "walk_bvh": "/examples/clips/sample_walk_clip.json"
+  },
+  "world": {
+    "preset": "bamboo_dojo",
+    "lineStyle": "ink_brush",
+    "weather": ["falling_petals"],
+    "groundYRatio": 0.80,
+    "props": [
+      { "id": "torii", "type": "torii_gate", "x": 360, "scale": 0.9 }
+    ]
+  },
+  "actors": [
+    {
+      "id": "wanderer",
+      "name": "Wanderer",
+      "rig": "humanoid-15joint",
+      "heightPx": 210,
+      "color": "#111614",
+      "rimColor": "#e9f2ec",
+      "accentColor": "#c93b2b",
+      "accessories": ["scarf"],
+      "tracks": [
+        {
+          "motion": "bvh_clip",
+          "startSec": 0.0,
+          "durationSec": 3.0,
+          "facing": "right",
+          "startPos": [140, 0],
+          "endPos": [580, 0],
+          "params": { "clipId": "walk_bvh", "loop": true }
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "dojo_walk",
+      "startSec": 0.0,
+      "durationSec": 3.0,
+      "framing": "wide_action",
+      "cameraMove": "locked_subtle_breath",
+      "focusActor": "wanderer",
+      "letterbox": false
+    }
+  ],
+  "audio": { "enabled": false }
+}
