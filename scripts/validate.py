@@ -55,9 +55,11 @@ def main() -> int:
     for sp in sorted((ROOT / "examples").glob("*.json")):
         sc = load_json(sp)
         if sc.get("mode") == "3d":
-            for key in ("schemaVersion", "meta", "stage", "cameras", "edit"):
+            for key in ("schemaVersion", "meta", "stage", "cameras"):
                 if key not in sc:
                     errors.append(f"3D example scene {sp.name} missing required field '{key}'")
+            if "edit" not in sc and "acts" not in sc:
+                errors.append(f"3D example scene {sp.name} must define 'edit' or 'acts'")
         else:
             for key in ("schemaVersion", "meta", "shots"):
                 if key not in sc:

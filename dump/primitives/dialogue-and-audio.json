@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "2.1.0",
+  "family": "dialogue_and_audio",
+  "description": "User-supplied audio mixing (music, voiceover, SFX stems), auto-ducking, character-wise dialogue transcript schema, subtitle/SRT export, and automatic speaker animation sync.",
+  "audioConfigSchema": {
+    "enabled": true,
+    "ambience": "optional built-in or patch id",
+    "musicFile": "optional local path to user .mp3/.wav/.ogg/.m4a",
+    "musicVolume": 0.30,
+    "musicStartOffsetSec": 0.0,
+    "musicFadeInSec": 0.4,
+    "musicFadeOutSec": 1.0,
+    "voiceFile": "optional local path to user narration/dialogue track",
+    "voiceVolume": 1.0,
+    "voiceStartOffsetSec": 0.0,
+    "duckMusicUnderDialogue": true,
+    "duckFactor": 0.28,
+    "extraClips": [{ "path": "sfx.wav", "startSec": 1.2, "volume": 0.8, "pan": 0.0 }],
+    "patches": {}
+  },
+  "dialogueEntrySchema": {
+    "speaker": "actorId (optional for narrator)",
+    "speakerName": "Display label (optional override)",
+    "color": "hex speaker chip accent color",
+    "text": "Spoken line rendered in speech bubble &/or subtitle bar",
+    "startSec": 0.0,
+    "endSec": 2.5,
+    "display": "bubble|subtitle|both",
+    "audioFile": "optional per-line voice clip auto-placed at startSec!",
+    "autoSpeakAnim": true,
+    "lookAtActor": "optional listener actorId so speaker turns head toward them"
+  },
+  "acceptedTranscriptFormats": [
+    "Inline scene.json `dialogue[]` array",
+    "Plain script text via scripts/transcript_parser.py (`SPEAKER: line` or `[00:01.20 - 00:03.80] SPEAKER: line`)",
+    "Standard .srt subtitle file via scripts/transcript_parser.py",
+    "JSON array file"
+  ],
+  "outputs": ["Mixed stereo audio.wav", "Optional subtitles.srt exported alongside video.mp4", "3D-projected speech bubbles anchored to live speaker head socket"]
+}

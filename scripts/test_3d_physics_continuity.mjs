@@ -22,6 +22,12 @@ import {
   extractAudioCuts,
   resolveEditShot,
 } from '../packages/engine-3d/continuity.js';
+import {
+  auditFrustum,
+  evalShotTransition,
+  flattenActsToEdit,
+  solveDollyZoomFovDeg,
+} from '../packages/engine-3d/sequencer.js';
 
 // 1. Exact 3D ballistic arc hits target dead-center
 const s3 = solveBallistic3D({ x: 0, y: 1, z: 0 }, { x: 12, y: 2, z: -18 }, 6, 9.81);
@@ -90,4 +96,21 @@ assert.equal(resolveEditShot(ed, 3.25).blendFrac, 0.5);
 const cuts = extractAudioCuts(ed);
 assert.equal(cuts[0].time, 2.6);
 
-console.log('OK: All 9 3D physics, C0 contact chain, 180° rule & NLE edit unit tests passed!');
+// 10. Hitchcock dolly-zoom preserves subject apparent height
+const fovClose = solveDollyZoomFovDeg({ x: 0, y: 0, z: 6 }, { x: 0, y: 0, z: 0 }, 12, 30);
+const fovFar = solveDollyZoomFovDeg({ x: 0, y: 0, z: 24 }, { x: 0, y: 0, z: 0 }, 12, 30);
+assert.ok(fovClose > 30 && fovFar < 30);
+
+// 11. Multi-act timeline flattener & transitions
+const flat = flattenActsToEdit([
+  { id: 'act1', shots: [{ id: 'a1', camera: 'c1', startSec: 0, durationSec: 2.5 }] },
+  { id: 'act2', shots: [{ id: 'a2', camera: 'c2', startSec: 0, durationSec: 3.0 }] },
+]);
+assert.equal(flat[1].startSec, 2.5);
+assert.equal(evalShotTransition({ transitionIn: { type: 'dip_black', durationSec: 0.4 } }, 0.2, 3.0).alpha, 0.5);
+
+// 12. Automated frustum QA flags offscreen focus actors
+const fBad = auditFrustum([{ id: 's', focusActor: 'hero', startSec: 0, durationSec: 2 }], () => ({ inView: false, headClipped: false }));
+assert.equal(fBad.ok, false);
+
+console.log('OK: All 12 3D physics, C0 contact, 180° rule, dolly-zoom, multi-act & frustum QA tests passed!');

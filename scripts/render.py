@@ -29,6 +29,8 @@ from PIL import Image, ImageDraw
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import foley_synth  # noqa: E402
+import audio_mixer  # noqa: E402
+import transcript_parser  # noqa: E402
 
 
 def find_browser_exe() -> str | None:
@@ -228,16 +230,19 @@ def cmd_render(args: argparse.Namespace) -> int:
         wav_path = None
         if audio_enabled:
             wav_path = out_dir / "audio.wav"
-            patches = scene.get("audio", {}).get("patches")
-            foley_synth.render_mix(
-                events,
-                meta["durationSec"],
-                wav_path,
-                ambience=ambience,
+            audio_mixer.build_master_mix(
+                scene=scene,
+                events=events,
+                duration_sec=meta["durationSec"],
+                out_wav=wav_path,
+                scene_dir=scene_path.parent,
                 seed=int(scene["meta"].get("seed", 42)),
-                patches=patches,
             )
-            print(f"Synthesized foley mix: {wav_path}")
+            print(f"Synthesized master audio mix: {wav_path}")
+        if scene.get("dialogue"):
+            srt_path = out_dir / "subtitles.srt"
+            transcript_parser.write_srt(scene["dialogue"], srt_path)
+            print(f"Exported subtitles: {srt_path}")
 
         cmd = [
             ffmpeg_exe, "-y",

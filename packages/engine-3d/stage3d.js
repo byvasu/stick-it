@@ -17,14 +17,43 @@ import {
 } from './physics3d.js';
 import { applyPose3D, buildStickRig3D, createOutlineMaterial, createToonMaterial } from './rig3d.js';
 import { auditContacts, check180Rule, extractAudioCuts, resolveEditShot } from './continuity.js';
+import { auditFrustum, evalShotTransition, flattenActsToEdit, projectWorldToScreen, solveDollyZoomFovDeg } from './sequencer.js';
+
+function makeProceduralTexture(spec) {
+  if (!spec) return null;
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  const k = spec.kind || 'checker';
+  if (k === 'checker') {
+    const a = spec.colorA || '#e2e8f0', b = spec.colorB || '#334155';
+    ctx.fillStyle = a; ctx.fillRect(0, 0, 256, 256);
+    ctx.fillStyle = b; ctx.fillRect(0, 0, 128, 128); ctx.fillRect(128, 128, 128, 128);
+  } else if (k === 'stripes' || k === 'stripes_horizontal') {
+    ctx.fillStyle = spec.colorA || '#14532d'; ctx.fillRect(0, 0, 256, 256);
+    ctx.fillStyle = spec.colorB || '#166534';
+    if (k === 'stripes') ctx.fillRect(0, 0, 128, 256); else ctx.fillRect(0, 0, 256, 128);
+  } else if (k === 'grid') {
+    ctx.fillStyle = spec.bg || '#0b1222'; ctx.fillRect(0, 0, 256, 256);
+    ctx.strokeStyle = spec.line || '#38bdf8'; ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, 252, 252);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+  const [rx = 8, ry = 8] = spec.repeat || [8, 8];
+  tex.repeat.set(rx, ry);
+  return tex;
+}
 
 function build3DNode(spec, matsCache) {
-  const matKey = `${spec.color || '#cbd5e1'}|${spec.emissive || ''}|${spec.flat ? 1 : 0}`;
+  const matKey = `${spec.color || '#cbd5e1'}|${spec.emissive || ''}|${spec.flat ? 1 : 0}|${spec.texture ? JSON.stringify(spec.texture) : ''}`;
   let mat = matsCache.get(matKey);
   if (!mat) {
+    const tex = makeProceduralTexture(spec.texture);
     mat = spec.flat
-      ? new THREE.MeshBasicMaterial({ color: spec.color || '#ffffff', transparent: (spec.opacity ?? 1) < 1, opacity: spec.opacity ?? 1, side: spec.doubleSide ? THREE.DoubleSide : THREE.FrontSide })
-      : createToonMaterial(spec.color || '#cbd5e1', spec.emissive || null);
+      ? new THREE.MeshBasicMaterial({ color: tex ? 0xffffff : (spec.color || '#ffffff'), map: tex || undefined, transparent: (spec.opacity ?? 1) < 1, opacity: spec.opacity ?? 1, side: spec.doubleSide ? THREE.DoubleSide : THREE.FrontSide })
+      : createToonMaterial(tex ? '#ffffff' : (spec.color || '#cbd5e1'), spec.emissive || null);
+    if (tex && !spec.flat) mat.map = tex;
     if ((spec.opacity ?? 1) < 1 && !spec.flat) { mat.transparent = true; mat.opacity = spec.opacity; }
     matsCache.set(matKey, mat);
   }
@@ -66,6 +95,26 @@ function build3DNode(spec, matsCache) {
     case 'ring': {
       obj = new THREE.Mesh(new THREE.RingGeometry(spec.rInner ?? 0.8, spec.rOuter ?? 1.0, spec.segs ?? 48), mat);
       if (spec.horizontal !== false) obj.rotation.x = -Math.PI / 2;
+      break;
+    }
+    case 'extrude_poly': {
+      const pts = spec.points || [[0, 0], [1, 0], [0.5, 1]];
+      const shape = new THREE.Shape();
+      shape.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) shape.lineTo(pts[i][0], pts[i][1]);
+      shape.closePath();
+      obj = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: spec.depth ?? 0.3, bevelEnabled: !!spec.bevel }), mat);
+      break;
+    }
+    case 'tube_path': {
+      const pts = (spec.points || [[0, 0, 0], [2, 2, 0], [4, 0, 0]]).map((p) => new THREE.Vector3(p[0], p[1], p[2]));
+      const curve = new THREE.CatmullRomCurve3(pts);
+      obj = new THREE.Mesh(new THREE.TubeGeometry(curve, spec.segs ?? 32, spec.radius ?? 0.08, 8, !!spec.closed), mat);
+      break;
+    }
+    case 'lathe': {
+      const prof = (spec.profile || [[0, 0], [0.5, 0.2], [0.3, 1.0]]).map((p) => new THREE.Vector2(p[0], p[1]));
+      obj = new THREE.Mesh(new THREE.LatheGeometry(prof, spec.segs ?? 20), mat);
       break;
     }
     case 'group': {
@@ -163,13 +212,117 @@ export class StickIt3DEngine {
     this.assets = sceneSpec.assets || {};
     this.splineTables = new Map();
     this.rapierFrames = null;
+    this.rapierStatus = 'none';
+    this.vfx3d = [];
+    this.clothSims = new Map();
+    this.editList = sceneSpec.acts ? flattenActsToEdit(sceneSpec.acts) : (sceneSpec.edit || []);
 
+    this._buildSkyDome();
     this._buildLights();
     this._buildStage();
     this._buildActors();
     this._buildTrajectories();
+    this._buildVfx3d();
     this._buildCameras();
     this._build2DOverlayCanvas();
+    this._prebakeCloth3D();
+  }
+
+  _prebakeCloth3D() {
+    // Pre-bake deterministic 3D Verlet cloth capes/scarves attached to actor sockets (frame = f(t)).
+    const dt = 1 / this.fps;
+    for (const [id, entry] of this.actors.entries()) {
+      const clothList = entry.spec.cloths || (entry.spec.cloth ? [entry.spec.cloth] : []);
+      if (!clothList.length) continue;
+      for (let ci = 0; ci < clothList.length; ci++) {
+        const cs = clothList[ci];
+        const count = Math.max(3, cs.count ?? 7);
+        const segLen = cs.segLen ?? 0.14;
+        const width = cs.width ?? 0.36;
+        const socketId = cs.socket || 'back';
+        const wind = cs.wind || [-0.8, 0, -1.2];
+        const sim = new VerletChain3D(count, segLen, { damping: cs.damping ?? 0.90, gravity: cs.gravity ?? 9.81 });
+        const frames = [];
+        for (let fi = 0; fi < this.totalFrames; fi++) {
+          const t = fi * dt;
+          this._evalActorState(id, t, true);
+          const anchor = entry.rig.getSocketWorldPosition(socketId);
+          sim.step({ x: anchor.x, y: anchor.y, z: anchor.z }, dt, { x: wind[0], y: wind[1], z: wind[2] }, t);
+          frames.push(sim.snapshot());
+        }
+        // Build ribbon BufferGeometry (2 vertices per chain node, quads along chain)
+        const positions = new Float32Array(count * 2 * 3);
+        const indices = [];
+        for (let k = 0; k < count - 1; k++) {
+          const a = k * 2, b = k * 2 + 1, c = k * 2 + 2, d = k * 2 + 3;
+          indices.push(a, b, c, b, d, c);
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geo.setIndex(indices);
+        const mat = new THREE.MeshToonMaterial({ color: new THREE.Color(cs.color || entry.spec.accentColor || '#ff3b5c'), side: THREE.DoubleSide });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        this.scene.add(mesh);
+        this.clothSims.set(`${id}_cloth_${ci}`, { actorId: id, mesh, frames, width, count });
+      }
+    }
+  }
+
+  _buildSkyDome() {
+    const sd = this.spec.stage?.skyDome;
+    if (!sd) return;
+    const c = document.createElement('canvas'); c.width = 4; c.height = 128;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 0, 128);
+    g.addColorStop(0, sd.top || '#040814');
+    g.addColorStop(1, sd.horizon || '#1a2d4e');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 4, 128);
+    const tex = new THREE.CanvasTexture(c);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(180, 20, 14), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false }));
+    this.scene.add(dome);
+  }
+
+  _buildVfx3d() {
+    for (const v of this.spec.vfx3d || []) {
+      if (v.type === 'beam_3d') {
+        const p0 = new THREE.Vector3(...(v.from || [0, 1, 0]));
+        const p1 = new THREE.Vector3(...(v.to || [5, 1, 0]));
+        const len = p0.distanceTo(p1);
+        const geo = new THREE.CylinderGeometry(v.radius ?? 0.12, v.radius ?? 0.12, len, 10);
+        const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: v.color || '#38f2ff', transparent: true, opacity: 0.85 }));
+        mesh.position.copy(p0).add(p1).multiplyScalar(0.5);
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p1.clone().sub(p0).normalize());
+        mesh.visible = false;
+        this.scene.add(mesh);
+        this.vfx3d.push({ spec: v, mesh });
+      } else if (v.type === 'lightning_3d') {
+        const pts = [];
+        for (let i = 0; i < 14; i++) pts.push(new THREE.Vector3());
+        const geo = new THREE.BufferGeometry().setFromPoints(pts);
+        const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: v.color || '#67e8f9' }));
+        line.visible = false;
+        this.scene.add(line);
+        this.vfx3d.push({ spec: v, mesh: line, isLightning: true });
+      } else if (v.type === 'particle_burst_3d') {
+        const rng = createRng(v.seed ?? 99);
+        const cnt = v.count ?? 28;
+        const pos = new Float32Array(cnt * 3);
+        const vels = [];
+        for (let i = 0; i < cnt; i++) {
+          const ang = rng() * Math.PI * 2;
+          const spd = (v.speed ?? 6) * (0.4 + rng() * 0.8);
+          vels.push([Math.cos(ang) * spd, (v.speed ?? 6) * (0.5 + rng() * 0.7), Math.sin(ang) * spd]);
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: v.color || '#facc15', size: v.size ?? 0.25 }));
+        pts.visible = false;
+        this.scene.add(pts);
+        this.vfx3d.push({ spec: v, mesh: pts, vels, isBurst: true });
+      }
+    }
   }
 
   _buildLights() {
@@ -192,6 +345,14 @@ export class StickIt3DEngine {
           dl.shadow.camera.near = 1; dl.shadow.camera.far = 90;
         }
         this.scene.add(dl);
+      } else if (l.type === 'hemisphere') {
+        this.scene.add(new THREE.HemisphereLight(l.skyColor || '#bae6fd', l.groundColor || '#1e293b', l.intensity ?? 0.75));
+      } else if (l.type === 'spot') {
+        const sl = new THREE.SpotLight(l.color || '#fde68a', l.intensity ?? 3.5, l.distance ?? 60, ((l.angleDeg ?? 28) * Math.PI) / 180, l.penumbra ?? 0.45);
+        sl.position.set(...(l.pos || [0, 14, 4]));
+        if (l.target) { sl.target.position.set(...l.target); this.scene.add(sl.target); }
+        sl.castShadow = !!l.castShadow;
+        this.scene.add(sl);
       } else if (l.type === 'point') {
         const pl = new THREE.PointLight(l.color || '#ffffff', l.intensity ?? 2.0, l.distance ?? 40);
         pl.position.set(...(l.pos || [0, 8, 0]));
@@ -280,6 +441,14 @@ export class StickIt3DEngine {
       const world = new RAPIER.World({ x: 0, y: -(this.spec.stage?.gravity ?? 9.81), z: 0 });
       // Static ground plane at y = 0
       world.createCollider(RAPIER.ColliderDesc.cuboid(120, 0.5, 120).setTranslation(0, -0.5, 0));
+      // Static Rapier colliders from stage.colliders[] so debris/props bounce off REAL walls/ramps!
+      for (const sc of this.spec.stage?.colliders || []) {
+        const [sx = 2, sy = 2, sz = 1] = sc.size || [2, 2, 1];
+        const col = RAPIER.ColliderDesc.cuboid(sx / 2, sy / 2, sz / 2)
+          .setTranslation(...(sc.pos || [0, 1, 0]))
+          .setRestitution(sc.restitution ?? 0.5);
+        world.createCollider(col);
+      }
       const bodies = [];
       for (const spec of rbSpecs) {
         const desc = RAPIER.RigidBodyDesc.dynamic().setTranslation(...(spec.pos || [0, 3, 0]));
@@ -305,12 +474,14 @@ export class StickIt3DEngine {
         }));
       }
       this._rapierMeshes = bodies.map((b) => b.mesh);
+      this.rapierStatus = `ok (${bodies.length} dynamic, ${(this.spec.stage?.colliders || []).length} static)`;
     } catch (err) {
-      console.warn('Rapier3D unavailable, skipping optional rigid-body bake:', err.message);
+      this.rapierStatus = `error: ${err.message}`;
+      console.warn('Rapier3D bake failed:', err.message);
     }
   }
 
-  _evalActorState(id, t) {
+  _evalActorState(id, t, skipConstraints = false) {
     const entry = this.actors.get(id);
     if (!entry) return null;
     const { spec, rig } = entry;
@@ -343,10 +514,35 @@ export class StickIt3DEngine {
       }
     }
 
+    // Auto-speak pulse & mouth animation driven directly by scene.dialogue[]!
+    let isSpeaking = false;
+    for (const d of this.spec.dialogue || []) {
+      if (d.speaker === id && d.autoSpeakAnim !== false && t >= d.startSec && t < d.endSec) {
+        isSpeaking = true;
+        if (motion === 'idle') motion = 'speak_pulse';
+        params = { ...params, speaking: true };
+        break;
+      }
+    }
+
     rig.root.position.set(pos.x, pos.y, pos.z);
     rig.root.rotation.y = (rotYDeg * Math.PI) / 180;
     applyPose3D(rig, motion, localT, dur, params);
-    return { pos, rotYDeg, motion };
+
+    // Optional active 3D head lookAt constraint (turns head smoothly toward listener/object!)
+    if (!skipConstraints) {
+      for (const con of this.spec.constraints || []) {
+        if (con.type === 'lookAt' && con.actor === id) {
+          const tp = Array.isArray(con.target) ? { x: con.target[0], y: con.target[1], z: con.target[2] } : this._resolveNodePosAt(con.target, t);
+          if (tp) {
+            const worldYaw = Math.atan2(tp.x - pos.x, tp.z - pos.z);
+            const localYaw = worldYaw - (rotYDeg * Math.PI) / 180;
+            rig.headPivot.rotation.y = clamp(localYaw, -0.95, 0.95);
+          }
+        }
+      }
+    }
+    return { pos, rotYDeg, motion, isSpeaking };
   }
 
   _resolveNodePosAt(nodeRef, t) {
@@ -357,13 +553,13 @@ export class StickIt3DEngine {
     if (nodeRef.includes('.')) {
       const [aid, sock] = nodeRef.split('.');
       if (this.actors.has(aid)) {
-        this._evalActorState(aid, t);
+        this._evalActorState(aid, t, true);
         const v = this.actors.get(aid).rig.getSocketWorldPosition(sock);
         return { x: v.x, y: v.y, z: v.z };
       }
     }
     if (this.actors.has(nodeRef)) {
-      const st = this._evalActorState(nodeRef, t);
+      const st = this._evalActorState(nodeRef, t, true);
       return st ? st.pos : null;
     }
     return null;
@@ -393,7 +589,10 @@ export class StickIt3DEngine {
       }
     }
 
-    const fov = camSpec.focalLengthMm ? focalLengthToFovDeg(camSpec.focalLengthMm) : (camSpec.fovDeg ?? 42);
+    let fov = camSpec.focalLengthMm ? focalLengthToFovDeg(camSpec.focalLengthMm) : (camSpec.fovDeg ?? 42);
+    if (camSpec.dollyZoom) {
+      fov = solveDollyZoomFovDeg(pos, look, camSpec.dollyZoom.refDist ?? 12, camSpec.dollyZoom.refFovDeg ?? fov);
+    }
     return { pos, look, fov, rollDeg: camSpec.rollDeg ?? 0 };
   }
 
@@ -403,6 +602,30 @@ export class StickIt3DEngine {
 
     // 1. Update all actors in the SAME 3D world
     for (const id of this.actors.keys()) this._evalActorState(id, t);
+
+    // 1b. Update pre-baked 3D Verlet cloth capes/scarves (width aligned to actor facing axis!)
+    for (const cloth of this.clothSims.values()) {
+      const nodes = cloth.frames[i];
+      if (!nodes) continue;
+      const entry = this.actors.get(cloth.actorId);
+      const yaw = entry ? entry.rig.root.rotation.y : 0;
+      const rx = Math.cos(yaw);
+      const rz = -Math.sin(yaw);
+      const arr = cloth.mesh.geometry.attributes.position.array;
+      const hw = cloth.width * 0.5;
+      for (let k = 0; k < cloth.count; k++) {
+        const p = nodes[k];
+        const taper = 0.72 + (k / Math.max(1, cloth.count - 1)) * 0.55;
+        arr[k * 6] = p.x - rx * hw * taper;
+        arr[k * 6 + 1] = p.y;
+        arr[k * 6 + 2] = p.z - rz * hw * taper;
+        arr[k * 6 + 3] = p.x + rx * hw * taper;
+        arr[k * 6 + 4] = p.y;
+        arr[k * 6 + 5] = p.z + rz * hw * taper;
+      }
+      cloth.mesh.geometry.attributes.position.needsUpdate = true;
+      cloth.mesh.geometry.computeVertexNormals();
+    }
 
     // 2. Update all C0-continuous trajectories + glowing trails
     for (const [id, entry] of this.trajectories.entries()) {
@@ -433,8 +656,41 @@ export class StickIt3DEngine {
       }
     }
 
+    // 3b. Update 3D VFX (beam_3d, lightning_3d, particle_burst_3d)
+    for (const v of this.vfx3d) {
+      const s = v.spec;
+      const active = t >= (s.startSec ?? 0) && t <= (s.endSec ?? this.durationSec);
+      v.mesh.visible = active;
+      if (!active) continue;
+      if (v.isLightning) {
+        const rng = createRng((s.seed ?? 55) + Math.floor(t * (s.flickerHz ?? 16)) * 31);
+        const f0 = s.from || [0, 14, 0], f1 = s.to || [0, 1, 0];
+        const arr = v.mesh.geometry.attributes.position.array;
+        for (let k = 0; k < 14; k++) {
+          const frac = k / 13;
+          const j = (k === 0 || k === 13) ? 0 : (rng() - 0.5) * (s.displacement ?? 1.4);
+          arr[k * 3] = lerp(f0[0], f1[0], frac) + j;
+          arr[k * 3 + 1] = lerp(f0[1], f1[1], frac);
+          arr[k * 3 + 2] = lerp(f0[2], f1[2], frac) + j * 0.5;
+        }
+        v.mesh.geometry.attributes.position.needsUpdate = true;
+      } else if (v.isBurst) {
+        const dtB = t - (s.startSec ?? 0);
+        const orig = s.pos || [0, 2, 0];
+        const gB = s.gravity ?? 9.81;
+        const arr = v.mesh.geometry.attributes.position.array;
+        for (let k = 0; k < v.vels.length; k++) {
+          const [vx, vy, vz] = v.vels[k];
+          arr[k * 3] = orig[0] + vx * dtB;
+          arr[k * 3 + 1] = Math.max(0.05, orig[1] + vy * dtB - 0.5 * gB * dtB * dtB);
+          arr[k * 3 + 2] = orig[2] + vz * dtB;
+        }
+        v.mesh.geometry.attributes.position.needsUpdate = true;
+      }
+    }
+
     // 4. Resolve active camera from NLE edit[] timeline
-    const editInfo = resolveEditShot(this.spec.edit || [], t);
+    const editInfo = resolveEditShot(this.editList, t);
     const camId = editInfo.shot.camera;
     const camSpec = (this.spec.cameras || {})[camId] || { pos: [0, 5, 18], lookAt: [0, 1.2, 0] };
     let pose = this._evalCameraPose(camSpec, camId, t, editInfo.localT, editInfo.u);
@@ -469,16 +725,82 @@ export class StickIt3DEngine {
     // 5. Render true WebGL 3D scene
     this.renderer.render(this.scene, this.camera);
 
-    // 6. Composite 2D overlays (letterbox, HUD badge, titles) cleanly on top
+    // 6. Composite 2D overlays (letterbox, transitions, 3D-projected speech bubbles, subtitles, titles)
     const c = this.compCtx;
     c.clearRect(0, 0, this.w, this.h);
     c.drawImage(this.canvas, 0, 0, this.w, this.h);
+
+    const tr = evalShotTransition(editInfo.shot, editInfo.localT, editInfo.shot.durationSec);
+    if (tr) {
+      c.save();
+      c.fillStyle = tr.type === 'flash_white' ? `rgba(255,255,255,${tr.alpha})` : `rgba(4,6,11,${tr.alpha})`;
+      c.fillRect(0, 0, this.w, this.h);
+      c.restore();
+    }
 
     if (editInfo.shot.letterbox !== false && this.spec.meta?.letterbox !== false) {
       const bar = Math.round(this.h * 0.08);
       c.fillStyle = '#04060b';
       c.fillRect(0, 0, this.w, bar);
       c.fillRect(0, this.h - bar, this.w, bar);
+    }
+
+    // Render character-wise dialogue[] (3D-projected speech bubbles + cinema subtitle bar!)
+    for (const d of this.spec.dialogue || []) {
+      if (t < d.startSec || t >= d.endSec) continue;
+      const mode = d.display || 'both';
+      const fade = Math.min(clamp((t - d.startSec) / 0.18, 0, 1), clamp((d.endSec - t) / 0.18, 0, 1));
+      const accent = d.color || '#38f2ff';
+      const label = (d.speakerName || d.speaker || '').toUpperCase();
+
+      c.save();
+      c.globalAlpha = fade;
+
+      if ((mode === 'bubble' || mode === 'both') && d.speaker && this.actors.has(d.speaker)) {
+        const hp = this.actors.get(d.speaker).rig.getSocketWorldPosition('head');
+        hp.y += 0.55;
+        const sc = projectWorldToScreen(hp, this.camera, this.w, this.h);
+        if (sc.inFront) {
+          c.font = '700 18px "Segoe UI", system-ui, sans-serif';
+          const tw = Math.min(460, c.measureText(d.text || '').width + 38);
+          const bx = clamp(sc.x - tw / 2, 24, this.w - tw - 24);
+          const by = clamp(sc.y - 68, 76, this.h - 190);
+          c.fillStyle = 'rgba(248,250,252,0.96)';
+          c.strokeStyle = accent;
+          c.lineWidth = 3;
+          c.beginPath(); c.roundRect ? c.roundRect(bx, by, tw, 50, 14) : c.rect(bx, by, tw, 50); c.fill(); c.stroke();
+          // Pointer triangle aimed at speaker head
+          const tx = clamp(sc.x, bx + 20, bx + tw - 20);
+          c.beginPath(); c.moveTo(tx - 9, by + 48); c.lineTo(tx, by + 64); c.lineTo(tx + 9, by + 48); c.closePath(); c.fill();
+          c.fillStyle = '#0f172a';
+          c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillText(d.text || '', bx + tw / 2, by + 25, tw - 22);
+        }
+      }
+
+      if (mode === 'subtitle' || mode === 'both') {
+        const sy = this.h - (this.spec.meta?.letterbox !== false ? 102 : 46);
+        c.font = '700 22px "Segoe UI", system-ui, sans-serif';
+        const fullTxt = label ? `${label}:  ${d.text}` : d.text;
+        const barW = Math.min(this.w - 80, c.measureText(fullTxt).width + 52);
+        const bx = (this.w - barW) / 2;
+        c.fillStyle = 'rgba(5,9,18,0.84)';
+        c.fillRect(bx, sy - 22, barW, 44);
+        c.fillStyle = accent;
+        c.fillRect(bx, sy - 22, 6, 44);
+        c.textAlign = 'left'; c.textBaseline = 'middle';
+        let cursorX = bx + 20;
+        if (label) {
+          c.fillStyle = accent;
+          c.font = '800 18px "Segoe UI", system-ui, sans-serif';
+          c.fillText(`${label}`, cursorX, sy);
+          cursorX += c.measureText(`${label}`).width + 14;
+        }
+        c.fillStyle = '#f8fafc';
+        c.font = '600 20px "Segoe UI", system-ui, sans-serif';
+        c.fillText(d.text || '', cursorX, sy, barW - (cursorX - bx) - 18);
+      }
+      c.restore();
     }
 
     for (const ov of this.spec.overlays || []) {
@@ -535,7 +857,7 @@ export class StickIt3DEngine {
     for (const mk of this.spec.syncMarkers || []) {
       if (mk.sfx) out.push({ time: mk.time, type: mk.sfx, intensity: mk.sfxGain ?? 0.85 });
     }
-    out.push(...extractAudioCuts(this.spec.edit || []));
+    out.push(...extractAudioCuts(this.editList || []));
     out.sort((a, b) => a.time - b.time);
     return out;
   }
@@ -543,9 +865,22 @@ export class StickIt3DEngine {
   auditScene() {
     const axis = this.spec.continuityAxis;
     const axisReport = axis && axis.a && axis.b
-      ? check180Rule(this.spec.edit || [], this.spec.cameras || {}, { x: axis.a[0], y: axis.a[1], z: axis.a[2] }, { x: axis.b[0], y: axis.b[1], z: axis.b[2] })
+      ? check180Rule(this.editList, this.spec.cameras || {}, { x: axis.a[0], y: axis.a[1], z: axis.a[2] }, { x: axis.b[0], y: axis.b[1], z: axis.b[2] })
       : { ok: true, warnings: [] };
     const contactReport = auditContacts(this.spec.contactEvents || [], (ref, t) => this._resolveNodePosAt(ref, t));
-    return { axis180: axisReport, contacts: contactReport, ok: axisReport.ok && contactReport.ok };
+    const frustumReport = auditFrustum(this.editList, (actorId, t, sh) => {
+      if (!this.actors.has(actorId)) return null;
+      this.renderFrame(Math.min(this.totalFrames - 1, Math.round(t * this.fps)));
+      const head = this.actors.get(actorId).rig.getSocketWorldPosition('head');
+      const sc = projectWorldToScreen(head, this.camera, this.w, this.h);
+      return { inView: sc.inView, headClipped: sc.y < this.h * 0.06 };
+    });
+    return {
+      rapierStatus: this.rapierStatus,
+      axis180: axisReport,
+      contacts: contactReport,
+      frustum: frustumReport,
+      ok: axisReport.ok && contactReport.ok,
+    };
   }
 }

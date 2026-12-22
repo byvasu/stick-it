@@ -1,0 +1,132 @@
+{
+  "schemaVersion": "2.1.0",
+  "mode": "3d",
+  "meta": {
+    "title": "v2.1 Full-Scale 3D Dialogue, Audio, Physics & Multi-Act Demo",
+    "logline": "Demonstrates every v2.1 feature together: sky dome, procedural checker/grid textures, lathe trophy, extruded arch, curved tube_path, spot+hemisphere lights, static Rapier colliders, 3D VFX (beam, lightning, burst), multi-act timeline, dip_black transition, dolly-zoom, lookAt constraints, character-wise dialogue bubbles + subtitles + SRT export, and auto-ducked user music!",
+    "format": "mp4",
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "durationSec": 9.0,
+    "letterbox": true,
+    "showCamHud": true,
+    "seed": 2100
+  },
+  "continuityAxis": { "a": [-2.2, 0, 0], "b": [2.2, 0, 0] },
+  "stage": {
+    "background": "#050b14",
+    "skyDome": { "top": "#040814", "horizon": "#1b2e4f" },
+    "fog": { "color": "#0e1c33", "density": 0.015 },
+    "gravity": 9.81,
+    "lights": [
+      { "type": "hemisphere", "skyColor": "#93c5fd", "groundColor": "#0f172a", "intensity": 0.8 },
+      { "type": "spot", "color": "#fde68a", "intensity": 3.8, "pos": [0, 12, 5], "target": [0, 1, 0], "angleDeg": 32, "penumbra": 0.45, "castShadow": true },
+      { "type": "directional", "color": "#67e8f9", "intensity": 0.9, "pos": [-10, 12, -10] }
+    ],
+    "nodes": [
+      { "type": "plane", "size": [60, 60], "pos": [0, 0, 0], "texture": { "kind": "grid", "bg": "#091120", "line": "#1e3a5f", "repeat": [24, 24] }, "castShadow": false, "receiveShadow": true },
+      { "type": "box", "size": [9.5, 0.35, 5.2], "pos": [0, 0.175, 0], "texture": { "kind": "checker", "colorA": "#1e293b", "colorB": "#334155", "repeat": [6, 4] }, "castShadow": false, "receiveShadow": true },
+      { "type": "tube_path", "points": [[-4.8, 0.3, -2.5], [-3.2, 4.4, -2.8], [0, 5.6, -2.8], [3.2, 4.4, -2.8], [4.8, 0.3, -2.5]], "radius": 0.12, "color": "#38f2ff", "emissive": "#38f2ff", "segs": 36, "castShadow": false },
+      { "type": "extrude_poly", "points": [[-1.6, 0], [1.6, 0], [1.0, 2.2], [-1.0, 2.2]], "depth": 0.35, "pos": [0, 0.35, -3.2], "color": "#3b4c68", "emissive": "#142744", "outline": true },
+      { "type": "lathe", "profile": [[0, 0], [0.32, 0.08], [0.10, 0.25], [0.12, 0.55], [0.36, 0.85], [0.42, 1.15], [0, 1.12]], "pos": [0, 0.35, 0], "color": "#fbbf24", "emissive": "#f59e0b", "outline": true }
+    ],
+    "colliders": [
+      { "pos": [0, 0.175, 0], "size": [9.5, 0.35, 5.2], "restitution": 0.65 },
+      { "pos": [0, 1.4, -3.0], "size": [3.4, 2.4, 0.6], "restitution": 0.72 }
+    ]
+  },
+  "actors": [
+    {
+      "id": "nova",
+      "color": "#f8fafc",
+      "accentColor": "#38f2ff",
+      "accentBand": true,
+      "scale": 1.12,
+      "pos": [-2.2, 0.35, 0],
+      "rotYDeg": 88,
+      "cloth": { "socket": "back", "count": 6, "segLen": 0.15, "width": 0.38, "color": "#0ea5e9", "wind": [-1.4, 0.1, -0.7] },
+      "tracks": [
+        { "motion": "idle", "startSec": 0.0, "durationSec": 9.0, "startPos": [-2.2, 0.35, 0], "endPos": [-2.2, 0.35, 0], "rotYDeg": 88 }
+      ]
+    },
+    {
+      "id": "kai",
+      "color": "#e2e8f0",
+      "accentColor": "#f59e0b",
+      "accentBand": true,
+      "scale": 1.12,
+      "pos": [2.2, 0.35, 0],
+      "rotYDeg": -88,
+      "tracks": [
+        { "motion": "idle", "startSec": 0.0, "durationSec": 9.0, "startPos": [2.2, 0.35, 0], "endPos": [2.2, 0.35, 0], "rotYDeg": -88 }
+      ]
+    }
+  ],
+  "constraints": [
+    { "type": "lookAt", "actor": "nova", "target": "kai" },
+    { "type": "lookAt", "actor": "kai", "target": "nova" }
+  ],
+  "dialogue": [
+    { "speaker": "nova", "speakerName": "NOVA", "color": "#38f2ff", "text": "All systems online. Ready to test the 3D stage?", "startSec": 0.4, "endSec": 2.9, "display": "both", "autoSpeakAnim": true },
+    { "speaker": "kai", "speakerName": "KAI", "color": "#f59e0b", "text": "Camera, Rapier physics, and speech bubbles synced!", "startSec": 3.2, "endSec": 5.7, "display": "both", "autoSpeakAnim": true },
+    { "speaker": "nova", "speakerName": "NOVA", "color": "#38f2ff", "text": "One world. Every angle. Zero desync.", "startSec": 6.1, "endSec": 8.6, "display": "both", "autoSpeakAnim": true }
+  ],
+  "vfx3d": [
+    { "type": "beam_3d", "from": [-2.2, 2.8, -2.5], "to": [2.2, 2.8, -2.5], "radius": 0.06, "color": "#38f2ff", "startSec": 3.2, "endSec": 5.8 },
+    { "type": "lightning_3d", "from": [0, 12, -2.4], "to": [0, 1.5, 0], "displacement": 1.1, "color": "#67e8f9", "startSec": 5.9, "endSec": 6.8, "seed": 21 },
+    { "type": "particle_burst_3d", "pos": [0, 1.6, 0], "count": 42, "speed": 5.5, "color": "#fbbf24", "gravity": 9.81, "startSec": 6.1, "endSec": 8.9 }
+  ],
+  "rapierBodies": [
+    { "id": "orb_1", "pos": [-1.0, 5.2, -1.8], "vel": [0.8, 0, -1.6], "radius": 0.24, "color": "#ff2d8b", "restitution": 0.78 },
+    { "id": "orb_2", "pos": [1.1, 4.8, -1.4], "vel": [-0.7, 0.5, -1.2], "radius": 0.22, "color": "#4ade80", "restitution": 0.76 }
+  ],
+  "cameras": {
+    "cam_stage_wide": { "pos": [0, 3.2, 11.2], "lookAt": [0, 1.6, 0], "focalLengthMm": 30 },
+    "cam_nova_ots": { "pos": [4.2, 2.2, 4.8], "lookAt": [-1.5, 1.5, 0], "focalLengthMm": 45 },
+    "cam_kai_ots": { "pos": [-3.8, 2.3, 5.4], "lookAt": [1.2, 1.45, 0], "focalLengthMm": 36 },
+    "cam_dolly_finale": {
+      "spline": [[0, 2.6, 12.5], [0, 2.4, 9.2], [0, 2.2, 6.8]],
+      "lookAt": [0, 1.5, 0],
+      "dollyZoom": { "refDist": 10.0, "refFovDeg": 32 }
+    }
+  },
+  "acts": [
+    {
+      "id": "act_intro",
+      "shots": [
+        { "id": "s1_wide", "camera": "cam_stage_wide", "startSec": 0.0, "durationSec": 3.0, "focusActor": "nova", "transitionIn": { "type": "dip_black", "durationSec": 0.4 } }
+      ]
+    },
+    {
+      "id": "act_dialogue",
+      "shots": [
+        { "id": "s2_kai_reply", "camera": "cam_kai_ots", "startSec": 0.0, "durationSec": 2.8, "focusActor": "kai" }
+      ]
+    },
+    {
+      "id": "act_finale",
+      "shots": [
+        { "id": "s3_dolly_zoom", "camera": "cam_dolly_finale", "startSec": 0.0, "durationSec": 3.2, "focusActor": "nova", "transitionIn": { "type": "flash_white", "durationSec": 0.25 } }
+      ]
+    }
+  ],
+  "syncMarkers": [
+    { "id": "burst_cue", "time": 6.1, "cameraShake": 0.45, "sfx": "finale_ping", "sfxGain": 0.8 }
+  ],
+  "audio": {
+    "enabled": true,
+    "musicFile": "sample_bed.wav",
+    "musicVolume": 0.35,
+    "duckMusicUnderDialogue": true,
+    "duckFactor": 0.26,
+    "patches": {
+      "finale_ping": {
+        "durationSec": 1.4,
+        "layers": [
+          { "source": "inharmonic_bank", "freqsHz": [523.25, 659.25, 783.99, 1046.5], "env": { "kind": "exp_decay", "decay": 2.6 }, "gain": 0.72 }
+        ]
+      }
+    }
+  }
+}

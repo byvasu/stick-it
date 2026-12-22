@@ -100,12 +100,15 @@ export function buildStickRig3D(spec = {}) {
   headMesh.position.y = 0.14;
   headPivot.add(headMesh);
 
-  // Expressive eyes on +Z front face so camera ALWAYS sees facing direction!
+  // Expressive eyes + animated mouth indicator on +Z front face so camera ALWAYS sees facing & speech!
   const eyeGeo = new THREE.SphereGeometry(0.025, 8, 8);
   const eyeMat = new THREE.MeshBasicMaterial({ color: spec.eyeColor || '#0f172a' });
   const eyeL = new THREE.Mesh(eyeGeo, eyeMat); eyeL.position.set(0.055, 0.16, 0.145);
   const eyeR = new THREE.Mesh(eyeGeo, eyeMat); eyeR.position.set(-0.055, 0.16, 0.145);
-  headPivot.add(eyeL, eyeR);
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.018, 0.02), new THREE.MeshBasicMaterial({ color: spec.mouthColor || '#0f172a' }));
+  mouth.position.set(0, 0.09, 0.148);
+  mouth.visible = false;
+  headPivot.add(eyeL, eyeR, mouth);
 
   // Limb builder
   const makeArm = (sideSign) => {
@@ -175,7 +178,7 @@ export function buildStickRig3D(spec = {}) {
 
   return {
     id: spec.id || 'actor',
-    root, pelvis, torsoPivot, headPivot, armL, armR, legL, legR, sockets,
+    root, pelvis, torsoPivot, headPivot, armL, armR, legL, legR, sockets, mouth,
     mat, accentMat, outlineMat,
     getSocketWorldPosition(socketId, targetVec = new THREE.Vector3()) {
       root.updateMatrixWorld(true);
@@ -300,5 +303,61 @@ export function applyPose3D(rig, motion, t, dur = 1, params = {}) {
     rig.headPivot.rotation.x = w * 0.08;
     rig.armR.sh.rotation.set(-0.9 - Math.max(0, w) * 0.4, 0, -0.22);
     rig.armR.el.rotation.x = -0.85;
+    rig.mouth.visible = true;
+    rig.mouth.scale.set(1.0, 0.8 + Math.abs(Math.sin(t * 14)) * 2.2, 1.0);
+  } else if (motion === 'bvh_3d' && params.clip && Array.isArray(params.clip.frames) && params.clip.frames.length) {
+    // Native 3D BVH clip playback — preserves full X, Y, Z rotations from ANY camera angle!
+    const clip = params.clip;
+    const clipFps = clip.fps || 24;
+    const loop = params.loop !== false;
+    const rawIdx = t * clipFps * (params.speed ?? 1.0);
+    const n = clip.frames.length;
+    const idx = loop ? (Math.floor(rawIdx) % n + n) % n : Math.min(n - 1, Math.max(0, Math.floor(rawIdx)));
+    const nextIdx = loop ? (idx + 1) % n : Math.min(n - 1, idx + 1);
+    const frac = rawIdx - Math.floor(rawIdx);
+    const fa = clip.frames[idx] || {};
+    const fb = clip.frames[nextIdx] || fa;
+    const setRot = (group, key) => {
+      const a = fa[key], b = fb[key];
+      if (!a && !b) return;
+      const ra = a || [0, 0, 0], rb = b || ra;
+      group.rotation.set(lerp(ra[0], rb[0], frac), lerp(ra[1], rb[1], frac), lerp(ra[2], rb[2], frac));
+    };
+    if (fa.pelvisPos || fb.pelvisPos) {
+      const pa = fa.pelvisPos || [0, 0.92, 0], pb = fb.pelvisPos || pa;
+      rig.pelvis.position.set(lerp(pa[0], pb[0], frac), lerp(pa[1], pb[1], frac), lerp(pa[2], pb[2], frac));
+    }
+    setRot(rig.pelvis, 'pelvis');
+    setRot(rig.torsoPivot, 'spine');
+    setRot(rig.headPivot, 'head');
+    setRot(rig.armL.sh, 'shoulder_l');
+    setRot(rig.armL.el, 'elbow_l');
+    setRot(rig.armR.sh, 'shoulder_r');
+    setRot(rig.armR.el, 'elbow_r');
+    setRot(rig.legL.hip, 'hip_l');
+    setRot(rig.legL.knee, 'knee_l');
+    setRot(rig.legR.hip, 'hip_r');
+    setRot(rig.legR.knee, 'knee_r');
+  } else if (motion === 'keyframe_3d' && Array.isArray(params.keyframes) && params.keyframes.length) {
+    const kfs = params.keyframes;
+    let a = kfs[0], b = kfs[kfs.length - 1], f = 0;
+    for (let i = 0; i < kfs.length - 1; i++) {
+      if (u >= kfs[i].t && u <= kfs[i + 1].t) {
+        a = kfs[i]; b = kfs[i + 1];
+        f = ease(b.ease || 'sine_in_out', (u - a.t) / Math.max(0.001, b.t - a.t));
+        break;
+      }
+    }
+    const ap = a.rot || {}, bp = b.rot || {};
+    if (ap.torsoX != null || bp.torsoX != null) rig.torsoPivot.rotation.x = lerp(ap.torsoX ?? 0, bp.torsoX ?? 0, f);
+    if (ap.torsoY != null || bp.torsoY != null) rig.torsoPivot.rotation.y = lerp(ap.torsoY ?? 0, bp.torsoY ?? 0, f);
+    if (ap.armRX != null || bp.armRX != null) rig.armR.sh.rotation.x = lerp(ap.armRX ?? 0, bp.armRX ?? 0, f);
+    if (ap.armLX != null || bp.armLX != null) rig.armL.sh.rotation.x = lerp(ap.armLX ?? 0, bp.armLX ?? 0, f);
+    if (ap.legLX != null || bp.legLX != null) rig.legL.hip.rotation.x = lerp(ap.legLX ?? 0, bp.legLX ?? 0, f);
+    if (ap.legRX != null || bp.legRX != null) rig.legR.hip.rotation.x = lerp(ap.legRX ?? 0, bp.legRX ?? 0, f);
+  }
+  if (motion !== 'speak_pulse' && rig.mouth) {
+    rig.mouth.visible = !!params.speaking;
+    if (params.speaking) rig.mouth.scale.set(1.0, 0.8 + Math.abs(Math.sin(t * 14)) * 2.2, 1.0);
   }
 }

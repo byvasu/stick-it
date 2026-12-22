@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "2.1.0",
+  "family": "lighting_and_shaders_3d",
+  "description": "Three.js lighting setups, sky dome gradients, fog presets, and stylized toon/outline material presets.",
+  "lightTypes": [
+    { "id": "ambient", "params": { "color": "#8ea8cc", "intensity": 0.65 } },
+    { "id": "hemisphere", "params": { "skyColor": "#bae6fd", "groundColor": "#1e293b", "intensity": 0.75 }, "use": "Natural outdoor sky/ground bounce." },
+    { "id": "directional", "params": { "color": "#fff5e0", "intensity": 1.8, "pos": [16, 26, 14], "castShadow": true }, "use": "Sun, moon, primary key light." },
+    { "id": "spot", "params": { "color": "#fde68a", "intensity": 3.5, "pos": [0, 14, 4], "target": [0, 0, 0], "angleDeg": 28, "penumbra": 0.45, "castShadow": true }, "use": "Stage spotlights, stadium pools, dramatic interrogations, streetlamps." },
+    { "id": "point", "params": { "color": "#38bdf8", "intensity": 2.4, "pos": [0, 4, 0], "distance": 30 }, "use": "Lanterns, campfires, glowing orbs, screens." }
+  ],
+  "skyDomePresets": [
+    { "id": "night_stadium", "top": "#040814", "horizon": "#112240" },
+    { "id": "golden_dusk", "top": "#1d1c42", "horizon": "#f48c55" },
+    { "id": "crisp_day", "top": "#1d4ed8", "horizon": "#bae6fd" },
+    { "id": "storm_slate", "top": "#050b14", "horizon": "#1d3544" },
+    { "id": "studio_clean", "top": "#1f2937", "horizon": "#374151" },
+    { "id": "crimson_eclipse", "top": "#05040d", "horizon": "#5c162e" }
+  ],
+  "lightingRigs": [
+    { "id": "three_point_studio", "notes": "Key (warm 45° front), cool rim (behind), soft hemisphere fill." },
+    { "id": "noir_dramatic", "notes": "Low ambient (0.2), tight overhead spot, strong cool edge rim." },
+    { "id": "sunset_backlight", "notes": "Strong warm horizon directional behind actors + cool sky hemisphere." }
+  ],
+  "materialModes": ["toon_outlined", "toon_clean", "flat_emissive", "wireframe_debug"]
+}

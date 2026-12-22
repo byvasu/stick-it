@@ -23,6 +23,8 @@ from PIL import Image
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import foley_synth  # noqa: E402
+import audio_mixer  # noqa: E402
+import transcript_parser  # noqa: E402
 from render import build_contact_sheet, build_qa_report, find_browser_exe, find_ffmpeg  # noqa: E402
 
 SWIFTSHADER_ARGS = [
@@ -38,6 +40,8 @@ SWIFTSHADER_ARGS = [
 
 def start_server(root: Path):
     class Quiet(http.server.SimpleHTTPRequestHandler):
+        extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".mjs": "application/javascript", ".js": "application/javascript"}
+
         def __init__(self, *args, **kwargs):
             super().__init__(*args, directory=str(root), **kwargs)
 
@@ -101,11 +105,13 @@ def main() -> int:
             meta = page.evaluate("() => window.STICK_IT_3D.getMeta()")
             events = page.evaluate("() => window.STICK_IT_3D.getEvents()")
             audit = page.evaluate("() => window.STICK_IT_3D.auditScene()")
-            print(f"3D Audit -> contacts OK={audit['contacts']['ok']}, 180° rule OK={audit['axis180']['ok']}")
+            print(f"3D Audit -> rapier={audit.get('rapierStatus')}, contacts OK={audit['contacts']['ok']}, 180° OK={audit['axis180']['ok']}, frustum OK={audit.get('frustum', {}).get('ok', True)}")
             for cr in audit["contacts"]["results"]:
                 print(f"  contact {cr['id']}: gap={cr['gapMeters']}m (tol {cr['tolerance']}m) passed={cr['passed']}")
             for w in audit["axis180"]["warnings"]:
-                print(f"  WARN: {w['message']}")
+                print(f"  WARN 180°: {w['message']}")
+            for fw in audit.get("frustum", {}).get("warnings", []):
+                print(f"  WARN frustum: {fw['message']}")
 
             total = int(meta["totalFrames"])
             print(f"Rendering {total} 3D WebGL frames ({meta['width']}x{meta['height']} @ {meta['fps']}fps) -> {args.format.upper()}...")
@@ -147,15 +153,19 @@ def main() -> int:
         wav_path = None
         if (not args.no_audio) and scene.get("audio", {}).get("enabled", True):
             wav_path = out_dir / "audio.wav"
-            foley_synth.render_mix(
-                events,
-                meta["durationSec"],
-                wav_path,
-                ambience=scene.get("audio", {}).get("ambience"),
+            audio_mixer.build_master_mix(
+                scene=scene,
+                events=events,
+                duration_sec=meta["durationSec"],
+                out_wav=wav_path,
+                scene_dir=scene_path.parent,
                 seed=int(scene["meta"].get("seed", 42)),
-                patches=scene.get("audio", {}).get("patches"),
             )
-            print(f"Synthesized audio mix: {wav_path}")
+            print(f"Synthesized master audio mix: {wav_path}")
+        if scene.get("dialogue"):
+            srt_path = out_dir / "subtitles.srt"
+            transcript_parser.write_srt(scene["dialogue"], srt_path)
+            print(f"Exported subtitles: {srt_path}")
 
         cmd = [ffmpeg_exe, "-y", "-framerate", str(fps), "-i", str(frames_dir / "frame_%05d.png")]
         if wav_path:

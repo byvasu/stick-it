@@ -15,6 +15,7 @@ stick-it-output-*/
 !assets/*.png
 !assets/*.jpg
 !assets/*.svg
+!examples/*.wav
 !examples/**/*.gif
 !examples/**/*.png
 !examples/**/*.jpg

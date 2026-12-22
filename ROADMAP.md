@@ -7,7 +7,14 @@
 - [x] Create curated `dump/` library: 15-joint rig, motion primitives, props & VFX, parallax worlds, cinematography & 12 principles, procedural foley recipes, output profiles, and open-source dataset catalog.
 - [x] Draft `scene.schema.json` contract and seed multi-IDE plugin manifests + `SKILL.md`.
 
-## v2.0.0 — Dual 2D + Unified 3D Multi-POV Engine (Current)
+## v2.1.0 — Full-Scale 3D Primitives, Multi-Act Sequencer, User Audio & Character Dialogue (Current)
+- [x] 3D primitives & VFX: `extrude_poly`, `tube_path`, `lathe`, procedural textures, `skyDome`, `hemisphere`/`spot` lights, `stage.colliders[]` static Rapier colliders, `beam_3d`, `lightning_3d`, `particle_burst_3d`, `lookAt` constraints, pre-baked 3D Verlet cloth capes/scarves, native `bvh_3d` playback (`scripts/bvh_to_stickit.py --mode 3d`), mouth talk pulse, `keyframe_3d`.
+- [x] Multi-act sequencer (`packages/engine-3d/sequencer.js`): `acts[]` flattening, Hitchcock `dollyZoom`, `dip_black`/`flash_white` transitions, 3D→2D projection, `auditFrustum()`, J/L cuts across acts.
+- [x] User audio & character-wise dialogue: `scripts/audio_mixer.py` (music/voice/SFX + auto-ducking + fades), `scripts/transcript_parser.py` (`.txt`/`.srt`/JSON → `dialogue[]` + `.srt` export), speech bubbles + speaker-colored subtitle bars in both 2D and 3D.
+- [x] 3 new primitive catalogs (`primitives-3d.json`, `lighting-and-shaders-3d.json`, `dialogue-and-audio.json`) — 12 families total.
+- [x] 12 3D unit tests + `examples/v21-3d-dialogue-and-audio.json`.
+
+## v2.0.0 — Dual 2D + Unified 3D Multi-POV Engine
 - [x] Offline-vendored Three.js `0.188` + Rapier3D `0.21` WASM (`packages/engine-3d/vendor/`).
 - [x] Stylized 3D toon/cel + Grease Pencil inverted-hull ink stick rig with 3D sockets (`rig3d.js`).
 - [x] Unified 3D stage, `InstancedMesh` crowds, Blender-like multi-cam lenses/splines/orbit, NLE `edit[]` timeline (`stage3d.js`, `player3d.html`).

@@ -2,6 +2,14 @@
 
 All notable changes to `stick-it` are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [2.1.0] - 2026-12-23
+### Added
+- **Full-Scale 3D Completion:** `extrude_poly`, `tube_path`, `lathe`, procedural canvas textures (`checker`, `stripes`, `stripes_horizontal`, `grid`), `hemisphere` & `spot` lights, sky dome gradient, static Rapier3D colliders (`stage.colliders[]`) + explicit `rapierStatus` audit, 3D VFX (`beam_3d`, `lightning_3d`, `particle_burst_3d`), active 3D `lookAt` head constraints, pre-baked **3D Verlet cloth** capes/scarves (`actor.cloth`), native **3D BVH playback** (`bvh_3d` via `scripts/bvh_to_stickit.py --mode 3d`), animated mouth pulse, and `keyframe_3d` tracks.
+- **Multi-Act NLE Sequencer (`packages/engine-3d/sequencer.js`):** `acts[]` timeline flattener, real Hitchcock `dollyZoom` lens math, `dip_black`/`flash_white` shot transitions, 3D→2D screen projection, J/L cuts across acts, and automated `auditFrustum()` QA.
+- **User Audio & Character-Wise Dialogue Transcripts:** `scripts/audio_mixer.py` (user music/voice/SFX + auto-ducking + fades + soft limiter), `scripts/transcript_parser.py` (`.txt`/`.srt`/JSON → `dialogue[]` + `.srt` export), and head-anchored speech bubbles + speaker-colored subtitle bars in **both 2D and 3D**.
+- **3 New Primitive Catalogs:** `dump/primitives/primitives-3d.json`, `lighting-and-shaders-3d.json`, and `dialogue-and-audio.json`.
+- **12 3D unit tests** + full-scale demo `examples/v21-3d-dialogue-and-audio.json`.
+
 ## [2.0.0] - 2026-12-23
 ### Added
 - **Unified Three.js + Rapier3D 3D Engine (`packages/engine-3d/`):** offline-vendored `three.module.js` (`0.188.0`) + `rapier.mjs` (`0.21.0` embedded WASM), headless SwiftShader renderer (`scripts/render_3d.py`), interactive preview player (`packages/engine-3d/player3d.html`).

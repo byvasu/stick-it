@@ -6,7 +6,7 @@
 
 **Turn a plain prompt into a cinematic 2D stick-figure video, looping GIF, or poster — right inside your AI IDE.**
 
-[![Version](https://img.shields.io/badge/version-2.0.0-38f2ff?style=flat-square&labelColor=0a0e17)](https://github.com/byvasu/stick-it/releases)
+[![Version](https://img.shields.io/badge/version-2.1.0-38f2ff?style=flat-square&labelColor=0a0e17)](https://github.com/byvasu/stick-it/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/byvasu/stick-it/ci.yml?branch=main&style=flat-square&labelColor=0a0e17)](https://github.com/byvasu/stick-it/actions)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4ade80?style=flat-square&labelColor=0a0e17)](LICENSE)
 [![Dual 2D + 3D](https://img.shields.io/badge/engine-2D%20%2B%20Three.js%203D-ff5e3a?style=flat-square&labelColor=0a0e17)](dump/primitives/camera-and-3d.json)
@@ -63,7 +63,15 @@ Then open **Customizations** to confirm `stick-it` is enabled. Full matrix in [`
 
 ---
 
-## New in `v2.0.0` — Unified 3D Stage, Multi-POV Cameras & Contact Sync
+## New in `v2.1.0` — Full-Scale 3D Primitives, Multi-Act Sequencer, User Audio & Character Dialogue
+
+- **Full-Scale 3D Geometry, Lighting & Physics (`packages/engine-3d/`):** Added `extrude_poly`, `tube_path`, `lathe`, procedural canvas textures (`checker`, `stripes`, `stripes_horizontal`, `grid`), `skyDome` gradient, `hemisphere` & `spot` lights, static Rapier3D colliders (`stage.colliders[]`) + explicit `rapierStatus` audit, 3D VFX (`beam_3d`, `lightning_3d`, `particle_burst_3d`), active 3D `lookAt` head constraints, pre-baked **3D Verlet cloth** capes/scarves (`actor.cloth`), native **3D BVH playback** (`bvh_3d` via `scripts/bvh_to_stickit.py --mode 3d`), animated mouth pulse, and `keyframe_3d` tracks.
+- **Multi-Act NLE Sequencer (`packages/engine-3d/sequencer.js`):** Flattens `acts[]` timelines seamlessly, supports true Hitchcock **`dollyZoom`** lens math, `dip_black`/`flash_white` transitions, 3D→2D screen projection, J/L cuts across acts, and automated **`auditFrustum()`** QA.
+- **User Audio & Character-Wise Dialogue (`scripts/audio_mixer.py`, `scripts/transcript_parser.py`):** Supply your own `musicFile`, `voiceFile`, per-line `dialogue[].audioFile`, or `extraClips[]` (`.mp3`/`.wav`/`.ogg`/`.m4a` via bundled FFmpeg) with **looping, fades, soft limiter, and auto-ducking under dialogue**. Parse timed/untimed `SPEAKER: line`, `.srt`, or JSON scripts into **speech bubbles + speaker-colored subtitle bars + mouth animation** in **both 2D and 3D**, plus automatic **`subtitles.srt`** export.
+- **3 New Primitive Catalogs (12 Families Total):** [`primitives-3d.json`](dump/primitives/primitives-3d.json), [`lighting-and-shaders-3d.json`](dump/primitives/lighting-and-shaders-3d.json), and [`dialogue-and-audio.json`](dump/primitives/dialogue-and-audio.json).
+- **Demo:** [`examples/v21-3d-dialogue-and-audio.json`](examples/v21-3d-dialogue-and-audio.json) (sample script: [`examples/sample_dialogue.txt`](examples/sample_dialogue.txt)).
+
+## Earlier in `v2.0.0` — Unified 3D Stage, Multi-POV Cameras & Contact Sync
 
 No more disconnected sub-scenes or floating hits!
 
@@ -114,7 +122,7 @@ Generate a dramatic dusk silhouette poster of two travelers standing on a windy 
 
 ---
 
-## What's Inside (8 Primitive Families)
+## What's Inside (12 Primitive Families)
 
 Indexed by [`dump/primitives/registry-index.json`](dump/primitives/registry-index.json):
 
@@ -128,6 +136,9 @@ Indexed by [`dump/primitives/registry-index.json`](dump/primitives/registry-inde
 | **Audio Atoms** | [`audio-atoms.json`](dump/primitives/audio-atoms.json) | Composable CC0 synthesis graphs (oscillators, noise colors, filters, envelopes, `repeat` crowd/applause/shutter layers) |
 | **Cinematography** | [`cinematography.json`](dump/primitives/cinematography.json) | Framings, camera moves, Dutch tilt, trauma shake, letterbox, `title`, `lower_third`, `speech_bubble`, `callout_tag` |
 | **Camera & 3D** | [`camera-and-3d.json`](dump/primitives/camera-and-3d.json) | Unified Three.js 3D stage, toon/ink rigs, Rapier3D physics, Blender-like multi-cam lenses, C0 contact trajectories & NLE continuity rules |
+| **3D Primitives & VFX** | [`primitives-3d.json`](dump/primitives/primitives-3d.json) | `extrude_poly`, `tube_path`, `lathe`, procedural textures, `beam_3d`/`lightning_3d`/`particle_burst_3d`, 3D Verlet cloth, `bvh_3d`, static Rapier colliders |
+| **3D Lighting & Shaders** | [`lighting-and-shaders-3d.json`](dump/primitives/lighting-and-shaders-3d.json) | `hemisphere`, `spot`, `directional`, `point`, `skyDome` gradients, lighting rigs & toon material modes |
+| **Dialogue & User Audio** | [`dialogue-and-audio.json`](dump/primitives/dialogue-and-audio.json) | `musicFile`/`voiceFile`/`extraClips[]`, auto-ducking, `.txt`/`.srt`/JSON transcript parsing, speech bubbles, subtitles & `.srt` export |
 | **Math & Physics** | [`math-and-physics.json`](dump/primitives/math-and-physics.json) | Spring-dampers, exact ballistic arcs, nonlinear pendulum, momentum-conserving circle collisions, boids flocking, `fbm2D` noise, arc-length Catmull-Rom splines, COM balance checks |
 
 ---
@@ -155,7 +166,9 @@ python -m http.server 8765
 ```
 
 Extra tools:
-- **BVH Mocap → 2D Clip:** `scripts/bvh_to_stickit.py` (supports CMU MoCap, Mixamo, Motifect, Rokoko)
+- **BVH Mocap → 2D or 3D Clip:** `scripts/bvh_to_stickit.py` (`--mode 2d` or `--mode 3d` for native `bvh_3d` playback; supports CMU MoCap, Mixamo, Motifect, Rokoko)
+- **Dialogue Transcript Parser & SRT Exporter:** `scripts/transcript_parser.py` (`.txt`, `.srt`, JSON → `dialogue[]` + `.srt`)
+- **Master Audio Mixer:** `scripts/audio_mixer.py` (mixes procedural foley + user music/voice/SFX with auto-ducking & fades)
 - **Open-Source SVG → Socket Asset:** `scripts/import_svg_asset.py` (supports Kenney CC0, Lucide MIT, SVG Repo CC0, Game-Icons CC BY 3.0 — logs `credits.json` automatically!)
 
 ---

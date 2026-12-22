@@ -1,0 +1,4 @@
+# Sample character-wise dialogue script for stick-it transcript_parser.py
+[00:00.40 - 00:02.90] NOVA: All systems online. Ready to test the 3D stage?
+[00:03.20 - 00:05.70] KAI: Camera, Rapier physics, and speech bubbles synced!
+[00:06.10 - 00:08.60] NOVA: One world. Every angle. Zero desync.

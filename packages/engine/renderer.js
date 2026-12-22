@@ -878,4 +878,45 @@ export function renderFrame(ctx, baked, frameIdx, options = {}) {
   if (cam.letterbox) drawLetterbox(ctx, w, h, 0.082);
 
   for (const ov of scene.overlays || []) drawOverlayItem(ctx, ov, w, h, f.t);
+
+  // Character-wise dialogue[] rendering in 2D mode (head-anchored speech bubble + speaker subtitle bar!)
+  for (const d of scene.dialogue || []) {
+    if (f.t < d.startSec || f.t >= d.endSec) continue;
+    const mode = d.display || 'both';
+    const fade = Math.min(clamp((f.t - d.startSec) / 0.18, 0, 1), clamp((d.endSec - f.t) / 0.18, 0, 1));
+    const accent = d.color || '#38f2ff';
+    const label = (d.speakerName || d.speaker || '').toUpperCase();
+    ctx.save();
+    ctx.globalAlpha = fade;
+    if ((mode === 'bubble' || mode === 'both') && d.speaker) {
+      const spk = f.actors.find((a) => a.id === d.speaker);
+      if (spk) {
+        const hx = spk.rig.joints.head.x - cam.camX;
+        const hy = spk.rig.joints.head.y - spk.rig.heightPx * 0.24;
+        ctx.font = '700 18px "Segoe UI", system-ui, sans-serif';
+        const tw = Math.min(440, ctx.measureText(d.text || '').width + 36);
+        const bx = clamp(hx - tw / 2, 24, w - tw - 24);
+        const by = clamp(hy - 58, 28, h - 180);
+        ctx.fillStyle = 'rgba(248,250,252,0.96)';
+        ctx.strokeStyle = accent; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, tw, 48, 14) : ctx.rect(bx, by, tw, 48); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(d.text || '', bx + tw / 2, by + 24, tw - 20);
+      }
+    }
+    if (mode === 'subtitle' || mode === 'both') {
+      const sy = h - 46;
+      ctx.font = '700 20px "Segoe UI", system-ui, sans-serif';
+      const fullTxt = label ? `${label}:  ${d.text}` : d.text;
+      const bw = Math.min(w - 80, ctx.measureText(fullTxt).width + 50);
+      const bx = (w - bw) / 2;
+      ctx.fillStyle = 'rgba(5,9,18,0.85)'; ctx.fillRect(bx, sy - 22, bw, 44);
+      ctx.fillStyle = accent; ctx.fillRect(bx, sy - 22, 6, 44);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      let cx = bx + 18;
+      if (label) { ctx.fillStyle = accent; ctx.fillText(label, cx, sy); cx += ctx.measureText(label).width + 14; }
+      ctx.fillStyle = '#f8fafc'; ctx.fillText(d.text || '', cx, sy, bw - (cx - bx) - 16);
+    }
+    ctx.restore();
+  }
 }

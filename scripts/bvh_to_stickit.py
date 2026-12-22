@@ -351,12 +351,53 @@ Frames: """ + str(frame_count) + "\nFrame Time: " + f"{1.0/fps:.6f}\n"
     return path
 
 
+def convert_bvh_to_stickit_3d(bvh_path: Path) -> dict:
+    """Export native 3D Euler joint rotations (radians) for stick-it packages/engine-3d/ `bvh_3d` playback."""
+    joints, frame_time, frames = parse_bvh(bvh_path.read_text(encoding="utf-8"))
+    if len(frames) == 0:
+        raise ValueError(f"No motion frames found in {bvh_path}")
+
+    bvh_names = [j.name for j in joints if not j.is_end_site]
+    by_name = {j.name: j for j in joints}
+    mapping = {sk: _match_joint(bvh_names, aliases) for sk, aliases in STICKIT_JOINT_MAP.items()}
+    mapping = {k: v for k, v in mapping.items() if v is not None}
+
+    out_frames: list[dict[str, list[float]]] = []
+    for fv in frames:
+        fo: dict[str, list[float]] = {}
+        for sk, jname in mapping.items():
+            j = by_name[jname]
+            rx = ry = rz = 0.0
+            for c_idx, ch in enumerate(j.channels):
+                val = float(fv[j.channel_start + c_idx])
+                if ch == "Xrotation":
+                    rx = math.radians(val)
+                elif ch == "Yrotation":
+                    ry = math.radians(val)
+                elif ch == "Zrotation":
+                    rz = math.radians(val)
+            fo[sk] = [round(rx, 4), round(ry, 4), round(rz, 4)]
+        out_frames.append(fo)
+
+    fps = round(1.0 / max(frame_time, 1e-4), 2)
+    return {
+        "schemaVersion": "2.1.0",
+        "mode": "3d",
+        "source": bvh_path.name,
+        "fps": fps,
+        "frameCount": len(out_frames),
+        "mappedJoints": list(mapping.keys()),
+        "frames": out_frames,
+    }
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Convert BVH motion capture to stick-it 2D JSON clip.")
+    parser = argparse.ArgumentParser(description="Convert BVH motion capture to stick-it 2D or 3D JSON clip.")
     parser.add_argument("bvh", nargs="?", type=Path, help="Input .bvh file path.")
     parser.add_argument("--generate-sample", type=Path, help="Generate a sample walk-cycle .bvh file and convert it.")
     parser.add_argument("--out", type=Path, required=True, help="Output stick-it clip JSON path.")
     parser.add_argument("--yaw", type=float, default=0.0, help="Camera yaw rotation in degrees before projecting to 2D.")
+    parser.add_argument("--mode", choices=["2d", "3d"], default="2d", help="Export 2D projected joints or native 3D Euler rotations (`bvh_3d`).")
     args = parser.parse_args()
 
     src = args.bvh
@@ -366,10 +407,10 @@ def main() -> None:
     if not src:
         parser.error("Provide an input .bvh file or --generate-sample <path>.")
 
-    clip = convert_bvh_to_stickit(src, yaw_deg=args.yaw)
+    clip = convert_bvh_to_stickit_3d(src) if args.mode == "3d" else convert_bvh_to_stickit(src, yaw_deg=args.yaw)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(clip, indent=2), encoding="utf-8")
-    print(f"Converted {clip['frameCount']} frames ({len(clip['mappedJoints'])} joints) -> {args.out}")
+    print(f"Converted {clip['frameCount']} {args.mode.upper()} frames ({len(clip['mappedJoints'])} joints) -> {args.out}")
 
 
 if __name__ == "__main__":

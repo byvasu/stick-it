@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "2.1.0",
+  "family": "primitives_3d",
+  "description": "Full-scale 3D geometry, procedural texture, stage-collider, VFX, and multi-act continuity catalog for packages/engine-3d/ (Three.js + Rapier3D).",
+  "units": { "length": "meters", "up": "+Y", "forward": "+Z (local rig)", "angles": "degrees" },
+  "geometries": [
+    { "id": "box", "params": { "size": [1, 1, 1] }, "use": "Walls, floors, buildings, stages, desks, screens, crates, signs." },
+    { "id": "sphere", "params": { "radius": 0.5, "segs": 18 }, "use": "Heads, balls, planets, orbs, domes, bulbs, foliage blobs." },
+    { "id": "cylinder", "params": { "rTop": 0.2, "rBot": 0.2, "height": 1, "segs": 14 }, "use": "Pillars, poles, trunks, stumps, barrels, microphones, towers." },
+    { "id": "capsule", "params": { "radius": 0.12, "length": 0.8 }, "use": "Limbs, torsos, handles, blimps, pods, rounded beams." },
+    { "id": "cone", "params": { "radius": 0.5, "height": 1, "segs": 16 }, "use": "Roofs, pines, traffic cones, spotlights, peaks, horns, hats." },
+    { "id": "torus", "params": { "radius": 2, "tube": 0.08 }, "use": "Boundary ropes, portals, rings, tires, arches, halos, hoops." },
+    { "id": "plane", "params": { "size": [20, 20], "horizontal": true }, "use": "Ground, courts, water, walls, billboards, projection screens." },
+    { "id": "ring", "params": { "rInner": 0.8, "rOuter": 1.0, "horizontal": true }, "use": "Tracks, stadium markings, target zones, ripples, bases." },
+    { "id": "extrude_poly", "params": { "points": [[0, 0], [2, 0], [1, 2]], "depth": 0.4, "bevel": false }, "use": "Custom 3D walls, arches, crests, shields, blades, ramps, stairs, mountains." },
+    { "id": "tube_path", "params": { "points": [[0, 0, 0], [2, 2, 0], [4, 0, 0]], "radius": 0.1, "segs": 32 }, "use": "Curved rails, cables, pipes, arches, neon tubes, race tracks, ribbons." },
+    { "id": "lathe", "params": { "profile": [[0, 0], [0.5, 0.2], [0.3, 1.0], [0.4, 1.2]], "segs": 20 }, "use": "Trophies, bottles, vases, lampshades, chess pieces, columns, bowls, domes." },
+    { "id": "group", "params": { "children": [] }, "use": "Hierarchical 3D transform node (OpenUSD Xform)." },
+    { "id": "instanced_crowd", "params": { "count": 240, "radius": 26, "tiers": 5, "pattern": "ring|grid" }, "use": "Single-draw-call stadium crowds, audiences, armies, forests, pillars, city blocks." }
+  ],
+  "proceduralTextures": [
+    { "id": "checker", "params": { "colorA": "#e2e8f0", "colorB": "#334155", "repeat": [8, 8] }, "use": "Floors, race lines, studios, test grids, tiled plazas." },
+    { "id": "stripes", "params": { "colorA": "#14532d", "colorB": "#166534", "repeat": [1, 12] }, "use": "Mowed sports fields, runways, awnings, caution strips, walls." },
+    { "id": "grid", "params": { "bg": "#0b1222", "line": "#38bdf8", "repeat": [16, 16] }, "use": "Sci-fi decks, blueprint worlds, cyber grids, explainer stages." },
+    { "id": "stripes_horizontal", "params": { "colorA": "#1e293b", "colorB": "#334155", "repeat": [8, 8] }, "use": "Planks, siding, bleachers, paneling." }
+  ],
+  "vfx3d": [
+    { "id": "beam_3d", "params": { "from": [0, 1, 0], "to": [6, 1, 0], "radius": 0.14, "color": "#38f2ff", "startSec": 0, "endSec": 2 }, "use": "Lasers, energy streams, spotlights, projection rays." },
+    { "id": "lightning_3d", "params": { "from": [0, 14, 0], "to": [0, 1, 0], "displacement": 1.6, "color": "#67e8f9", "flickerHz": 16, "startSec": 0, "endSec": 2 }, "use": "3D branching skybolts, electrical arcs, sparks between nodes." },
+    { "id": "particle_burst_3d", "params": { "pos": [0, 2, 0], "count": 32, "speed": 6, "color": "#facc15", "gravity": 9.81, "startSec": 0, "endSec": 2 }, "use": "Confetti, sparks, dust bursts, debris, splashes, celebrations in true 3D." }
+  ],
+  "constraints3d": [
+    { "id": "lookAt", "params": { "actor": "id", "target": "actorId|trajId|[x,y,z]" }, "use": "Head/eyeline tracking & spotlight aiming." },
+    { "id": "attachTo", "params": { "socket": "head|face|chest|back|hand_l|hand_r|foot_l|foot_r", "asset": "assetId" }, "use": "Zero-drift props, weapons, hats, mics, badges." },
+    { "id": "followPath", "params": { "spline": [[0, 0, 0], [5, 0, 5]], "startSec": 0, "durationSec": 4 }, "use": "Constant-speed Catmull-Rom movement for actors, drones, vehicles, cameras." }
+  ],
+  "rapierColliders": [
+    { "id": "static_box", "params": { "pos": [0, 1, 0], "size": [4, 2, 1], "restitution": 0.5 }, "use": "Walls, desks, stages, ramps, barriers so 3D rigid bodies bounce accurately off real geometry." }
+  ],
+  "rig3dFeatures": [
+    "2-step quantized MeshToonMaterial + inverted-hull Grease Pencil outline",
+    "Named 3D sockets (head, face, chest, back, hand_l, hand_r, foot_l, foot_r)",
+    "3D Verlet cloth cape/scarf chain attached to back/neck socket",
+    "Native 3D BVH clip playback (bvh_3d) — preserves full X, Y, Z from ANY camera angle!",
+    "Automatic speak_pulse + mouth indicator + head nod driven by dialogue[] transcript",
+    "Arbitrary keyframe_3d pose tracks for unlimited custom motion"
+  ]
+}
