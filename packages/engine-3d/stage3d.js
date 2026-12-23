@@ -1042,11 +1042,39 @@ export class StickIt3DEngine {
       const editInfo = resolveEditShot(this.editList, t);
       const camSpec = (this.spec.cameras || {})[editInfo.shot.camera] || { pos: [0, 5, 18], lookAt: [0, 1.2, 0] };
       const cp = this._evalCameraPose(camSpec, editInfo.shot.camera, t, editInfo.localT, editInfo.u);
-      camSamples.push({ t, shotId: editInfo.shot.id, focusActor: editInfo.shot.focusActor, pos: cp.pos, look: cp.look });
+      const fActor = editInfo.shot.focusActor && this.actors.has(editInfo.shot.focusActor)
+        ? this.actors.get(editInfo.shot.focusActor).rig.getSocketWorldPosition('head')
+        : null;
+      camSamples.push({
+        t,
+        shotId: editInfo.shot.id,
+        focusActor: editInfo.shot.focusActor,
+        focusHead: fActor ? { x: fActor.x, y: fActor.y + 0.14, z: fActor.z } : null,
+        pos: cp.pos,
+        look: cp.look,
+      });
     }
     const footSlideReport = auditFootSlide(this.bakedGaits);
     const interpenReport = auditInterpenetration(samples, (t) => this._getActiveSolidBoxes(t));
-    const camOccReport = auditCameraOcclusion(camSamples, (t) => this._getActiveSolidBoxes(t));
+    // Check BOTH solid stage meshes AND foreground non-focus actors blocking the focus speaker's face!
+    const camOccReport = auditCameraOcclusion(
+      camSamples,
+      (t) => this._getActiveSolidBoxes(t),
+      (t) => {
+        const out = [];
+        for (const [aid, entry] of this.actors.entries()) {
+          const st = this._evalActorState(aid, t, true);
+          const sc = entry.spec.scale ?? 1.0;
+          const r = 0.19 * sc;
+          out.push({
+            id: aid,
+            min: { x: st.pos.x - r, y: st.pos.y + 1.0 * sc, z: st.pos.z - r },
+            max: { x: st.pos.x + r, y: st.pos.y + 1.86 * sc, z: st.pos.z + r },
+          });
+        }
+        return out;
+      },
+    );
     const groundYBase = this.spec.stage?.groundY ?? 0;
     const groundReport = auditGroundContact(samples, () => groundYBase, 0.06);
 

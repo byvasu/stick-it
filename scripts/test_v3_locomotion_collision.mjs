@@ -97,4 +97,21 @@ assert.equal(auditFootSlide2D(g2.frames, 1.0).ok, true);
 assert.ok(aabbOverlap2D({ x: 0, y: 0, w: 10, h: 10 }, { x: 5, y: 5, w: 10, h: 10 }) !== null);
 assert.equal(aabbOverlap2D({ x: 0, y: 0, w: 10, h: 10 }, { x: 20, y: 0, w: 10, h: 10 }), null);
 
-console.log('OK: All 11 v3.0 zero-slide IK, single-owner prop, collision, occlusion & ground-contact QA tests passed!');
+// 12. Foreground non-focus actor blocking speaker face is CAUGHT by cameraOcclusion; clean OTS passes!
+const blockerActor = [{ id: 'zed', min: { x: -0.2, y: 1.0, z: -0.2 }, max: { x: 0.2, y: 1.85, z: 0.2 } }];
+const blockedOts = auditCameraOcclusion(
+  [{ shotId: 'ots_bad', t: 4.5, focusActor: 'lin', focusHead: { x: 0, y: 1.5, z: -1.5 }, pos: { x: 0, y: 1.5, z: 1.5 }, look: { x: 0, y: 1.5, z: -1.5 } }],
+  [],
+  () => blockerActor,
+);
+assert.equal(blockedOts.ok, false, 'Foreground actor blocking speaker must fail cameraOcclusion');
+assert.equal(blockedOts.warnings[0].kind, 'actor_blocker');
+
+const cleanOts = auditCameraOcclusion(
+  [{ shotId: 'ots_good', t: 4.5, focusActor: 'lin', focusHead: { x: 0.65, y: 1.5, z: -1.5 }, pos: { x: 0.45, y: 1.5, z: 1.5 }, look: { x: 0.65, y: 1.5, z: -1.5 } }],
+  [],
+  () => blockerActor,
+);
+assert.equal(cleanOts.ok, true, 'Clear over-the-shoulder framing must pass cameraOcclusion');
+
+console.log('OK: All 12 v3.1 zero-slide IK, single-owner prop, collision, actor+prop occlusion & ground-contact QA tests passed!');

@@ -175,6 +175,7 @@ def cmd_render(args: argparse.Namespace) -> int:
 
             meta = page.evaluate("() => window.STICK_IT.getMeta()")
             events = page.evaluate("() => window.STICK_IT.getEvents()")
+            engine_qa = page.evaluate("() => window.STICK_IT.getQA ? window.STICK_IT.getQA() : {}")
             total = int(meta["totalFrames"])
             print(f"Rendering {total} frames ({meta['width']}x{meta['height']} @ {meta['fps']}fps) -> {fmt.upper()}...")
 
@@ -217,6 +218,12 @@ def cmd_render(args: argparse.Namespace) -> int:
     # Always generate QA contact sheet + automated diagnostics report
     qa_path = build_contact_sheet(frame_paths, out_dir / "qa_contact_sheet.png")
     qa_report = build_qa_report(frame_paths, out_dir / "qa_report.json")
+    if engine_qa:
+        qa_report["engineQA"] = engine_qa
+        fs2 = engine_qa.get("footSlide2D")
+        if fs2 and not fs2.get("ok", True):
+            qa_report["passed"] = False
+        (out_dir / "qa_report.json").write_text(json.dumps(qa_report, indent=2), encoding="utf-8")
     print(f"Saved QA contact sheet: {qa_path}")
     print(f"QA report passed={qa_report['passed']} -> {out_dir / 'qa_report.json'}")
 

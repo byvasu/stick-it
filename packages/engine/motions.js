@@ -364,10 +364,17 @@ export function evaluateMotion(motionId, localT, durationSec, params = {}, clipR
     case 'sit_rest': return evalSitAndType(localT);
     case 'airborne_arc': return evalKeyframes(JUMP_FRAMES, u);
     case 'slide_low': return evalKeyframes(SLIDE_FRAMES, u);
-    // v0.2 Backwards-compatible motion IDs
+    // v0.2 / v3.1 Backwards-compatible & 2D/3D parity motion IDs
+    case 'idle':
     case 'idle_breathe': return evalIdle(localT);
+    case 'walk':
+    case 'walk_ik':
     case 'walk_cycle': return evalWalk(localT, params.speed || 1.0);
+    case 'run':
+    case 'run_ik':
     case 'run_cycle': return evalRun(localT, params.speed || 1.0);
+    case 'celebrate':
+    case 'victory_bounce': return evalVictoryBounce(localT);
     case 'sneak_tiptoe': return evalWalk(localT, 0.6);
     case 'jump_arc': return evalKeyframes(JUMP_FRAMES, u);
     case 'power_slide': return evalKeyframes(SLIDE_FRAMES, u);
@@ -376,7 +383,6 @@ export function evaluateMotion(motionId, localT, durationSec, params = {}, clipR
     case 'idea_aha': return evalKeyframes(IDEA_AHA_FRAMES, u);
     case 'punch_combo_3hit': return evalKeyframes(PUNCH_COMBO_FRAMES, u);
     case 'sit_and_type': return evalSitAndType(localT);
-    case 'victory_bounce': return evalVictoryBounce(localT);
     case 'wave_friendly': return evalWave(localT);
     case 'dramatic_walk_away': return evalWalk(localT, 0.8);
     case 'bvh_clip': {
@@ -396,7 +402,7 @@ export function collectTrackEvents(track, actorId, groundSurface = 'concrete') {
   const dur = track.durationSec;
   const speed = track.params?.speed || 1.0;
 
-  if (track.motion === 'run_cycle') {
+  if (track.motion === 'run_cycle' || track.motion === 'run' || track.motion === 'run_ik') {
     const cycle = 0.50 / speed;
     const stepDt = cycle * 0.5;
     for (let t = 0; t < dur - 0.05; t += stepDt) {
@@ -408,7 +414,7 @@ export function collectTrackEvents(track, actorId, groundSurface = 'concrete') {
         vfx: 'dust_puff_small',
       });
     }
-  } else if (track.motion === 'walk_cycle' || track.motion === 'dramatic_walk_away') {
+  } else if (track.motion === 'walk_cycle' || track.motion === 'walk' || track.motion === 'walk_ik' || track.motion === 'dramatic_walk_away') {
     const cycle = 0.92 / (track.motion === 'dramatic_walk_away' ? 0.8 : speed);
     const stepDt = cycle * 0.5;
     for (let t = 0; t < dur - 0.05; t += stepDt) {

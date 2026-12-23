@@ -26,6 +26,7 @@ import {
   sampleBallistic,
   solveBallisticArc,
 } from './physics.js';
+import { auditFootSlide2D, prebakeFootLockedGait2D } from './locomotion2d.js';
 
 function evalActorTrackState(actor, t, clipRegistry) {
   const tracks = actor.tracks || [];
@@ -238,6 +239,38 @@ export function bakeScene(scene, clipRegistry = {}) {
   }).filter(Boolean);
 
   const dt = 1 / fps;
+  // v3.1: Pre-bake ZERO-SLIDE foot-locked 2D IK gait tables for walk_ik / run_ik tracks!
+  const gait2DMap = new Map();
+  const bakedGait2DList = [];
+  for (const actor of allActors) {
+    if (actor._isCrowd) continue;
+    const hPx = actor.heightPx || 240;
+    const tracks = actor.tracks || [];
+    for (let ti = 0; ti < tracks.length; ti++) {
+      const tr = tracks[ti];
+      if ((tr.motion === 'walk_ik' || tr.motion === 'run_ik') && tr.startPos && tr.endPos) {
+        const isRun = tr.motion === 'run_ik';
+        const bakedG = prebakeFootLockedGait2D({
+          x0: tr.startPos[0],
+          x1: tr.endPos[0],
+          groundY: groundY + (tr.startPos[1] ?? 0),
+          durationSec: tr.durationSec ?? 1.0,
+          fps,
+          hipHeight: hPx * (isRun ? 0.39 : 0.42),
+          stepLength: hPx * (isRun ? 0.42 : 0.29),
+          stepHeight: hPx * (isRun ? 0.14 : 0.085),
+          easeName: tr.params?.posEase || 'sine_in_out',
+        });
+        gait2DMap.set(`${actor.id}#${ti}`, bakedG);
+        bakedGait2DList.push({ actorId: actor.id, frames: bakedG.frames });
+      }
+    }
+  }
+
+  // v3.1: Pre-warm 2D Verlet scarves/chains & cloths for 24 gravity sub-steps before frame 0
+  // so they drape naturally on frame 0 instead of shooting out horizontally!
+  const prewarmed = new Set();
+
   const particles = [];
   let trauma = 0;
   let invertFlashRemaining = 0;
@@ -275,6 +308,22 @@ export function bakeScene(scene, clipRegistry = {}) {
       const st = evalActorTrackState(actor, poseTime, clipRegistry);
       const hPx = actor.heightPx || 240;
       const props = resolveProportions(actor);
+      // Apply zero-slide world-locked 2D foot IK when active track is walk_ik / run_ik!
+      if (st.activeTrack && actor.tracks) {
+        const ti = actor.tracks.indexOf(st.activeTrack);
+        const gk = `${actor.id}#${ti}`;
+        if (gait2DMap.has(gk)) {
+          const g = gait2DMap.get(gk);
+          const localT = clamp(poseTime - st.activeTrack.startSec, 0, st.activeTrack.durationSec);
+          const fi = clamp(Math.round(localT / Math.max(1e-4, g.dt)), 0, g.frames.length - 1);
+          const gf = g.frames[fi];
+          st.x = gf.hip.x;
+          const floorY = groundY + st.y;
+          st.pose.pelvis = { x: 0, y: (gf.hip.y - floorY) / hPx };
+          st.pose.footL = { x: ((gf.lFoot.x - st.x) / hPx) * st.facing, y: (gf.lFoot.y - floorY) / hPx };
+          st.pose.footR = { x: ((gf.rFoot.x - st.x) / hPx) * st.facing, y: (gf.rFoot.y - floorY) / hPx };
+        }
+      }
       const rig = solveRigWorld(st.pose, st.x, groundY + st.y, hPx, st.facing, props);
 
       // Universal per-joint floor clamp for primary actors (skip instanced depth-crowd rows)
@@ -299,13 +348,23 @@ export function bakeScene(scene, clipRegistry = {}) {
         const ax = sock.x + (s.offsetX || 0) * hPx * st.facing;
         const ay = sock.y + (s.offsetY || 0) * hPx;
         if (s.kind === 'chain') {
-          const isFast = st.trackId === 'run_cycle' || st.trackId === 'power_slide' || st.trackId === 'jump_arc' || st.trackId === 'sword_slash_arc';
-          const windX = isFast ? -1450 * st.facing : (st.trackId === 'walk_cycle' || st.trackId === 'bvh_clip' || st.trackId === 'locomote') ? -240 * st.facing : -90 * st.facing;
+          const isFast = st.trackId === 'run_cycle' || st.trackId === 'run_ik' || st.trackId === 'power_slide' || st.trackId === 'jump_arc' || st.trackId === 'sword_slash_arc';
+          const windX = isFast ? -1450 * st.facing : (st.trackId === 'walk_cycle' || st.trackId === 'walk' || st.trackId === 'walk_ik' || st.trackId === 'bvh_clip' || st.trackId === 'locomote') ? -240 * st.facing : -90 * st.facing;
           s.sim.gravity = isFast ? 420 : 1250;
+          const warmKey = `${actor.id}:${s.id}`;
+          if (!prewarmed.has(warmKey)) {
+            prewarmed.add(warmKey);
+            for (let wk = 0; wk < 24; wk++) s.sim.step(ax, ay, 1 / 72, windX * 0.25, 0, 0);
+          }
           for (let k = 0; k < 3; k++) s.sim.step(ax, ay, dt / 3, windX, -40, t);
           chainSnaps.push({ id: s.id, layer: s.layer, color: s.color, width: s.width, points: s.sim.snapshot() });
         } else if (s.kind === 'cloth') {
           const windX = s.baseWindX * st.facing;
+          const warmKey = `${actor.id}:${s.id}`;
+          if (!prewarmed.has(warmKey)) {
+            prewarmed.add(warmKey);
+            for (let wk = 0; wk < 24; wk++) s.sim.step(ax, ay, 1 / 72, windX * 0.35, 0, 0, st.facing);
+          }
           for (let k = 0; k < 3; k++) s.sim.step(ax, ay, dt / 3, windX, 0, t, st.facing);
           clothSnaps.push({ id: s.id, layer: s.layer, startSec: s.startSec, endSec: s.endSec, snap: s.sim.snapshot() });
         }
@@ -399,6 +458,11 @@ export function bakeScene(scene, clipRegistry = {}) {
     });
   }
 
+  const footSlide2D = {
+    ok: bakedGait2DList.every((g) => auditFootSlide2D(g.frames, 3.0).ok),
+    maxDriftPx: bakedGait2DList.reduce((m, g) => Math.max(m, auditFootSlide2D(g.frames, 3.0).maxDriftPx), 0),
+  };
+
   return {
     scene,
     assets,
@@ -406,6 +470,7 @@ export function bakeScene(scene, clipRegistry = {}) {
     palette: pal,
     events,
     frames,
+    qa: { footSlide2D },
   };
 }
 
@@ -711,7 +776,7 @@ function drawDynamicFx(ctx, scene, frame, camX, t) {
   }
 }
 
-function drawOverlayItem(ctx, ov, w, h, t) {
+function drawOverlayItem(ctx, ov, w, h, t, { hasActiveSubtitle = false, hasLetterbox = false } = {}) {
   if (t < ov.startSec || t >= ov.endSec) return;
   const localU = clamp((t - ov.startSec) / 0.30, 0, 1);
   const outU = ov.holdToEnd ? 1.0 : clamp((ov.endSec - t) / 0.30, 0, 1);
@@ -725,7 +790,9 @@ function drawOverlayItem(ctx, ov, w, h, t) {
     const bw = ov.w ?? Math.round(w * 0.44);
     const bh = ov.h ?? Math.round(h * 0.125);
     const bx = Math.round(w * (ov.xRatio ?? 0.06)) - (1 - ease('expo_out', localU)) * 36;
-    const by = Math.round(h * (ov.yRatio ?? 0.78));
+    // v3.1: Auto-shift lower_third cleanly to top-left safe zone whenever subtitles are active (zero overlap!)
+    const defaultYRatio = hasActiveSubtitle ? (hasLetterbox ? 0.115 : 0.045) : 0.78;
+    const by = Math.round(h * (ov.yRatio ?? defaultYRatio));
     // Backing bar
     ctx.fillStyle = ov.bgColor || 'rgba(10, 16, 30, 0.88)';
     ctx.fillRect(bx, by, bw, bh);
@@ -877,7 +944,12 @@ export function renderFrame(ctx, baked, frameIdx, options = {}) {
   drawVignette(ctx, w, h, world.preset === 'paper_sketchbook' ? 0.08 : 0.30);
   if (cam.letterbox) drawLetterbox(ctx, w, h, 0.082);
 
-  for (const ov of scene.overlays || []) drawOverlayItem(ctx, ov, w, h, f.t);
+  const hasActiveSubtitle = (scene.dialogue || []).some(
+    (d) => f.t >= d.startSec && f.t < d.endSec && ((d.display || 'both') === 'subtitle' || (d.display || 'both') === 'both'),
+  );
+  for (const ov of scene.overlays || []) {
+    drawOverlayItem(ctx, ov, w, h, f.t, { hasActiveSubtitle, hasLetterbox: !!cam.letterbox });
+  }
 
   // Character-wise dialogue[] rendering in 2D mode (head-anchored speech bubble + speaker subtitle bar!)
   for (const d of scene.dialogue || []) {

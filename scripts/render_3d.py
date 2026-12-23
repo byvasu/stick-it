@@ -221,6 +221,9 @@ def main() -> int:
                 data_url = page.evaluate("(i) => { window.STICK_IT_3D.renderFrame(i); return window.STICK_IT_3D.captureFrameDataURL('image/png', 1.0); }", idx)
                 (out_dir / "poster.png").write_bytes(base64.b64decode(data_url.split(",", 1)[1]))
                 browser.close()
+                if args.strict_qa and not audit.get("ok", True):
+                    print("STRICT QA FAILED — inspect warnings above!")
+                    return 2
                 return 0
             browser.close()
 

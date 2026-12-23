@@ -143,25 +143,41 @@ export function auditInterpenetration(samples = [], solidBoxes = [], { tolerance
 
 /**
  * HARD QA GATE #3 — Camera Occlusion Detector!
- * Catches walls, door panels, or heads blocking the camera lens between `camPos` and `target`.
+ * Catches BOTH solid stage meshes (walls, doors, cars) AND foreground non-focus actors
+ * blocking the camera sightline between `camPos` and `target` / `focusHead`!
  */
-export function auditCameraOcclusion(camSamples = [], occluderBoxesFn) {
+export function auditCameraOcclusion(camSamples = [], occluderBoxesFn, actorBoxesFn = null) {
   const warnings = [];
   for (const s of camSamples) {
-    const dx = s.look.x - s.pos.x;
-    const dy = s.look.y - s.pos.y;
-    const dz = s.look.z - s.pos.z;
+    const target = s.focusHead || s.look;
+    const dx = target.x - s.pos.x;
+    const dy = target.y - s.pos.y;
+    const dz = target.z - s.pos.z;
     const len = Math.hypot(dx, dy, dz);
     if (len < 0.1) continue;
     const dir = { x: dx / len, y: dy / len, z: dz / len };
     const boxes = typeof occluderBoxesFn === 'function' ? occluderBoxesFn(s.t, s.focusActor) : occluderBoxesFn;
+    let blocked = false;
     for (const box of boxes) {
       if (box.walkable || box.transparent) continue;
       // Stop ray slightly before target so the target's own bounding box doesn't self-occlude
       const hit = rayVsAABB(s.pos, dir, Math.max(0.05, len - 0.35), box);
       if (hit !== null) {
-        warnings.push({ shot: s.shotId, time: Number(s.t.toFixed(2)), blocker: box.id || 'mesh', distMeters: Number(hit.toFixed(2)), message: `Shot '${s.shotId}' occluded by '${box.id || 'mesh'}' ${hit.toFixed(2)}m from lens at t=${s.t.toFixed(2)}s` });
+        warnings.push({ kind: 'prop_blocker', shot: s.shotId, time: Number(s.t.toFixed(2)), blocker: box.id || 'mesh', distMeters: Number(hit.toFixed(2)), message: `Shot '${s.shotId}' occluded by '${box.id || 'mesh'}' ${hit.toFixed(2)}m from lens at t=${s.t.toFixed(2)}s` });
+        blocked = true;
         break;
+      }
+    }
+    if (!blocked && actorBoxesFn && s.focusActor) {
+      const aBoxes = typeof actorBoxesFn === 'function' ? actorBoxesFn(s.t, s.focusActor) : actorBoxesFn;
+      for (const ab of aBoxes) {
+        if (ab.id === s.focusActor) continue;
+        // Stop ray 0.22m short of focus actor's face center so adjacent side-by-side contact never false-triggers
+        const hit = rayVsAABB(s.pos, dir, Math.max(0.05, len - 0.22), ab);
+        if (hit !== null) {
+          warnings.push({ kind: 'actor_blocker', shot: s.shotId, time: Number(s.t.toFixed(2)), blocker: ab.id, distMeters: Number(hit.toFixed(2)), message: `Shot '${s.shotId}' focus '${s.focusActor}' blocked by actor '${ab.id}' ${hit.toFixed(2)}m from lens at t=${s.t.toFixed(2)}s` });
+          break;
+        }
       }
     }
   }

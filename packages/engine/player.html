@@ -200,6 +200,7 @@
       },
       getMeta: () => baked?.meta || null,
       getEvents: () => baked?.events || [],
+      getQA: () => baked?.qa || {},
       captureFrameDataURL: (type = 'image/png') => canvas.toDataURL(type),
     };
 

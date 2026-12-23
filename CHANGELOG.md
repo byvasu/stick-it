@@ -2,6 +2,15 @@
 
 All notable changes to `stick-it` are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [3.1.0] - 2026-12-23
+### Fixed & Hardened
+- **3D Foreground-Actor Camera Occlusion (`collision3d.js`, `stage3d.js`):** `auditCameraOcclusion()` now raycasts from camera lens to `focusActor.head` against **both** solid stage props **and** non-focus actor head/torso volumes (`actor_blocker`), catching shots where a foreground character blocks the speaker's face.
+- **2D / 3D Motion Parity (`packages/engine/motions.js`):** Added `celebrate` (mapped to `evalVictoryBounce`), `idle`, `walk`, `run`, `walk_ik`, and `run_ik` aliases + footstep audio events.
+- **2D Zero-Slide Foot-Locked IK (`packages/engine/renderer.js`, `player.html`, `scripts/render.py`):** Wired `prebakeFootLockedGait2D()` into `bakeScene()` for `walk_ik` / `run_ik` tracks and surfaced `engineQA.footSlide2D` in `qa_report.json`.
+- **2D Scarf/Cloth `t=0` Gravity Pre-Warm (`packages/engine/renderer.js`):** Pre-warms every 2D `VerletChain` and `VerletCloth` 24 sub-steps before frame 0 so scarves/capes drape naturally on frame 0 instead of projecting horizontally.
+- **2D `lower_third` + `dialogue[]` Auto-Stacking (`packages/engine/renderer.js`):** Automatically shifts `lower_third` chyrons to the top-left safe zone whenever a subtitle bar is active, preventing overlay crowding/overlap.
+- **Tests:** Added foreground-actor occlusion & clear-OTS unit tests (`scripts/test_v3_locomotion_collision.mjs`, **35/35 total**).
+
 ## [3.0.0] - 2026-12-23
 ### Added
 - **Compound Procedural 3D Asset Builder (`packages/engine-3d/asset_builder3d.js`, `scripts/craft_asset.py`):** Reusable multi-part beveled/contoured archetypes replacing bare boxes/cones — `beveled_box`, `wheeled_chassis` (glazed cabin, bumpers, lights, 4 spoked wheels at `y=0`), `framed_opening` (real jambs/header/threshold + articulated hinged/sliding door panel), `tiered_canopy`, `shelving_rack`, `bottle_lathe`, `street_lamp`, procedural PBR-lite surface maps (`asphalt`, `wood_planks`, `brushed_metal`, `tile_grid`), and optional watertight CSG `.glb` export via `manifold3d` + `trimesh`.
