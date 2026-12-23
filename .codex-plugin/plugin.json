@@ -19,6 +19,9 @@
     "category": "Creative",
     "capabilities": ["Read", "Write", "Execute"],
     "websiteURL": "https://github.com/byvasu/stick-it",
+    "logo": "./assets/logo.svg",
+    "composerIcon": "./assets/logo.svg",
+    "screenshots": ["./assets/hero-poster.png", "./assets/cricket-3d-poster.png"],
     "defaultPrompt": [
       "Make a stick-figure press conference with a cheering crowd, camera flashes, and a live lower-third.",
       "Create a dramatic storm clash with capes, lightning, a beam clash, and shattering debris.",
