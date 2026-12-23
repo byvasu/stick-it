@@ -1,6 +1,6 @@
 {
   "name": "stick-it",
-  "description": "Primitives-first 2D stick-figure animation engine & AI IDE plugin. Build custom props, gear, crowds, worlds, VFX, physics & procedural audio on demand for any prompt (MP4, GIF, PNG).",
+  "description": "Dual 2D + unified Three.js/Rapier3D stick-figure animation engine & AI IDE plugin. Build custom worlds, multi-POV cameras, contact-synced physics, user audio & dialogue (MP4, GIF, PNG).",
   "owner": {
     "name": "Vasu",
     "url": "https://github.com/byvasu"
@@ -9,7 +9,7 @@
     {
       "name": "stick-it",
       "source": "./",
-      "description": "Create cinematic 2D stick-figure videos (MP4), looping GIFs, and stills (PNG) for any scenario from general-purpose primitives."
+      "description": "Create cinematic 2D or true 3D stick-figure videos (MP4), looping GIFs, posters (PNG), and SRT subtitles for any scenario from general-purpose primitives."
     }
   ]
 }

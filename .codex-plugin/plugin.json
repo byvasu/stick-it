@@ -1,7 +1,7 @@
 {
   "name": "stick-it",
   "version": "2.1.0",
-  "description": "Primitives-first 2D stick-figure animation engine & AI IDE plugin. Build custom props, gear, crowds, worlds, VFX & procedural audio on demand for ANY prompt (MP4, GIF, PNG).",
+  "description": "Dual 2D + unified Three.js/Rapier3D stick-figure animation engine & AI IDE plugin. Build custom worlds, multi-POV Blender-like cameras, exact contact-synced trajectories, user audio & SRT dialogue (MP4, GIF, PNG).",
   "author": {
     "name": "Vasu",
     "url": "https://github.com/byvasu"
@@ -9,12 +9,12 @@
   "homepage": "https://github.com/byvasu/stick-it",
   "repository": "https://github.com/byvasu/stick-it",
   "license": "MIT",
-  "keywords": ["stick-figure", "stickman", "primitives", "scene-graph", "animation", "2d", "video", "gif", "ik", "bvh", "skill"],
+  "keywords": ["stick-figure", "stickman", "primitives", "scene-graph", "animation", "2d", "3d", "threejs", "rapier3d", "video", "gif", "ik", "bvh", "subtitles", "skill"],
   "skills": "./skills/",
   "interface": {
     "displayName": "stick-it",
-    "shortDescription": "Build & animate ANY 2D stick-figure scene from general primitives.",
-    "longDescription": "Primitives-first 2D animation engine turning any prompt (press conference, rally, tutorial, action, comedy) into deterministic MP4 videos, looping GIFs, and PNG stills with custom scene-graph assets, socket rigs, instanced crowds, Verlet cloth, procedural VFX, and composable CC0 audio synthesis.",
+    "shortDescription": "Build & animate ANY 2D or 3D stick-figure scene from primitives.",
+    "longDescription": "Primitives-first dual 2D + unified Three.js/Rapier3D animation engine turning any prompt into deterministic MP4 videos, looping GIFs, PNG posters, and SRT subtitles with multi-POV Blender-like cameras, exact contact-synced physics, Verlet cloth, bvh_3d, procedural CC0 foley, and auto-ducked user audio.",
     "developerName": "byvasu",
     "category": "Creative",
     "capabilities": ["Read", "Write", "Execute"],
