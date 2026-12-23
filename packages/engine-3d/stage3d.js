@@ -18,6 +18,9 @@ import {
 import { applyPose3D, buildStickRig3D, createOutlineMaterial, createToonMaterial } from './rig3d.js';
 import { auditContacts, check180Rule, extractAudioCuts, resolveEditShot } from './continuity.js';
 import { auditFrustum, evalShotTransition, flattenActsToEdit, projectWorldToScreen, solveDollyZoomFovDeg } from './sequencer.js';
+import { buildCompoundAsset } from './asset_builder3d.js';
+import { prebakeFootLockedGait3D, resolvePropOwnerAt, sampleGait3D } from './locomotion3d.js';
+import { auditCameraOcclusion, auditFootSlide, auditGroundContact, auditInterpenetration, makeAABB } from './collision3d.js';
 
 function makeProceduralTexture(spec) {
   if (!spec) return null;
@@ -215,17 +218,90 @@ export class StickIt3DEngine {
     this.rapierStatus = 'none';
     this.vfx3d = [];
     this.clothSims = new Map();
+    this.doors = [];
+    this.solidAABBs = [];
+    this.bakedGaits = [];
+    this.trackGaits = new Map();
+    this.ownedProps = [];
     this.editList = sceneSpec.acts ? flattenActsToEdit(sceneSpec.acts) : (sceneSpec.edit || []);
 
     this._buildSkyDome();
     this._buildLights();
     this._buildStage();
     this._buildActors();
+    this._prebakeGaits3D();
+    this._buildOwnedProps();
     this._buildTrajectories();
     this._buildVfx3d();
     this._buildCameras();
     this._build2DOverlayCanvas();
     this._prebakeCloth3D();
+  }
+
+  _evalDoorOpenFrac(dc, t) {
+    let frac = 0;
+    for (const ev of dc.openEvents || []) {
+      const s = ev.startSec ?? 0;
+      const e = ev.endSec ?? (s + 0.8);
+      const hold = ev.holdSec ?? 3.0;
+      const closeEnd = e + hold + (ev.closeSec ?? 0.8);
+      if (t >= s && t < e) frac = Math.max(frac, ease('cubic_in_out', (t - s) / Math.max(0.01, e - s)));
+      else if (t >= e && t < e + hold) frac = 1;
+      else if (t >= e + hold && t < closeEnd) frac = Math.max(frac, 1 - ease('cubic_in_out', (t - (e + hold)) / Math.max(0.01, ev.closeSec ?? 0.8)));
+    }
+    return clamp(frac, 0, 1);
+  }
+
+  _updateDoors(t) {
+    for (const d of this.doors) {
+      const dc = d.control;
+      const f = this._evalDoorOpenFrac(dc, t);
+      if (dc.mode === 'slide') dc.hinge.position.x = dc.baseX + f * (dc.width * 0.92);
+      else dc.hinge.rotation.y = f * dc.maxAngleRad;
+    }
+  }
+
+  _getActiveSolidBoxes(t) {
+    const out = [];
+    for (const b of this.solidAABBs) {
+      if (b.doorRef) {
+        // Dynamic opening door: only blocks movement when mostly closed (< 55% open)!
+        if (this._evalDoorOpenFrac(b.doorRef.control, t) > 0.55) continue;
+      }
+      out.push(b);
+    }
+    return out;
+  }
+
+  _prebakeGaits3D() {
+    for (const [id, entry] of this.actors.entries()) {
+      const scale = entry.spec.scale ?? 1.0;
+      const tracks = entry.spec.tracks || [];
+      for (let ti = 0; ti < tracks.length; ti++) {
+        const tr = tracks[ti];
+        if (tr.motion === 'walk_ik' || tr.motion === 'run_ik') {
+          const baked = prebakeFootLockedGait3D({
+            startPos: tr.startPos || entry.spec.pos || [0, 0, 0],
+            endPos: tr.endPos || tr.startPos || entry.spec.pos || [0, 0, 0],
+            durationSec: tr.durationSec ?? 1.0,
+            ease: tr.ease || 'sine_in_out',
+            isRun: tr.motion === 'run_ik',
+            scale,
+            groundY: tr.groundY ?? (tr.startPos?.[1] ?? entry.spec.pos?.[1] ?? 0),
+          }, this.fps);
+          this.trackGaits.set(`${id}#${ti}`, baked);
+          this.bakedGaits.push({ actorId: id, trackIdx: ti, frames: baked.frames });
+        }
+      }
+    }
+  }
+
+  _buildOwnedProps() {
+    for (const pSpec of this.spec.props || []) {
+      const mesh = buildCompoundAsset(pSpec) || build3DNode(pSpec, this.matsCache);
+      this.scene.add(mesh);
+      this.ownedProps.push({ spec: pSpec, mesh });
+    }
   }
 
   _prebakeCloth3D() {
@@ -363,9 +439,39 @@ export class StickIt3DEngine {
 
   _buildStage() {
     for (const node of this.spec.stage?.nodes || []) {
-      const obj = build3DNode(node, this.matsCache);
+      const obj = buildCompoundAsset(node) || build3DNode(node, this.matsCache);
       this.scene.add(obj);
+      obj.updateMatrixWorld(true);
       if (obj.userData?.isCrowd) this.crowds.push(obj);
+      if (obj.userData?.doorControl) {
+        const doorEntry = { id: node.id || 'door', obj, control: obj.userData.doorControl };
+        this.doors.push(doorEntry);
+        if (node.solid !== false) {
+          const box = new THREE.Box3().setFromObject(doorEntry.control.hinge);
+          this.solidAABBs.push({
+            id: `${doorEntry.id}_panel`,
+            min: { x: box.min.x, y: box.min.y, z: box.min.z },
+            max: { x: box.max.x, y: box.max.y, z: box.max.z },
+            transparent: node.glass !== false,
+            doorRef: doorEntry,
+          });
+        }
+      } else if (node.solid && !node.walkable) {
+        const box = new THREE.Box3().setFromObject(obj);
+        this.solidAABBs.push({
+          id: node.id || node.type || 'prop',
+          min: { x: box.min.x, y: box.min.y, z: box.min.z },
+          max: { x: box.max.x, y: box.max.y, z: box.max.z },
+          transparent: !!node.glass || (node.opacity ?? 1) < 0.7,
+        });
+      }
+    }
+    // Include explicit stage.colliders[] for QA if tagged solid!
+    for (const sc of this.spec.stage?.colliders || []) {
+      if (sc.solidQa) {
+        const b = makeAABB(sc.pos || [0, 1, 0], sc.size || [1, 1, 1], true);
+        this.solidAABBs.push({ id: sc.id || 'collider', ...b, walkable: !!sc.walkable, transparent: !!sc.transparent });
+      }
     }
   }
 
@@ -493,18 +599,27 @@ export class StickIt3DEngine {
     let dur = this.durationSec;
     let params = {};
 
-    for (const tr of tracks) {
+    let gaitSample = null;
+    for (let ti = 0; ti < tracks.length; ti++) {
+      const tr = tracks[ti];
       if (t >= tr.startSec && t <= tr.startSec + tr.durationSec) {
         motion = tr.motion || 'idle';
         localT = t - tr.startSec;
         dur = tr.durationSec;
         params = tr.params || {};
-        const u = clamp(localT / Math.max(0.001, dur), 0, 1);
-        const p0 = tr.startPos ? { x: tr.startPos[0], y: tr.startPos[1], z: tr.startPos[2] } : pos;
-        const p1 = tr.endPos ? { x: tr.endPos[0], y: tr.endPos[1], z: tr.endPos[2] } : p0;
-        pos = lerp3(p0, p1, ease(tr.ease || 'linear', u));
-        if (tr.rotYDeg != null) rotYDeg = tr.rotYDeg;
-        else if (tr.endPos && (p1.x !== p0.x || p1.z !== p0.z)) rotYDeg = (Math.atan2(p1.x - p0.x, p1.z - p0.z) * 180) / Math.PI;
+        const key = `${id}#${ti}`;
+        if (this.trackGaits.has(key)) {
+          gaitSample = sampleGait3D(this.trackGaits.get(key), localT);
+          pos = gaitSample.rootPos;
+          rotYDeg = tr.rotYDeg ?? gaitSample.yawDeg;
+        } else {
+          const u = clamp(localT / Math.max(0.001, dur), 0, 1);
+          const p0 = tr.startPos ? { x: tr.startPos[0], y: tr.startPos[1], z: tr.startPos[2] } : pos;
+          const p1 = tr.endPos ? { x: tr.endPos[0], y: tr.endPos[1], z: tr.endPos[2] } : p0;
+          pos = lerp3(p0, p1, ease(tr.ease || 'linear', u));
+          if (tr.rotYDeg != null) rotYDeg = tr.rotYDeg;
+          else if (tr.endPos && (p1.x !== p0.x || p1.z !== p0.z)) rotYDeg = (Math.atan2(p1.x - p0.x, p1.z - p0.z) * 180) / Math.PI;
+        }
         break;
       }
       if (t > tr.startSec + tr.durationSec && tr.endPos) {
@@ -527,7 +642,21 @@ export class StickIt3DEngine {
 
     rig.root.position.set(pos.x, pos.y, pos.z);
     rig.root.rotation.y = (rotYDeg * Math.PI) / 180;
-    applyPose3D(rig, motion, localT, dur, params);
+    if (gaitSample) {
+      applyPose3D(rig, 'idle', localT, dur, params);
+      rig.pelvis.position.set(0, gaitSample.pelvisLocalY, 0);
+      rig.torsoPivot.rotation.x = gaitSample.torsoLeanX;
+      rig.legL.hip.rotation.set(gaitSample.legL.hipRotX, 0, gaitSample.legL.hipRotZ);
+      rig.legL.knee.rotation.x = gaitSample.legL.kneeRotX;
+      rig.legR.hip.rotation.set(gaitSample.legR.hipRotX, 0, gaitSample.legR.hipRotZ);
+      rig.legR.knee.rotation.x = gaitSample.legR.kneeRotX;
+      rig.armL.sh.rotation.x = gaitSample.armLRotX;
+      rig.armL.el.rotation.x = -0.35;
+      rig.armR.sh.rotation.x = gaitSample.armRRotX;
+      rig.armR.el.rotation.x = -0.35;
+    } else {
+      applyPose3D(rig, motion, localT, dur, params);
+    }
 
     // Optional active 3D head lookAt constraint (turns head smoothly toward listener/object!)
     if (!skipConstraints) {
@@ -600,8 +729,28 @@ export class StickIt3DEngine {
     const i = clamp(frameIdx, 0, this.totalFrames - 1);
     const t = i / this.fps;
 
+    // 0. Update articulated doors/hinges
+    this._updateDoors(t);
+
     // 1. Update all actors in the SAME 3D world
     for (const id of this.actors.keys()) this._evalActorState(id, t);
+
+    // 1a. Update single-owner props (world -> actorA.hand_r -> actorB.hand_r, zero double-render/float!)
+    for (const op of this.ownedProps) {
+      const state = resolvePropOwnerAt(op.spec.ownership || [], t);
+      if (!state.owner || state.owner === 'world') {
+        const p = state.pos || op.spec.pos || [0, 0, 0];
+        op.mesh.position.set(p[0], p[1], p[2]);
+        const r = state.rotDeg || op.spec.rotDeg || [0, 0, 0];
+        op.mesh.rotation.set((r[0] * Math.PI) / 180, (r[1] * Math.PI) / 180, (r[2] * Math.PI) / 180);
+      } else {
+        const anchor = this._resolveNodePosAt(state.owner, t);
+        if (anchor) {
+          const off = state.offset || [0, 0, 0];
+          op.mesh.position.set(anchor.x + off[0], anchor.y + off[1], anchor.z + off[2]);
+        }
+      }
+    }
 
     // 1b. Update pre-baked 3D Verlet cloth capes/scarves (width aligned to actor facing axis!)
     for (const cloth of this.clothSims.values()) {
@@ -848,8 +997,8 @@ export class StickIt3DEngine {
     }
   }
 
-  captureDataURL(type = 'image/png') {
-    return this.compositeCanvas.toDataURL(type);
+  captureDataURL(type = 'image/png', quality = 0.94) {
+    return this.compositeCanvas.toDataURL(type, quality);
   }
 
   getEvents() {
@@ -875,12 +1024,42 @@ export class StickIt3DEngine {
       const sc = projectWorldToScreen(head, this.camera, this.w, this.h);
       return { inView: sc.inView, headClipped: sc.y < this.h * 0.06 };
     });
+
+    // HARD QA GATES (v3.0): footSlide, interpenetration, cameraOcclusion, groundContact!
+    const samples = [];
+    const camSamples = [];
+    const step = Math.max(1, Math.floor(this.fps / 6)); // ~6 Hz timeline sampling
+    for (let fi = 0; fi < this.totalFrames; fi += step) {
+      const t = fi / this.fps;
+      this._updateDoors(t);
+      const actorSnaps = [];
+      for (const [aid, entry] of this.actors.entries()) {
+        const st = this._evalActorState(aid, t);
+        const sc = entry.spec.scale ?? 1.0;
+        actorSnaps.push({ id: aid, pos: st.pos, radius: 0.20 * sc, height: 1.76 * sc, airborne: !!entry.spec.airborne });
+      }
+      samples.push({ t, actors: actorSnaps });
+      const editInfo = resolveEditShot(this.editList, t);
+      const camSpec = (this.spec.cameras || {})[editInfo.shot.camera] || { pos: [0, 5, 18], lookAt: [0, 1.2, 0] };
+      const cp = this._evalCameraPose(camSpec, editInfo.shot.camera, t, editInfo.localT, editInfo.u);
+      camSamples.push({ t, shotId: editInfo.shot.id, focusActor: editInfo.shot.focusActor, pos: cp.pos, look: cp.look });
+    }
+    const footSlideReport = auditFootSlide(this.bakedGaits);
+    const interpenReport = auditInterpenetration(samples, (t) => this._getActiveSolidBoxes(t));
+    const camOccReport = auditCameraOcclusion(camSamples, (t) => this._getActiveSolidBoxes(t));
+    const groundYBase = this.spec.stage?.groundY ?? 0;
+    const groundReport = auditGroundContact(samples, () => groundYBase, 0.06);
+
     return {
       rapierStatus: this.rapierStatus,
       axis180: axisReport,
       contacts: contactReport,
       frustum: frustumReport,
-      ok: axisReport.ok && contactReport.ok,
+      footSlide: footSlideReport,
+      interpenetration: interpenReport,
+      cameraOcclusion: camOccReport,
+      groundContact: groundReport,
+      ok: axisReport.ok && contactReport.ok && footSlideReport.ok && interpenReport.ok && camOccReport.ok,
     };
   }
 }

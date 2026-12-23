@@ -6,7 +6,7 @@
 
 **Turn a plain prompt into a cinematic 2D stick-figure video, looping GIF, or poster — right inside your AI IDE.**
 
-[![Version](https://img.shields.io/badge/version-2.1.0-38f2ff?style=flat-square&labelColor=0a0e17)](https://github.com/byvasu/stick-it/releases)
+[![Version](https://img.shields.io/badge/version-3.0.0-38f2ff?style=flat-square&labelColor=0a0e17)](https://github.com/byvasu/stick-it/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/byvasu/stick-it/ci.yml?branch=main&style=flat-square&labelColor=0a0e17)](https://github.com/byvasu/stick-it/actions)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4ade80?style=flat-square&labelColor=0a0e17)](LICENSE)
 [![Dual 2D + 3D](https://img.shields.io/badge/engine-2D%20%2B%20Three.js%203D-ff5e3a?style=flat-square&labelColor=0a0e17)](dump/primitives/camera-and-3d.json)
@@ -63,7 +63,15 @@ Then open **Customizations** to confirm `stick-it` is enabled. Full matrix in [`
 
 ---
 
-## New in `v2.1.0` — Full-Scale 3D Primitives, Multi-Act Sequencer, User Audio & Character Dialogue
+## New in `v3.0.0` — Compound Assets, Zero-Slide IK, Hard Collision QA & GPU Batch Rendering
+
+- **Compound Procedural 3D Assets (`asset_builder3d.js`, `scripts/craft_asset.py`):** No more bare boxes or cones! Built-in multi-part archetypes: `wheeled_chassis` (contoured body, cabin glazing, bumpers, lights, 4 spoked wheels flush at `y=0`), `framed_opening` (real pass-through doorway with articulated hinged/sliding door), `shelving_rack` (stocked varied products), `tiered_canopy`, `bottle_lathe`, `street_lamp`, and `beveled_box` + PBR-lite surface maps (`asphalt`, `wood_planks`, `brushed_metal`, `tile_grid`). Optional watertight `.glb` CSG export when `manifold3d`/`trimesh` are installed.
+- **Zero-Slide Foot-Locked IK Locomotion (`locomotion3d.js`, `locomotion2d.js`):** Stride-matched `walk_ik` / `run_ik` root motion locks planted stance feet strictly in world space with exact 2-bone analytical leg IK (zero skating/moonwalking) + single-owner `props[].ownership[]` handoffs.
+- **Hard Spatial QA Gates (`collision3d.js`, `--strict-qa`):** Auto-computed `THREE.Box3` colliders + **`footSlide`**, **`interpenetration`** (actor↔actor & actor↔prop/door), **`cameraOcclusion`** (lens raycast catching blocked shots!), and **`groundContact`** alongside `contacts`, `axis180`, and `frustum`.
+- **Hardware-Aware GPU & Parallel Batching (`scripts/hardware.py`, `scripts/render_3d.py`):** Probes host GPUs (`hardware-d3d11` / `metal` / `vulkan` vs `SwiftShader` fallback), live-tests hardware FFmpeg encoders (`h264_nvenc` / `h264_qsv` / `h264_amf` / `libx264`), and runs RAM/VRAM-safe parallel Chromium worker batches (**4.7× faster** than single-worker SwiftShader).
+- **Docs:** [`docs/unreal-grade-pipeline.md`](docs/unreal-grade-pipeline.md) · **Catalog:** [`dump/primitives/asset-crafting.json`](dump/primitives/asset-crafting.json) · **Demo:** [`examples/v30-3d-grounded-showcase.json`](examples/v30-3d-grounded-showcase.json).
+
+## Earlier in `v2.1.0` — Full-Scale 3D Primitives, Multi-Act Sequencer, User Audio & Character Dialogue
 
 - **Full-Scale 3D Geometry, Lighting & Physics (`packages/engine-3d/`):** Added `extrude_poly`, `tube_path`, `lathe`, procedural canvas textures (`checker`, `stripes`, `stripes_horizontal`, `grid`), `skyDome` gradient, `hemisphere` & `spot` lights, static Rapier3D colliders (`stage.colliders[]`) + explicit `rapierStatus` audit, 3D VFX (`beam_3d`, `lightning_3d`, `particle_burst_3d`), active 3D `lookAt` head constraints, pre-baked **3D Verlet cloth** capes/scarves (`actor.cloth`), native **3D BVH playback** (`bvh_3d` via `scripts/bvh_to_stickit.py --mode 3d`), animated mouth pulse, and `keyframe_3d` tracks.
 - **Multi-Act NLE Sequencer (`packages/engine-3d/sequencer.js`):** Flattens `acts[]` timelines seamlessly, supports true Hitchcock **`dollyZoom`** lens math, `dip_black`/`flash_white` transitions, 3D→2D screen projection, J/L cuts across acts, and automated **`auditFrustum()`** QA.
@@ -122,7 +130,7 @@ Generate a dramatic dusk silhouette poster of two travelers standing on a windy 
 
 ---
 
-## What's Inside (12 Primitive Families)
+## What's Inside (13 Primitive Families)
 
 Indexed by [`dump/primitives/registry-index.json`](dump/primitives/registry-index.json):
 
@@ -139,6 +147,7 @@ Indexed by [`dump/primitives/registry-index.json`](dump/primitives/registry-inde
 | **3D Primitives & VFX** | [`primitives-3d.json`](dump/primitives/primitives-3d.json) | `extrude_poly`, `tube_path`, `lathe`, procedural textures, `beam_3d`/`lightning_3d`/`particle_burst_3d`, 3D Verlet cloth, `bvh_3d`, static Rapier colliders |
 | **3D Lighting & Shaders** | [`lighting-and-shaders-3d.json`](dump/primitives/lighting-and-shaders-3d.json) | `hemisphere`, `spot`, `directional`, `point`, `skyDome` gradients, lighting rigs & toon material modes |
 | **Dialogue & User Audio** | [`dialogue-and-audio.json`](dump/primitives/dialogue-and-audio.json) | `musicFile`/`voiceFile`/`extraClips[]`, auto-ducking, `.txt`/`.srt`/JSON transcript parsing, speech bubbles, subtitles & `.srt` export |
+| **Asset Crafting & QA** | [`asset-crafting.json`](dump/primitives/asset-crafting.json) | Compound 3D archetypes (`wheeled_chassis`, `framed_opening`, `shelving_rack`, `tiered_canopy`, `bottle_lathe`, `street_lamp`), zero-slide `walk_ik`/`run_ik`, hard `footSlide`/`interpenetration`/`cameraOcclusion`/`groundContact` gates |
 | **Math & Physics** | [`math-and-physics.json`](dump/primitives/math-and-physics.json) | Spring-dampers, exact ballistic arcs, nonlinear pendulum, momentum-conserving circle collisions, boids flocking, `fbm2D` noise, arc-length Catmull-Rom splines, COM balance checks |
 
 ---

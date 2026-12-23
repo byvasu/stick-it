@@ -7,7 +7,14 @@
 - [x] Create curated `dump/` library: 15-joint rig, motion primitives, props & VFX, parallax worlds, cinematography & 12 principles, procedural foley recipes, output profiles, and open-source dataset catalog.
 - [x] Draft `scene.schema.json` contract and seed multi-IDE plugin manifests + `SKILL.md`.
 
-## v2.1.0 — Full-Scale 3D Primitives, Multi-Act Sequencer, User Audio & Character Dialogue (Current)
+## v3.0.0 — Compound Assets, Zero-Slide IK, Hard Collision QA & GPU Batch Rendering (Current)
+- [x] Hardware probe (`scripts/hardware.py`) + GPU WebGL (`D3D11`/`Metal`/`Vulkan` with `SwiftShader` fallback), live-probed hardware FFmpeg encoding (`h264_nvenc`/`h264_qsv`/`h264_amf`/`libx264`), and RAM/VRAM-safe parallel worker batching (**4.7× faster**).
+- [x] Compound procedural 3D asset builder (`asset_builder3d.js`, `scripts/craft_asset.py`, `dump/primitives/asset-crafting.json`) + optional `manifold3d`/`trimesh` CSG `.glb` export.
+- [x] Zero-slide root-motion `walk_ik`/`run_ik` + exact 2-bone IK (`locomotion3d.js`, `locomotion2d.js`) + single-owner `props[].ownership[]` handoffs.
+- [x] Hard spatial QA gates (`collision3d.js`, `--strict-qa`): `footSlide`, `interpenetration`, `cameraOcclusion`, and `groundContact`.
+- [x] 34/34 unit tests (`scripts/test_v3_locomotion_collision.mjs`) + `docs/unreal-grade-pipeline.md` + `examples/v30-3d-grounded-showcase.json`.
+
+## v2.1.0 — Full-Scale 3D Primitives, Multi-Act Sequencer, User Audio & Character Dialogue
 - [x] 3D primitives & VFX: `extrude_poly`, `tube_path`, `lathe`, procedural textures, `skyDome`, `hemisphere`/`spot` lights, `stage.colliders[]` static Rapier colliders, `beam_3d`, `lightning_3d`, `particle_burst_3d`, `lookAt` constraints, pre-baked 3D Verlet cloth capes/scarves, native `bvh_3d` playback (`scripts/bvh_to_stickit.py --mode 3d`), mouth talk pulse, `keyframe_3d`.
 - [x] Multi-act sequencer (`packages/engine-3d/sequencer.js`): `acts[]` flattening, Hitchcock `dollyZoom`, `dip_black`/`flash_white` transitions, 3D→2D projection, `auditFrustum()`, J/L cuts across acts.
 - [x] User audio & character-wise dialogue: `scripts/audio_mixer.py` (music/voice/SFX + auto-ducking + fades), `scripts/transcript_parser.py` (`.txt`/`.srt`/JSON → `dialogue[]` + `.srt` export), speech bubbles + speaker-colored subtitle bars in both 2D and 3D.

@@ -2,6 +2,14 @@
 
 All notable changes to `stick-it` are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [3.0.0] - 2026-12-23
+### Added
+- **Compound Procedural 3D Asset Builder (`packages/engine-3d/asset_builder3d.js`, `scripts/craft_asset.py`):** Reusable multi-part beveled/contoured archetypes replacing bare boxes/cones — `beveled_box`, `wheeled_chassis` (glazed cabin, bumpers, lights, 4 spoked wheels at `y=0`), `framed_opening` (real jambs/header/threshold + articulated hinged/sliding door panel), `tiered_canopy`, `shelving_rack`, `bottle_lathe`, `street_lamp`, procedural PBR-lite surface maps (`asphalt`, `wood_planks`, `brushed_metal`, `tile_grid`), and optional watertight CSG `.glb` export via `manifold3d` + `trimesh`.
+- **Zero-Slide Foot-Locked IK Locomotion (`packages/engine-3d/locomotion3d.js`, `packages/engine/locomotion2d.js`):** Stride-matched `walk_ik` / `run_ik` root-motion gait with mathematically world-locked stance feet + exact 2-bone analytical leg IK (zero moonwalking/skating) and single-owner `props[].ownership[]` handoffs.
+- **Hard Spatial QA Gates (`packages/engine-3d/collision3d.js`, `--strict-qa`):** Auto-computed `THREE.Box3` mesh colliders (with dynamic door-open release) + hard `footSlide`, `interpenetration`, `cameraOcclusion` (slab raycast catching wall/head-blocked lenses), and `groundContact` checks.
+- **Hardware Probe & GPU Batch Renderer (`scripts/hardware.py`, upgraded `scripts/render_3d.py`):** Auto-detects host GPU (`hardware-d3d11` / `metal` / `vulkan` vs `SwiftShader` fallback), probes working FFmpeg hardware encoders (`h264_nvenc` / `h264_qsv` / `h264_amf` / `libx264`), and runs RAM/VRAM-safe parallel Chromium worker batches (**4.7× faster** than CPU SwiftShader).
+- **Docs, Catalog & Tests:** `docs/unreal-grade-pipeline.md`, `dump/primitives/asset-crafting.json` (13 families), rewritten 6-stage `skills/stick-it/SKILL.md`, 11 new v3.0 tests (`scripts/test_v3_locomotion_collision.mjs`, **34/34 total**), and `examples/v30-3d-grounded-showcase.json`.
+
 ## [2.1.0] - 2026-12-23
 ### Added
 - **Full-Scale 3D Completion:** `extrude_poly`, `tube_path`, `lathe`, procedural canvas textures (`checker`, `stripes`, `stripes_horizontal`, `grid`), `hemisphere` & `spot` lights, sky dome gradient, static Rapier3D colliders (`stage.colliders[]`) + explicit `rapierStatus` audit, 3D VFX (`beam_3d`, `lightning_3d`, `particle_burst_3d`), active 3D `lookAt` head constraints, pre-baked **3D Verlet cloth** capes/scarves (`actor.cloth`), native **3D BVH playback** (`bvh_3d` via `scripts/bvh_to_stickit.py --mode 3d`), animated mouth pulse, and `keyframe_3d` tracks.

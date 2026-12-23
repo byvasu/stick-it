@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "3.0.0",
+  "family": "asset_crafting",
+  "description": "Unreal/Blender-inspired compound procedural 3D asset archetypes, surface maps, zero-slide IK locomotion, single-owner handoffs, and hard spatial collision/occlusion QA gates.",
+  "compoundArchetypes": [
+    { "id": "beveled_box", "params": { "size": [1.2, 0.8, 1.0], "bevel": 0.08, "pbr": true }, "use": "Chamfered structural blocks, crates, counters, plinths, walls." },
+    { "id": "wheeled_chassis", "params": { "length": 4.2, "width": 1.85, "wheelRadius": 0.34, "color": "#2563eb" }, "use": "Multi-part contoured vehicles, carts, rovers with glazed cabin, bumpers, lamps & 4 spoked wheels flush at y=0." },
+    { "id": "framed_opening", "params": { "width": 1.5, "height": 2.4, "depth": 0.28, "doorMode": "hinge|slide", "openAngleDeg": 88, "openEvents": [] }, "use": "True pass-through doorway/portal with jambs, header, threshold, handle & articulated opening panel." },
+    { "id": "tiered_canopy", "params": { "height": 3.8, "clusters": 7 }, "use": "Organic branching trunk + layered foliage clusters (no bare cones)." },
+    { "id": "shelving_rack", "params": { "width": 2.6, "height": 2.2, "depth": 0.65, "shelves": 4 }, "use": "Multi-tier rack with uprights, back panel & varied stocked cylindrical/box items." },
+    { "id": "bottle_lathe", "params": { "scale": 1.0, "color": "#38bdf8", "labelColor": "#0ea5e9" }, "use": "Smooth closed lathe vessel with cap, neck collar & label band." },
+    { "id": "street_lamp", "params": { "height": 4.6, "glowColor": "#fef08a" }, "use": "Stepped plinth, curved gooseneck tube, hooded shade & glowing luminaire." }
+  ],
+  "surfaceMaps": ["asphalt", "wood_planks", "brushed_metal", "tile_grid"],
+  "locomotionModes": [
+    { "id": "walk_ik", "use": "Zero-slide root-motion walk cycle with mathematically world-locked stance feet & 2-bone analytical leg IK." },
+    { "id": "run_ik", "use": "Stride-matched root-motion run cycle with world-locked foot plants, forward lean & counter-swinging arms." }
+  ],
+  "hardQaGates": [
+    { "id": "footSlide", "maxMeters": 0.035, "check": "Max horizontal drift of planted feet across consecutive stance frames." },
+    { "id": "interpenetration", "maxMeters": 0.045, "check": "Actor capsule vs actor capsule & actor capsule vs solid world AABBs (respecting open doors!)." },
+    { "id": "cameraOcclusion", "check": "Slab-method raycast from camera lens to look target catching walls/doors/props blocking the frame." },
+    { "id": "groundContact", "maxMeters": 0.04, "check": "Grounded actor foot Y vs supporting surface Y (catches floating or sinking)." }
+  ],
+  "optionalExternalBackends": [
+    { "name": "manifold3d + trimesh", "install": "pip install manifold3d trimesh", "role": "Watertight Boolean CSG mesh generation exported to .glb." },
+    { "name": "Quaternius / Kenney CC0", "role": "Public-domain modular low-poly .glb kits for rapid rich world kitbashing." },
+    { "name": "MuJoCo / PyBullet", "install": "pip install mujoco", "role": "High-accuracy articulated robotics/ragdoll/grasp physics pre-bake." },
+    { "name": "Blender (bpy)", "role": "Optional offline sculpted asset & Cycles/EEVEE bake bridge." }
+  ]
+}
