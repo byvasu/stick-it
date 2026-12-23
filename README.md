@@ -6,7 +6,7 @@
 
 **Turn a plain prompt into a cinematic 2D stick-figure video, looping GIF, or poster — right inside your AI IDE.**
 
-[![Version](https://img.shields.io/badge/version-3.1.0-38f2ff?style=flat-square&labelColor=0a0e17)](https://github.com/byvasu/stick-it/releases)
+[![Version](https://img.shields.io/badge/version-3.2.0-38f2ff?style=flat-square&labelColor=0a0e17)](https://github.com/byvasu/stick-it/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/byvasu/stick-it/ci.yml?branch=main&style=flat-square&labelColor=0a0e17)](https://github.com/byvasu/stick-it/actions)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4ade80?style=flat-square&labelColor=0a0e17)](LICENSE)
 [![Dual 2D + 3D](https://img.shields.io/badge/engine-2D%20%2B%20Three.js%203D-ff5e3a?style=flat-square&labelColor=0a0e17)](dump/primitives/camera-and-3d.json)
@@ -63,7 +63,14 @@ Then open **Customizations** to confirm `stick-it` is enabled. Full matrix in [`
 
 ---
 
-## New in `v3.0.0` — Compound Assets, Zero-Slide IK, Hard Collision QA & GPU Batch Rendering
+## New in `v3.2.0` — Living World Set Dressing, Painted Horizons & Ghibli/Pixar Framing
+
+- **No More Sterile Grid Voids (`packages/engine-3d/env_dresser3d.js`):** `terrain_ground` (`asphalt`/`grass`/`concrete`/`sand`/`stone`), painted `skyDome` (`clouds`/`stars`/horizon glow), `horizon_hills`, `distant_skyline` (warm lit window grids), `road_strip` (raised curbs & dashed stripes), `shrub_cluster`, and drifting `ambient_motes`.
+- **Soft Glow Particles:** Upgraded `particle_burst_3d` from square WebGL pixels to soft additive radial-gradient sprites.
+- **Cinema Set-Dressing & Framing Guide:** [`docs/cinematic-set-dressing-and-framing.md`](docs/cinematic-set-dressing-and-framing.md) (Ghibli 3-plane depth, obvious-context checklist, Pixar character-to-frame ratios, warm/cool color scripting).
+- **Showcase:** [`examples/v32-3d-living-world.json`](examples/v32-3d-living-world.json).
+
+## Earlier in `v3.0.0` — Compound Assets, Zero-Slide IK, Hard Collision QA & GPU Batch Rendering
 
 - **Compound Procedural 3D Assets (`asset_builder3d.js`, `scripts/craft_asset.py`):** No more bare boxes or cones! Built-in multi-part archetypes: `wheeled_chassis` (contoured body, cabin glazing, bumpers, lights, 4 spoked wheels flush at `y=0`), `framed_opening` (real pass-through doorway with articulated hinged/sliding door), `shelving_rack` (stocked varied products), `tiered_canopy`, `bottle_lathe`, `street_lamp`, and `beveled_box` + PBR-lite surface maps (`asphalt`, `wood_planks`, `brushed_metal`, `tile_grid`). Optional watertight `.glb` CSG export when `manifold3d`/`trimesh` are installed.
 - **Zero-Slide Foot-Locked IK Locomotion (`locomotion3d.js`, `locomotion2d.js`):** Stride-matched `walk_ik` / `run_ik` root motion locks planted stance feet strictly in world space with exact 2-bone analytical leg IK (zero skating/moonwalking) + single-owner `props[].ownership[]` handoffs.

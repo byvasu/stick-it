@@ -19,6 +19,7 @@ import { applyPose3D, buildStickRig3D, createOutlineMaterial, createToonMaterial
 import { auditContacts, check180Rule, extractAudioCuts, resolveEditShot } from './continuity.js';
 import { auditFrustum, evalShotTransition, flattenActsToEdit, projectWorldToScreen, solveDollyZoomFovDeg } from './sequencer.js';
 import { buildCompoundAsset } from './asset_builder3d.js';
+import { buildEnvNode, buildPaintedSkyDome, createSoftGlowSpriteTexture } from './env_dresser3d.js';
 import { prebakeFootLockedGait3D, resolvePropOwnerAt, sampleGait3D } from './locomotion3d.js';
 import { auditCameraOcclusion, auditFootSlide, auditGroundContact, auditInterpenetration, makeAABB } from './collision3d.js';
 
@@ -223,6 +224,7 @@ export class StickIt3DEngine {
     this.bakedGaits = [];
     this.trackGaits = new Map();
     this.ownedProps = [];
+    this.ambientMotes = [];
     this.editList = sceneSpec.acts ? flattenActsToEdit(sceneSpec.acts) : (sceneSpec.edit || []);
 
     this._buildSkyDome();
@@ -349,15 +351,7 @@ export class StickIt3DEngine {
   _buildSkyDome() {
     const sd = this.spec.stage?.skyDome;
     if (!sd) return;
-    const c = document.createElement('canvas'); c.width = 4; c.height = 128;
-    const ctx = c.getContext('2d');
-    const g = ctx.createLinearGradient(0, 0, 0, 128);
-    g.addColorStop(0, sd.top || '#040814');
-    g.addColorStop(1, sd.horizon || '#1a2d4e');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, 4, 128);
-    const tex = new THREE.CanvasTexture(c);
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(180, 20, 14), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false }));
-    this.scene.add(dome);
+    this.scene.add(buildPaintedSkyDome(sd));
   }
 
   _buildVfx3d() {
@@ -393,7 +387,15 @@ export class StickIt3DEngine {
         }
         const geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-        const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: v.color || '#facc15', size: v.size ?? 0.25 }));
+        const pts = new THREE.Points(geo, new THREE.PointsMaterial({
+          map: createSoftGlowSpriteTexture(),
+          color: v.color || '#facc15',
+          size: v.size ?? 0.34,
+          transparent: true,
+          opacity: 0.92,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        }));
         pts.visible = false;
         this.scene.add(pts);
         this.vfx3d.push({ spec: v, mesh: pts, vels, isBurst: true });
@@ -439,9 +441,10 @@ export class StickIt3DEngine {
 
   _buildStage() {
     for (const node of this.spec.stage?.nodes || []) {
-      const obj = buildCompoundAsset(node) || build3DNode(node, this.matsCache);
+      const obj = buildEnvNode(node) || buildCompoundAsset(node) || build3DNode(node, this.matsCache);
       this.scene.add(obj);
       obj.updateMatrixWorld(true);
+      if (obj.userData?.motesData) this.ambientMotes.push(obj);
       if (obj.userData?.isCrowd) this.crowds.push(obj);
       if (obj.userData?.doorControl) {
         const doorEntry = { id: node.id || 'door', obj, control: obj.userData.doorControl };
@@ -731,6 +734,19 @@ export class StickIt3DEngine {
 
     // 0. Update articulated doors/hinges
     this._updateDoors(t);
+
+    // 0b. Animate soft ambient floating motes/fireflies
+    for (const motes of this.ambientMotes) {
+      const md = motes.userData.motesData;
+      const arr = motes.geometry.attributes.position.array;
+      for (let k = 0; k < md.phases.length; k++) {
+        const ph = md.phases[k];
+        arr[k * 3] = md.base[k * 3] + Math.sin(t * md.driftSpeed + ph) * md.driftAmp;
+        arr[k * 3 + 1] = md.base[k * 3 + 1] + Math.cos(t * md.driftSpeed * 0.7 + ph * 1.3) * (md.driftAmp * 0.6);
+        arr[k * 3 + 2] = md.base[k * 3 + 2] + Math.sin(t * md.driftSpeed * 0.5 + ph * 0.7) * md.driftAmp;
+      }
+      motes.geometry.attributes.position.needsUpdate = true;
+    }
 
     // 1. Update all actors in the SAME 3D world
     for (const id of this.actors.keys()) this._evalActorState(id, t);

@@ -1,6 +1,6 @@
 {
   "name": "stick-it",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Dual 2D + unified Three.js/Rapier3D stick-figure animation engine & AI IDE plugin. Build custom worlds, multi-POV Blender-like cameras, exact contact-synced trajectories, user audio & SRT dialogue (MP4, GIF, PNG).",
   "author": {
     "name": "Vasu",

@@ -1,0 +1,141 @@
+{
+  "schemaVersion": "3.2.0",
+  "mode": "3d",
+  "meta": {
+    "title": "v3.2 Living World — Ghibli/Shinkai Set Dressing, Horizon, Soft Motes & Tight Framing",
+    "logline": "Zero bare wireframe grids! Painted twilight sky with stars & soft clouds, 360° rolling atmospheric hills, lit distant skyline, asphalt road with concrete sidewalks & lane stripes, organic shrubs & trees, warm amber street lamp vs cool twilight shadows, drifting golden motes, soft-glow particle bursts, contoured sedan, hinged glass door, zero-slide walk_ik, single-owner bottle handoff, and ALL 7/7 hard QA gates!",
+    "format": "mp4",
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "durationSec": 8.0,
+    "letterbox": true,
+    "showCamHud": true,
+    "seed": 3200
+  },
+  "continuityAxis": { "a": [-4.5, 0, 2.2], "b": [0.0, 0, -2.5] },
+  "stage": {
+    "background": "#0a1326",
+    "groundY": 0,
+    "skyDome": {
+      "top": "#070f24",
+      "mid": "#1b2e55",
+      "horizon": "#5b5878",
+      "bottom": "#182132",
+      "glowColor": "rgba(251, 176, 98, 0.34)",
+      "stars": 140,
+      "cloudCount": 22,
+      "cloudColor": "rgba(253, 210, 170, 0.16)"
+    },
+    "fog": { "color": "#26334d", "density": 0.016 },
+    "lights": [
+      { "type": "hemisphere", "skyColor": "#a5b4fc", "groundColor": "#3b322c", "intensity": 1.1 },
+      { "type": "directional", "color": "#ffe8c2", "intensity": 1.45, "pos": [10, 14, 12], "castShadow": true },
+      { "type": "point", "color": "#fbbf24", "intensity": 4.2, "pos": [-3.8, 4.3, 4.2], "distance": 22 },
+      { "type": "spot", "color": "#fde68a", "intensity": 4.5, "pos": [0, 5.2, -1.6], "target": [0.2, 1.1, -2.5], "angleDeg": 58, "penumbra": 0.55 },
+      { "type": "point", "color": "#7dd3fc", "intensity": 2.0, "pos": [2.2, 2.4, 2.0], "distance": 16 }
+    ],
+    "nodes": [
+      { "id": "terrain", "type": "terrain_ground", "surface": "asphalt", "size": [140, 140], "repeat": [22, 22], "walkable": true },
+      { "id": "hills", "type": "horizon_hills", "radius": 52, "height": 12, "color": "#1c2842" },
+      { "id": "skyline", "type": "distant_skyline", "radius": 26, "count": 26, "minHeight": 7, "maxHeight": 19, "color": "#121a2d", "windowColor": "#fde68a", "windowAltColor": "#93c5fd", "windowGlow": 0.78 },
+      { "id": "road", "type": "road_strip", "length": 50, "width": 5.2, "pos": [0, 0, 5.4], "walkable": true },
+      { "id": "motes", "type": "ambient_motes", "count": 85, "spread": [20, 6.5, 16], "color": "#fde68a", "size": 0.24, "opacity": 0.58 },
+      { "id": "shop_floor", "type": "plane", "size": [9.4, 6.0], "pos": [0, 0.015, -3.1], "walkable": true, "texture": { "kind": "checker", "colorA": "#2e3545", "colorB": "#3b4356", "repeat": [6, 4] }, "castShadow": false, "receiveShadow": true },
+      { "id": "left_wall", "type": "beveled_box", "size": [3.8, 3.1, 0.30], "bevel": 0.04, "pos": [-2.75, 1.55, -0.1], "color": "#374151", "pbr": true, "solid": true },
+      { "id": "right_wall", "type": "beveled_box", "size": [3.8, 3.1, 0.30], "bevel": 0.04, "pos": [2.75, 1.55, -0.1], "color": "#374151", "pbr": true, "solid": true },
+      { "id": "awning", "type": "beveled_box", "size": [9.8, 0.44, 0.95], "bevel": 0.06, "pos": [0, 3.18, 0.12], "color": "#ea580c", "emissive": "#f97316", "solid": true },
+      {
+        "id": "shop_door",
+        "type": "framed_opening",
+        "pos": [0, 0, -0.1],
+        "width": 1.65,
+        "height": 2.45,
+        "depth": 0.30,
+        "doorMode": "hinge",
+        "openAngleDeg": 92,
+        "glass": true,
+        "solid": true,
+        "openEvents": [{ "startSec": 0.4, "endSec": 1.2, "holdSec": 6.8 }]
+      },
+      { "id": "sedan", "type": "wheeled_chassis", "length": 4.2, "width": 1.85, "wheelRadius": 0.34, "pos": [-3.4, 0, 5.2], "rotDeg": [0, 4, 0], "color": "#2563eb", "solid": true },
+      { "id": "shelf_l", "type": "shelving_rack", "width": 3.0, "height": 2.25, "depth": 0.65, "shelves": 4, "pos": [-2.2, 0, -4.7], "solid": true },
+      { "id": "shelf_r", "type": "shelving_rack", "width": 2.8, "height": 2.25, "depth": 0.65, "shelves": 4, "pos": [2.2, 0, -4.7], "solid": true },
+      { "id": "tree_r", "type": "tiered_canopy", "height": 4.0, "clusters": 8, "pos": [4.9, 0, 1.8], "solid": true },
+      { "id": "tree_l", "type": "tiered_canopy", "height": 3.6, "clusters": 7, "pos": [-6.4, 0, 1.2], "solid": true },
+      { "id": "shrub_l", "type": "shrub_cluster", "count": 5, "radius": 0.48, "pos": [-2.6, 0, 0.55] },
+      { "id": "shrub_r", "type": "shrub_cluster", "count": 5, "radius": 0.46, "pos": [2.7, 0, 0.55] },
+      { "id": "lamp", "type": "street_lamp", "height": 4.6, "pos": [-4.8, 0, 3.3], "solid": true },
+      { "id": "lamp_r", "type": "street_lamp", "height": 4.6, "pos": [4.1, 0, 3.4], "rotDeg": [0, 180, 0], "solid": true }
+    ]
+  },
+  "actors": [
+    {
+      "id": "zed",
+      "color": "#f8fafc",
+      "accentColor": "#ef4444",
+      "accentBand": true,
+      "scale": 1.0,
+      "pos": [0.0, 0, 4.0],
+      "rotYDeg": 180,
+      "cloth": { "socket": "back", "count": 6, "segLen": 0.14, "width": 0.34, "color": "#0ea5e9", "wind": [0.4, 0.05, 1.2] },
+      "tracks": [
+        { "motion": "walk_ik", "startSec": 0.0, "durationSec": 3.8, "startPos": [0.0, 0, 4.0], "endPos": [0.0, 0, -1.6], "ease": "sine_in_out", "groundY": 0, "holdMotion": "idle" },
+        { "motion": "idle", "startSec": 3.8, "durationSec": 4.2, "startPos": [0.0, 0, -1.6], "endPos": [0.0, 0, -1.6], "rotYDeg": 180 }
+      ]
+    },
+    {
+      "id": "lin",
+      "color": "#f1f5f9",
+      "accentColor": "#f59e0b",
+      "accentBand": true,
+      "scale": 1.05,
+      "pos": [0.95, 0, -2.5],
+      "rotYDeg": -25,
+      "tracks": [
+        { "motion": "idle", "startSec": 0.0, "durationSec": 8.0, "startPos": [0.95, 0, -2.5], "endPos": [0.95, 0, -2.5], "rotYDeg": -25 }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "id": "quantum_bottle",
+      "type": "bottle_lathe",
+      "scale": 0.88,
+      "color": "#38f2ff",
+      "labelColor": "#0284c7",
+      "ownership": [
+        { "startSec": 0.0, "owner": "lin.hand_r", "offset": [0, 0.02, 0] },
+        { "startSec": 4.8, "owner": "zed.hand_r", "offset": [0, 0.02, 0] }
+      ]
+    }
+  ],
+  "vfx3d": [
+    { "type": "particle_burst_3d", "pos": [0.45, 1.35, -2.0], "count": 28, "speed": 3.6, "size": 0.28, "color": "#fde68a", "gravity": 5.5, "startSec": 4.8, "endSec": 7.0 }
+  ],
+  "constraints": [
+    { "type": "lookAt", "actor": "zed", "target": "lin" },
+    { "type": "lookAt", "actor": "lin", "target": "zed" }
+  ],
+  "dialogue": [
+    { "speaker": "zed", "speakerName": "ZED", "color": "#f87171", "text": "No sterile grid — a real twilight street!", "startSec": 0.6, "endSec": 3.4, "display": "both" },
+    { "speaker": "lin", "speakerName": "LIN", "color": "#f59e0b", "text": "Warm shop glow, skyline & soft glowing motes.", "startSec": 4.4, "endSec": 7.4, "display": "both" }
+  ],
+  "cameras": {
+    "cam_ext": { "pos": [3.8, 2.35, 8.6], "lookAt": [-0.2, 1.35, 0.6], "focalLengthMm": 28 },
+    "cam_door": { "pos": [0.55, 1.85, 4.2], "trackTarget": "zed", "trackOffset": [0, 1.05, 0], "focalLengthMm": 36 },
+    "cam_ots": { "pos": [0.68, 1.68, -0.25], "lookAt": [0.52, 1.32, -2.25], "focalLengthMm": 35 },
+    "cam_dolly": {
+      "spline": [[0.2, 1.65, -0.3], [0.2, 1.72, 0.8], [0.2, 1.8, 2.0]],
+      "lookAt": [0.45, 1.25, -2.0],
+      "dollyZoom": { "refDist": 2.6, "refFovDeg": 42 }
+    }
+  },
+  "edit": [
+    { "id": "s1_ext", "camera": "cam_ext", "startSec": 0.0, "durationSec": 2.3, "focusActor": "zed" },
+    { "id": "s2_door", "camera": "cam_door", "startSec": 2.3, "durationSec": 1.8, "focusActor": "zed" },
+    { "id": "s3_ots", "camera": "cam_ots", "startSec": 4.1, "durationSec": 2.1, "focusActor": "lin" },
+    { "id": "s4_dolly", "camera": "cam_dolly", "startSec": 6.2, "durationSec": 1.8, "focusActor": "zed" }
+  ],
+  "audio": { "enabled": true }
+}

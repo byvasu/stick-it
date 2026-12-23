@@ -2,6 +2,13 @@
 
 All notable changes to `stick-it` are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [3.2.0] - 2026-12-23
+### Added
+- **Living World Set Dressing (`packages/engine-3d/env_dresser3d.js`):** Eliminates sterile wireframe-grid voids with `terrain_ground` (`asphalt`/`grass`/`concrete`/`sand`/`stone`), `buildPaintedSkyDome()` (twilight/sunset gradients, stars, glowing horizon, soft clouds), `horizon_hills` (360° atmospheric ridges), `distant_skyline` (warm lit window grids), `road_strip` (asphalt + raised curbs + dashed stripes), `shrub_cluster`, and drifting `ambient_motes`.
+- **Soft Glow Particle Sprites (`stage3d.js`):** Replaced hard square WebGL `PointsMaterial` bursts with soft radial-gradient additive glow sprites (`createSoftGlowSpriteTexture()`).
+- **Ghibli/Shinkai/Pixar Set-Dressing & Framing Guide (`docs/cinematic-set-dressing-and-framing.md`):** 3-plane depth law, obvious-context checklist, Pixar character-to-frame ratios (`25–40%` wide / `45–65%` medium / `65–85%` close-up), intentional *Ma* vs accidental emptiness, and warm/cool color scripting — enforced in `skills/stick-it/SKILL.md`.
+- **Showcase:** `examples/v32-3d-living-world.json` (zero bare grids, warm amber vs cool twilight, ALL 7/7 hard QA gates).
+
 ## [3.1.0] - 2026-12-23
 ### Fixed & Hardened
 - **3D Foreground-Actor Camera Occlusion (`collision3d.js`, `stage3d.js`):** `auditCameraOcclusion()` now raycasts from camera lens to `focusActor.head` against **both** solid stage props **and** non-focus actor head/torso volumes (`actor_blocker`), catching shots where a foreground character blocks the speaker's face.

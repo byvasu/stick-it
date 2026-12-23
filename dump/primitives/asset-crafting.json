@@ -12,6 +12,14 @@
     { "id": "street_lamp", "params": { "height": 4.6, "glowColor": "#fef08a" }, "use": "Stepped plinth, curved gooseneck tube, hooded shade & glowing luminaire." }
   ],
   "surfaceMaps": ["asphalt", "wood_planks", "brushed_metal", "tile_grid"],
+  "environmentDressing": [
+    { "id": "terrain_ground", "params": { "surface": "asphalt|grass|concrete|sand|stone", "size": [140, 140] }, "use": "Natural organic textured ground replacing bare CAD wireframe grids." },
+    { "id": "horizon_hills", "params": { "radius": 52, "height": 12, "color": "#1c2842" }, "use": "360° rolling atmospheric silhouette hills." },
+    { "id": "distant_skyline", "params": { "radius": 26, "count": 26, "windowGlow": 0.78 }, "use": "360° lit distant urban buildings for inhabited depth." },
+    { "id": "road_strip", "params": { "length": 50, "width": 5.2 }, "use": "Asphalt roadway with raised concrete sidewalk curbs & dashed stripes." },
+    { "id": "shrub_cluster", "params": { "count": 5, "radius": 0.48 }, "use": "Organic low foliage mounds grounding walls, curbs & prop edges." },
+    { "id": "ambient_motes", "params": { "count": 85, "color": "#fde68a" }, "use": "Soft drifting glow motes/fireflies/dust specks in 3D volume." }
+  ],
   "locomotionModes": [
     { "id": "walk_ik", "use": "Zero-slide root-motion walk cycle with mathematically world-locked stance feet & 2-bone analytical leg IK." },
     { "id": "run_ik", "use": "Stride-matched root-motion run cycle with world-locked foot plants, forward lean & counter-swinging arms." }
