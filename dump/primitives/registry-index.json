@@ -19,7 +19,8 @@
     { "id": "camera_and_3d", "path": "dump/primitives/camera-and-3d.json", "stability": "stable", "role": "Unified Three.js 3D stage, toon/outline rigs, Rapier3D physics, Blender-like multi-cam, C0 contact trajectories & NLE continuity rules" },
     { "id": "primitives_3d", "path": "dump/primitives/primitives-3d.json", "stability": "stable", "role": "Full 3D geometries (incl. extrude_poly, tube_path, lathe), procedural textures, 3D VFX, constraints & Rapier static colliders" },
     { "id": "lighting_and_shaders_3d", "path": "dump/primitives/lighting-and-shaders-3d.json", "stability": "stable", "role": "Three.js lighting types (hemisphere, spot, directional, point), sky dome gradients, lighting rigs & toon material modes" },
-    { "id": "dialogue_and_audio", "path": "dump/primitives/dialogue-and-audio.json", "stability": "stable", "role": "User-supplied audio stems, auto-ducking under dialogue, character-wise transcript parsing, SRT export & 3D-projected speech bubbles" }
+    { "id": "dialogue_and_audio", "path": "dump/primitives/dialogue-and-audio.json", "stability": "stable", "role": "User-supplied audio stems, auto-ducking under dialogue, character-wise transcript parsing, SRT export & 3D-projected speech bubbles" },
+    { "id": "asset_crafting", "path": "dump/primitives/asset-crafting.json", "stability": "stable", "role": "Compound multi-part 3D archetypes (wheeled_chassis, framed_opening, shelving_rack, tiered_canopy, bottle_lathe, street_lamp), surface maps, zero-slide IK locomotion & hard QA gates" }
   ],
   "externalReferences": "dump/datasets/open-sources.json"
 }

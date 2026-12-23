@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "3.0.0",
+  "mode": "3d",
+  "meta": {
+    "title": "v3.0 Grounded Compound World — Zero-Slide IK, Opening Door, Colliders & GPU Batch Render",
+    "logline": "Demonstrates every v3.0 fix: real compound assets (contoured wheeled_chassis car with spoked wheels, articulated framed_opening doorway that ACTUALLY opens, stocked shelving_rack, tiered_canopy tree, curved street_lamp, bottle_lathe), procedural asphalt/tile maps, zero-slide foot-locked walk_ik locomotion, single-owner prop handoff, and ALL 4 hard QA gates passing on hardware GPU + NVENC!",
+    "format": "mp4",
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "durationSec": 8.0,
+    "letterbox": true,
+    "showCamHud": true,
+    "seed": 3000
+  },
+  "continuityAxis": { "a": [-4.5, 0, 2.2], "b": [0.0, 0, -2.5] },
+  "stage": {
+    "background": "#07101f",
+    "groundY": 0,
+    "skyDome": { "top": "#030712", "horizon": "#162a4a" },
+    "fog": { "color": "#0d1b33", "density": 0.014 },
+    "gravity": 9.81,
+    "lights": [
+      { "type": "hemisphere", "skyColor": "#93c5fd", "groundColor": "#334155", "intensity": 1.15 },
+      { "type": "directional", "color": "#fff5e0", "intensity": 1.65, "pos": [8, 14, 14], "castShadow": true },
+      { "type": "spot", "color": "#bae6fd", "intensity": 4.2, "pos": [0, 6.2, -1.2], "target": [0.3, 1.1, -2.5], "angleDeg": 55, "penumbra": 0.5 },
+      { "type": "point", "color": "#fef08a", "intensity": 2.0, "pos": [-4.2, 4.3, 4.2], "distance": 20 },
+      { "type": "point", "color": "#93c5fd", "intensity": 2.2, "pos": [0.0, 2.4, -2.8], "distance": 16 }
+    ],
+    "nodes": [
+      { "id": "ground_asphalt", "type": "plane", "size": [60, 60], "pos": [0, 0, 0], "walkable": true, "texture": { "kind": "grid", "bg": "#141a24", "line": "#1f2b3c", "repeat": [26, 26] }, "castShadow": false, "receiveShadow": true },
+      { "id": "store_floor", "type": "plane", "size": [9.5, 6.2], "pos": [0, 0.008, -3.2], "walkable": true, "texture": { "kind": "checker", "colorA": "#1e293b", "colorB": "#2b3b52", "repeat": [6, 4] }, "castShadow": false, "receiveShadow": true },
+      { "id": "left_wall", "type": "beveled_box", "size": [3.8, 3.0, 0.28], "bevel": 0.04, "pos": [-2.75, 1.5, -0.1], "color": "#334155", "pbr": true, "solid": true },
+      { "id": "right_wall", "type": "beveled_box", "size": [3.8, 3.0, 0.28], "bevel": 0.04, "pos": [2.75, 1.5, -0.1], "color": "#334155", "pbr": true, "solid": true },
+      { "id": "roof_fascia", "type": "beveled_box", "size": [9.6, 0.42, 0.65], "bevel": 0.06, "pos": [0, 3.15, -0.05], "color": "#0ea5e9", "emissive": "#0284c7", "solid": true },
+      {
+        "id": "entry_door",
+        "type": "framed_opening",
+        "pos": [0, 0, -0.1],
+        "width": 1.65,
+        "height": 2.45,
+        "depth": 0.30,
+        "doorMode": "hinge",
+        "openAngleDeg": 92,
+        "glass": true,
+        "solid": true,
+        "openEvents": [{ "startSec": 0.6, "endSec": 1.5, "holdSec": 6.5 }]
+      },
+      { "id": "parked_car", "type": "wheeled_chassis", "length": 4.2, "width": 1.85, "wheelRadius": 0.34, "pos": [-3.6, 0, 4.4], "rotDeg": [0, 12, 0], "color": "#2563eb", "solid": true },
+      { "id": "shelf_back", "type": "shelving_rack", "width": 3.0, "height": 2.25, "depth": 0.65, "shelves": 4, "pos": [-2.2, 0, -4.8], "solid": true },
+      { "id": "shelf_right", "type": "shelving_rack", "width": 2.8, "height": 2.25, "depth": 0.65, "shelves": 4, "pos": [2.2, 0, -4.8], "solid": true },
+      { "id": "park_tree", "type": "tiered_canopy", "height": 3.8, "clusters": 7, "pos": [5.2, 0, 2.2], "solid": true },
+      { "id": "lamp_post", "type": "street_lamp", "height": 4.6, "pos": [-5.4, 0, 3.6], "solid": true }
+    ]
+  },
+  "actors": [
+    {
+      "id": "alex",
+      "color": "#f8fafc",
+      "accentColor": "#ef4444",
+      "accentBand": true,
+      "scale": 1.0,
+      "pos": [0.0, 0, 3.8],
+      "rotYDeg": 180,
+      "tracks": [
+        { "motion": "walk_ik", "startSec": 0.0, "durationSec": 4.2, "startPos": [0.0, 0, 3.8], "endPos": [0.0, 0, -1.6], "ease": "sine_in_out", "groundY": 0, "holdMotion": "idle" },
+        { "motion": "idle", "startSec": 4.2, "durationSec": 3.8, "startPos": [0.0, 0, -1.6], "endPos": [0.0, 0, -1.6], "rotYDeg": 180 }
+      ]
+    },
+    {
+      "id": "maya",
+      "color": "#e2e8f0",
+      "accentColor": "#38f2ff",
+      "accentBand": true,
+      "scale": 1.05,
+      "pos": [0.9, 0, -2.5],
+      "rotYDeg": -25,
+      "cloth": { "socket": "back", "count": 6, "segLen": 0.14, "width": 0.36, "color": "#0ea5e9", "wind": [0.9, 0.05, -0.8] },
+      "tracks": [
+        { "motion": "idle", "startSec": 0.0, "durationSec": 8.0, "startPos": [0.9, 0, -2.5], "endPos": [0.9, 0, -2.5], "rotYDeg": -25 }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "id": "hero_bottle",
+      "type": "bottle_lathe",
+      "scale": 0.85,
+      "color": "#38f2ff",
+      "labelColor": "#0284c7",
+      "ownership": [
+        { "startSec": 0.0, "owner": "maya.hand_r", "offset": [0, 0.02, 0] },
+        { "startSec": 5.2, "owner": "alex.hand_r", "offset": [0, 0.02, 0] }
+      ]
+    }
+  ],
+  "constraints": [
+    { "type": "lookAt", "actor": "alex", "target": "maya" },
+    { "type": "lookAt", "actor": "maya", "target": "alex" }
+  ],
+  "dialogue": [
+    { "speaker": "alex", "speakerName": "ALEX", "color": "#f87171", "text": "Zero foot-slide, open doorway, and real compound assets!", "startSec": 0.8, "endSec": 4.0, "display": "both" },
+    { "speaker": "maya", "speakerName": "MAYA", "color": "#38f2ff", "text": "Single-owner bottle handoff — zero floating, zero clipping.", "startSec": 4.6, "endSec": 7.6, "display": "both" }
+  ],
+  "cameras": {
+    "cam_ext_wide": { "pos": [4.2, 3.0, 9.6], "lookAt": [-0.4, 1.35, 1.0], "focalLengthMm": 28 },
+    "cam_door_track": { "pos": [0.55, 1.9, 4.2], "trackTarget": "alex", "trackOffset": [0, 1.05, 0], "focalLengthMm": 34 },
+    "cam_interior_handoff": { "pos": [-1.4, 1.72, -1.0], "lookAt": [0.45, 1.25, -2.2], "focalLengthMm": 34 }
+  },
+  "edit": [
+    { "id": "s1_exterior", "camera": "cam_ext_wide", "startSec": 0.0, "durationSec": 2.6, "focusActor": "alex" },
+    { "id": "s2_doorway", "camera": "cam_door_track", "startSec": 2.6, "durationSec": 2.2, "focusActor": "alex" },
+    { "id": "s3_handoff", "camera": "cam_interior_handoff", "startSec": 4.8, "durationSec": 3.2, "focusActor": "maya" }
+  ],
+  "audio": { "enabled": true }
+}

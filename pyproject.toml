@@ -1,6 +1,6 @@
 [project]
 name = "stick-it-tools"
-version = "2.1.0"
+version = "3.0.0"
 description = "Procedural foley synthesis, BVH mocap conversion, and deterministic FFmpeg export tools for stick-it."
 requires-python = ">=3.10"
 dependencies = [

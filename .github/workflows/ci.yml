@@ -27,10 +27,11 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Run 2D & 3D physics, math, contact & continuity unit tests
+      - name: Run 2D & 3D physics, locomotion, collision & continuity unit tests
         run: |
           node scripts/test_physics_math.mjs
           node scripts/test_3d_physics_continuity.mjs
+          node scripts/test_v3_locomotion_collision.mjs
 
       - name: Validate JSONs, primitive registry, examples & runtime contracts
         run: python scripts/validate.py

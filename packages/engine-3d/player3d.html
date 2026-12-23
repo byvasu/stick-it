@@ -23,7 +23,7 @@
 </head>
 <body>
   <header class="chrome">
-    <div class="brand">stick-<span>it</span> 3D <small style="color:#77839d;font-weight:500;">v2.1 unified stage</small></div>
+    <div class="brand">stick-<span>it</span> 3D <small style="color:#77839d;font-weight:500;">v3.0 grounded stage</small></div>
     <div class="meta" id="status">Loading 3D stage...</div>
   </header>
   <div class="stage-wrap">
@@ -95,7 +95,7 @@
         getMeta: () => ({ width: engine.w, height: engine.h, fps: engine.fps, durationSec: engine.durationSec, totalFrames: engine.totalFrames, title: spec.meta?.title || '3D Scene' }),
         getEvents: () => engine.getEvents(),
         auditScene: () => engine.auditScene(),
-        captureFrameDataURL: (t = 'image/png') => engine.captureDataURL(t),
+        captureFrameDataURL: (t = 'image/png', q = 0.94) => engine.captureDataURL(t, q),
       };
     })().catch((e) => { status.textContent = e.message; console.error(e); });
   </script>
