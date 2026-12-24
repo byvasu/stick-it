@@ -138,6 +138,9 @@ def cmd_render(args: argparse.Namespace) -> int:
     scene = json.loads(scene_path.read_text(encoding="utf-8"))
     out_dir = args.out.resolve()
     frames_dir = out_dir / "frames"
+    if frames_dir.exists():
+        for stale_frame in frames_dir.glob("frame_*.png"):
+            stale_frame.unlink()
     frames_dir.mkdir(parents=True, exist_ok=True)
 
     fmt = args.format or scene.get("meta", {}).get("format", "mp4")
@@ -237,14 +240,17 @@ def cmd_render(args: argparse.Namespace) -> int:
         wav_path = None
         if audio_enabled:
             wav_path = out_dir / "audio.wav"
-            audio_mixer.build_master_mix(
+            _, audio_report = audio_mixer.build_master_mix(
                 scene=scene,
                 events=events,
                 duration_sec=meta["durationSec"],
                 out_wav=wav_path,
                 scene_dir=scene_path.parent,
                 seed=int(scene["meta"].get("seed", 42)),
+                return_report=True,
             )
+            qa_report["audioAudit"] = audio_report
+            (out_dir / "qa_report.json").write_text(json.dumps(qa_report, indent=2), encoding="utf-8")
             print(f"Synthesized master audio mix: {wav_path}")
         if scene.get("dialogue"):
             srt_path = out_dir / "subtitles.srt"
@@ -263,7 +269,7 @@ def cmd_render(args: argparse.Namespace) -> int:
         ]
         if wav_path:
             cmd += ["-c:a", "aac", "-b:a", "192k", "-shortest"]
-        cmd += ["-movflags", "+faststart", str(raw_mp4)]
+        cmd += ["-movflags", "+faststart", str(raw_mp4 if args.bake_poster else final_mp4)]
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
 
         # Pick strongest settled poster frame & bake it into frame 0 (like brag!)
@@ -271,19 +277,20 @@ def cmd_render(args: argparse.Namespace) -> int:
         poster_idx = max(0, min(len(frame_paths) - 1, int(round(poster_sec * fps))))
         Image.open(frame_paths[poster_idx]).convert("RGB").save(poster_jpg, quality=92)
 
-        bake_cmd = [
-            ffmpeg_exe, "-y",
-            "-i", str(raw_mp4),
-            "-i", str(poster_jpg),
-            "-filter_complex", "[0:v][1:v]overlay=0:0:enable='eq(n,0)'[v]",
-            "-map", "[v]", "-map", "0:a?",
-            "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
-            "-c:a", "copy", "-movflags", "+faststart",
-            str(final_mp4),
-        ]
-        subprocess.run(bake_cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-        raw_mp4.unlink(missing_ok=True)
-        print(f"Saved MP4 (with frame-0 poster bake): {final_mp4}")
+        if args.bake_poster:
+            bake_cmd = [
+                ffmpeg_exe, "-y",
+                "-i", str(raw_mp4),
+                "-i", str(poster_jpg),
+                "-filter_complex", "[0:v][1:v]overlay=0:0:enable='eq(n,0)'[v]",
+                "-map", "[v]", "-map", "0:a?",
+                "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
+                "-c:a", "copy", "-movflags", "+faststart",
+                str(final_mp4),
+            ]
+            subprocess.run(bake_cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+            raw_mp4.unlink(missing_ok=True)
+        print(f"Saved MP4: {final_mp4}")
         print(f"Saved poster: {poster_jpg}")
 
     elif fmt == "gif":
@@ -318,6 +325,7 @@ def main() -> None:
     rp.add_argument("--out", type=Path, required=True, help="Output directory.")
     rp.add_argument("--format", choices=["mp4", "gif", "png"], help="Override output format.")
     rp.add_argument("--poster-sec", type=float, default=None, help="Timestamp (sec) for poster / frame-0 bake.")
+    rp.add_argument("--no-bake-poster", dest="bake_poster", action="store_false", help="Keep the opening frame for scene assembly.")
     rp.add_argument("--no-audio", action="store_true", help="Disable procedural foley synthesis.")
     rp.add_argument("--keep-frames", action="store_true", help="Keep intermediate PNG frames.")
 

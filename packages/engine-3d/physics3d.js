@@ -1,4 +1,4 @@
-// stick-it v2.0 — General-purpose deterministic 3D math, physics, contact-chain & spline engine.
+// stick-it v3.3 — General-purpose deterministic 3D math, physics, contact-chain & spline engine.
 // Zero dependencies. Guarantees C0 position continuity & exact contact sync across objects and cameras!
 
 export function clamp(v, min, max) {
@@ -41,6 +41,9 @@ export function ease(name, t) {
   const x = clamp(t, 0, 1);
   switch (name) {
     case 'linear': return x;
+    case 'quad_in': return x * x;
+    case 'quad_out': return 1 - (1 - x) * (1 - x);
+    case 'quad_in_out': return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
     case 'sine_in_out': return 0.5 - 0.5 * Math.cos(Math.PI * x);
     case 'cubic_in': return x * x * x;
     case 'cubic_out': return 1 - Math.pow(1 - x, 3);
@@ -64,11 +67,6 @@ export function createRng(seed = 42) {
   };
 }
 
-/**
- * Exact 3D ballistic arc solver (+Y UP, gravity g > 0).
- * Solves exact initial velocity (vx, vy, vz) so a projectile/ball/actor starts at `start`,
- * passes through `target` at EXACTLY `flightTime`, and reaches `apexY` (> max(start.y, target.y)).
- */
 export function solveBallistic3D(start, target, apexAboveHighest = 2.0, gravity = 9.81) {
   const apexY = Math.max(start.y, target.y) + Math.max(0.05, apexAboveHighest);
   const hUp = apexY - start.y;
@@ -82,11 +80,6 @@ export function solveBallistic3D(start, target, apexAboveHighest = 2.0, gravity 
   return { start: { ...start }, target: { ...target }, vx, vy, vz, gravity, flightTime, apexY };
 }
 
-/**
- * Exact 3D ballistic arc with FIXED flight duration `durationSec`!
- * Ideal for contact-sync timelines where ball MUST arrive at `target` (e.g. bat sweet-spot)
- * at exact timestamp `tContact`!
- */
 export function solveBallisticFixedTime3D(start, target, durationSec, gravity = 9.81) {
   const T = Math.max(0.05, durationSec);
   const vx = (target.x - start.x) / T;
@@ -104,58 +97,6 @@ export function sampleBallistic3D(sol, localT) {
   };
 }
 
-/**
- * Continuous C0 Multi-Segment Trajectory Chain (ZERO teleporting, EXACT contact points!).
- * Each segment links `start` -> `end` across `[t0, t1]` using `ballistic_fixed`, `ballistic_apex`,
- * `linear`, `ease`, or `hold`.
- */
-export function compileTrajectoryChain(segments = [], defaultGravity = 9.81) {
-  const compiled = [];
-  for (let i = 0; i < segments.length; i++) {
-    const seg = segments[i];
-    const t0 = seg.t0;
-    const t1 = seg.t1;
-    const dur = Math.max(0.001, t1 - t0);
-    // Guarantee C0 continuity: if start omitted, inherit previous segment's exact end!
-    const start = seg.start
-      ? { x: seg.start[0], y: seg.start[1], z: seg.start[2] }
-      : (compiled.length ? { ...compiled[compiled.length - 1].end } : { x: 0, y: 0, z: 0 });
-    const end = seg.end
-      ? { x: seg.end[0], y: seg.end[1], z: seg.end[2] }
-      : { ...start };
-    const kind = seg.kind || 'linear';
-    let sol = null;
-    if (kind === 'ballistic') {
-      sol = solveBallisticFixedTime3D(start, end, dur, seg.gravity ?? defaultGravity);
-    } else if (kind === 'ballistic_apex') {
-      sol = solveBallistic3D(start, end, seg.apexAbove ?? 2.0, seg.gravity ?? defaultGravity);
-    }
-    compiled.push({ id: seg.id || `seg_${i}`, t0, t1, dur, kind, ease: seg.ease || 'cubic_in_out', start, end, sol, event: seg.event || null });
-  }
-  return compiled;
-}
-
-export function sampleTrajectoryChain(compiled, t) {
-  if (!compiled.length) return { x: 0, y: 0, z: 0 };
-  if (t <= compiled[0].t0) return { ...compiled[0].start };
-  for (const s of compiled) {
-    if (t <= s.t1) {
-      const localT = t - s.t0;
-      const u = clamp(localT / s.dur, 0, 1);
-      if (s.kind === 'hold') return { ...s.start };
-      if (s.kind === 'ballistic' || s.kind === 'ballistic_apex') {
-        const mappedT = s.sol.flightTime * u;
-        return sampleBallistic3D(s.sol, mappedT);
-      }
-      return lerp3(s.start, s.end, ease(s.ease, u));
-    }
-  }
-  return { ...compiled[compiled.length - 1].end };
-}
-
-/**
- * 3D Catmull-Rom spline with constant-speed arc-length resampling (Blender camera rails & dollies!).
- */
 export function sampleCatmullRom3D(points, u) {
   const n = points.length;
   if (n === 0) return { x: 0, y: 0, z: 0 };
@@ -177,7 +118,7 @@ export function sampleCatmullRom3D(points, u) {
   };
 }
 
-export function buildArcLengthTable3D(points, samples = 80) {
+export function buildArcLengthTable3D(points, samples = 96) {
   const tbl = [{ u: 0, s: 0, pt: sampleCatmullRom3D(points, 0) }];
   let total = 0;
   for (let i = 1; i <= samples; i++) {
@@ -203,8 +144,95 @@ export function sampleSplineConstSpeed3D(arcTable, frac) {
 }
 
 /**
- * 3D Critically-damped / underdamped Spring-Damper (smooth camera follow & secondary motion!).
+ * Continuous C0 Multi-Segment Trajectory Chain (ZERO teleporting, EXACT contact points!).
+ * Supports `linear`, `ease`, `hold`, `ballistic`, `ballistic_apex`, and constant-speed `spline`!
  */
+export function compileTrajectoryChain(segments = [], defaultGravity = 9.81) {
+  const compiled = [];
+  for (let i = 0; i < segments.length; i++) {
+    const seg = segments[i];
+    const t0 = seg.t0;
+    const t1 = seg.t1;
+    const dur = Math.max(0.001, t1 - t0);
+    const kind = seg.kind || (seg.points ? 'spline' : 'linear');
+
+    let start;
+    let end;
+    let splineTable = null;
+    if (kind === 'spline' && Array.isArray(seg.points) && seg.points.length >= 2) {
+      const pts = seg.points.map((p) => [...p]);
+      if (compiled.length && !seg.allowJump) {
+        const prevEnd = compiled[compiled.length - 1].end;
+        pts[0] = [prevEnd.x, prevEnd.y, prevEnd.z];
+      }
+      splineTable = buildArcLengthTable3D(pts, Math.max(96, pts.length * 32));
+      start = { x: pts[0][0], y: pts[0][1], z: pts[0][2] };
+      const last = pts[pts.length - 1];
+      end = { x: last[0], y: last[1], z: last[2] };
+    } else {
+      start = seg.start
+        ? { x: seg.start[0], y: seg.start[1], z: seg.start[2] }
+        : (compiled.length ? { ...compiled[compiled.length - 1].end } : { x: 0, y: 0, z: 0 });
+      end = seg.end
+        ? { x: seg.end[0], y: seg.end[1], z: seg.end[2] }
+        : { ...start };
+    }
+
+    let sol = null;
+    if (kind === 'ballistic') {
+      sol = solveBallisticFixedTime3D(start, end, dur, seg.gravity ?? defaultGravity);
+    } else if (kind === 'ballistic_apex') {
+      sol = solveBallistic3D(start, end, seg.apexAbove ?? 2.0, seg.gravity ?? defaultGravity);
+    }
+    compiled.push({
+      id: seg.id || `seg_${i}`,
+      t0, t1, dur, kind,
+      ease: seg.ease || (kind === 'linear' || kind === 'spline' ? 'linear' : 'cubic_in_out'),
+      start, end, sol, splineTable,
+      rollDeg: seg.rollDeg ?? null,
+      pitchDeg: seg.pitchDeg ?? null,
+      yawSlipDeg: seg.yawSlipDeg ?? null,
+      crashTumble: seg.crashTumble || null,
+      fixedYawDeg: seg.fixedYawDeg ?? null,
+      inheritPose: !!seg.inheritPose,
+      event: seg.event || null,
+    });
+  }
+  return compiled;
+}
+
+export function sampleTrajectoryChain(compiled, t) {
+  if (!compiled.length) return { x: 0, y: 0, z: 0 };
+  if (t <= compiled[0].t0) return { ...compiled[0].start };
+  for (const s of compiled) {
+    if (t <= s.t1) {
+      const localT = t - s.t0;
+      const u = clamp(localT / s.dur, 0, 1);
+      if (s.kind === 'hold') return { ...s.start };
+      if (s.kind === 'spline' && s.splineTable) {
+        return sampleSplineConstSpeed3D(s.splineTable, ease(s.ease, u));
+      }
+      if (s.kind === 'ballistic' || s.kind === 'ballistic_apex') {
+        const mappedT = s.sol.flightTime * u;
+        return sampleBallistic3D(s.sol, mappedT);
+      }
+      return lerp3(s.start, s.end, ease(s.ease, u));
+    }
+  }
+  return { ...compiled[compiled.length - 1].end };
+}
+
+export function findActiveTrajectorySegment(compiled, t) {
+  if (!compiled.length) return null;
+  if (t <= compiled[0].t0) return { seg: compiled[0], u: 0 };
+  for (const s of compiled) {
+    if (t <= s.t1) {
+      return { seg: s, u: clamp((t - s.t0) / s.dur, 0, 1) };
+    }
+  }
+  return { seg: compiled[compiled.length - 1], u: 1 };
+}
+
 export class Spring3D {
   constructor(initial = { x: 0, y: 0, z: 0 }, { omega = 10, zeta = 0.85 } = {}) {
     this.p = { ...initial };
@@ -229,9 +257,6 @@ export class Spring3D {
   }
 }
 
-/**
- * 3D Verlet chain (ropes, scarves, banners, cables, antennas in true 3D!).
- */
 export class VerletChain3D {
   constructor(count = 7, segLen = 0.16, { damping = 0.90, gravity = 9.81 } = {}) {
     this.count = count;
@@ -296,10 +321,6 @@ export class VerletChain3D {
   }
 }
 
-/**
- * Real Blender 36mm full-frame sensor lens converter:
- * 24mm = epic wide (~53° vertical FOV), 35mm = story (~38°), 50mm = natural (~27°), 85mm = close-up (~16°).
- */
 export function focalLengthToFovDeg(focalLengthMm = 35, sensorHeightMm = 24) {
   return (2 * Math.atan(sensorHeightMm / (2 * Math.max(8, focalLengthMm))) * 180) / Math.PI;
 }

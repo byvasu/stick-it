@@ -1,26 +1,64 @@
 {
-  "schemaVersion": "2.1.0",
+  "schemaVersion": "4.0.0",
   "family": "lighting_and_shaders_3d",
-  "description": "Three.js lighting setups, sky dome gradients, fog presets, and stylized toon/outline material presets.",
+  "description": "Industry-standard Three.js PBR shading, procedural FBM/Worley normal/roughness/AO maps, PMREM HDR IBL environment reflections, ACES Filmic + SSAO + Dual HDR Bloom + FXAA post-processing, and volumetric VFX shaders.",
+  "postProcessingPipeline": {
+    "composer": "StickItPostComposer (packages/engine-3d/postfx3d.js)",
+    "stages": [
+      "1. HalfFloat Linear HDR Scene + Hardware DepthTexture Pass",
+      "2. 16-Tap Golden-Angle Screen-Space Ambient Occlusion (SSAO) with Min-Gradient Silhouette Guard",
+      "3. 5x5 Depth-Preserving Bilateral SSAO Blur",
+      "4. Soft-Knee Bright-Pass + Dual-Mip Separable 9-Tap Gaussian HDR Bloom",
+      "5. Academy ACES Filmic RRT/ODT Tone Mapping + Optical Vignette + sRGB Transfer",
+      "6. Luma-Driven Edge-Preserving FXAA + Blue-Noise Micro-Dither"
+    ],
+    "stageConfigSchema": {
+      "exposure": 1.08,
+      "envIntensity": 0.95,
+      "style": "pbr (default) | toon (optional legacy stylized mode)",
+      "postProcessing": {
+        "enabled": true,
+        "ssaoRadius": 0.68,
+        "ssaoBias": 0.028,
+        "ssaoIntensity": 1.05,
+        "aoMix": 0.88,
+        "bloomThreshold": 0.92,
+        "bloomKnee": 0.35,
+        "bloomStrength": 0.44,
+        "vignette": 0.28
+      }
+    }
+  },
+  "proceduralPbrSurfaces": [
+    { "id": "asphalt", "maps": ["albedo", "normalMap", "roughnessMap", "aoMap"], "noise": "FBM + Worley aggregate + Ridged micro-cracks" },
+    { "id": "brick_wall", "maps": ["albedo", "normalMap", "roughnessMap", "aoMap"], "noise": "Staggered running-bond masonry + recessed mortar AO + FBM grain" },
+    { "id": "sandstone", "maps": ["albedo", "normalMap", "roughnessMap", "aoMap"], "noise": "Ashlar stone blocks + sedimentary strata FBM + beveled joints" },
+    { "id": "makrana_marble", "maps": ["albedo", "normalMap", "roughnessMap", "aoMap"], "noise": "Domain-warped FBM veins + low-roughness polished stone sheen" },
+    { "id": "plaster_stucco", "maps": ["albedo", "normalMap", "roughnessMap", "aoMap"], "noise": "Multi-octave trowel FBM + Worley micro-pits" },
+    { "id": "cobblestone", "maps": ["albedo", "normalMap", "roughnessMap", "aoMap"], "noise": "Periodic Cellular Worley stones + deep mortar cavity AO" },
+    { "id": "concrete", "maps": ["albedo", "normalMap", "roughnessMap", "aoMap"], "noise": "Cast concrete mottling + surface pores" },
+    { "id": "wood_planks", "maps": ["albedo", "normalMap", "roughnessMap", "aoMap"], "noise": "Plank seams + domain-warped growth rings + wood fiber normal" },
+    { "id": "brushed_metal", "maps": ["albedo", "normalMap", "roughnessMap", "aoMap"], "noise": "Anisotropic directional micro-streaks + metallic IBL reflection" },
+    { "id": "leather", "maps": ["albedo", "normalMap", "roughnessMap", "aoMap"], "noise": "Cellular Worley leather grain pores" },
+    { "id": "grass", "maps": ["albedo", "normalMap", "roughnessMap", "aoMap"], "noise": "Ridged turf blades + organic FBM patches" },
+    { "id": "desert_earth", "maps": ["albedo", "normalMap", "roughnessMap", "aoMap"], "noise": "Ridged earth ripples + soil grit" },
+    { "id": "water_ripples", "maps": ["albedo", "normalMap", "roughnessMap", "aoMap"], "noise": "Dual-octave wave FBM + clearcoat sky IBL reflections" }
+  ],
+  "volumetricVfxShaders": [
+    { "id": "explosion_3d", "description": "2560-tri FBM vertex-displaced pyrotechnic fireball shader (HDR white-hot core -> orange plasma -> cooled dark soot crust) + ground scorch crater + physical tumbling 3D debris + PBR smoke plume + blast PointLight." },
+    { "id": "spark_shower_3d", "description": "Continuous velocity-aligned HDR metallic spark spray attached to vehicles/wheels." },
+    { "id": "particle_burst_3d", "description": "Soft radial-glow additive HDR particle burst." }
+  ],
   "lightTypes": [
-    { "id": "ambient", "params": { "color": "#8ea8cc", "intensity": 0.65 } },
-    { "id": "hemisphere", "params": { "skyColor": "#bae6fd", "groundColor": "#1e293b", "intensity": 0.75 }, "use": "Natural outdoor sky/ground bounce." },
-    { "id": "directional", "params": { "color": "#fff5e0", "intensity": 1.8, "pos": [16, 26, 14], "castShadow": true }, "use": "Sun, moon, primary key light." },
-    { "id": "spot", "params": { "color": "#fde68a", "intensity": 3.5, "pos": [0, 14, 4], "target": [0, 0, 0], "angleDeg": 28, "penumbra": 0.45, "castShadow": true }, "use": "Stage spotlights, stadium pools, dramatic interrogations, streetlamps." },
-    { "id": "point", "params": { "color": "#38bdf8", "intensity": 2.4, "pos": [0, 4, 0], "distance": 30 }, "use": "Lanterns, campfires, glowing orbs, screens." }
+    { "id": "hemisphere", "params": { "skyColor": "#bae6fd", "groundColor": "#1e293b", "intensity": 0.95 }, "use": "Natural sky/ground ambient bounce complementing PMREM IBL." },
+    { "id": "directional", "params": { "color": "#fff5e0", "intensity": 1.8, "pos": [18, 28, 16], "castShadow": true, "shadowMapSize": 2048 }, "use": "Primary sun/moon key light with dynamic camera-following PCF soft shadows." },
+    { "id": "spot", "params": { "color": "#fde68a", "intensity": 4.0, "pos": [0, 14, 4], "target": [0, 0, 0], "angleDeg": 32, "penumbra": 0.45 }, "use": "Architectural uplights, streetlamps, dramatic stage pools." },
+    { "id": "point", "params": { "color": "#fb923c", "intensity": 3.2, "pos": [0, 4, 0], "distance": 24 }, "use": "Lanterns, campfires, interior shop glow, blast flashes." }
   ],
   "skyDomePresets": [
-    { "id": "night_stadium", "top": "#040814", "horizon": "#112240" },
-    { "id": "golden_dusk", "top": "#1d1c42", "horizon": "#f48c55" },
-    { "id": "crisp_day", "top": "#1d4ed8", "horizon": "#bae6fd" },
-    { "id": "storm_slate", "top": "#050b14", "horizon": "#1d3544" },
-    { "id": "studio_clean", "top": "#1f2937", "horizon": "#374151" },
-    { "id": "crimson_eclipse", "top": "#05040d", "horizon": "#5c162e" }
-  ],
-  "lightingRigs": [
-    { "id": "three_point_studio", "notes": "Key (warm 45° front), cool rim (behind), soft hemisphere fill." },
-    { "id": "noir_dramatic", "notes": "Low ambient (0.2), tight overhead spot, strong cool edge rim." },
-    { "id": "sunset_backlight", "notes": "Strong warm horizon directional behind actors + cool sky hemisphere." }
-  ],
-  "materialModes": ["toon_outlined", "toon_clean", "flat_emissive", "wireframe_debug"]
+    { "id": "night_stadium", "top": "#040814", "mid": "#112240", "horizon": "#23395d" },
+    { "id": "golden_dusk", "top": "#0e1733", "mid": "#2b3e6e", "horizon": "#d97748" },
+    { "id": "crisp_day", "top": "#1d4ed8", "mid": "#3b82f6", "horizon": "#bae6fd" },
+    { "id": "storm_slate", "top": "#050b14", "mid": "#162636", "horizon": "#2c4454" }
+  ]
 }

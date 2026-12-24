@@ -1,39 +1,52 @@
 {
-  "schemaVersion": "3.0.0",
+  "schemaVersion": "4.0.0",
   "family": "asset_crafting",
-  "description": "Unreal/Blender-inspired compound procedural 3D asset archetypes, surface maps, zero-slide IK locomotion, single-owner handoffs, and hard spatial collision/occlusion QA gates.",
+  "description": "Industry-grade compound procedural 3D asset archetypes, urban street-wall generators, procedural PBR surface maps, zero-slide IK, visual-gap critic gates, and agile scene-by-scene production workflow.",
   "compoundArchetypes": [
-    { "id": "beveled_box", "params": { "size": [1.2, 0.8, 1.0], "bevel": 0.08, "pbr": true }, "use": "Chamfered structural blocks, crates, counters, plinths, walls." },
-    { "id": "wheeled_chassis", "params": { "length": 4.2, "width": 1.85, "wheelRadius": 0.34, "color": "#2563eb" }, "use": "Multi-part contoured vehicles, carts, rovers with glazed cabin, bumpers, lamps & 4 spoked wheels flush at y=0." },
-    { "id": "framed_opening", "params": { "width": 1.5, "height": 2.4, "depth": 0.28, "doorMode": "hinge|slide", "openAngleDeg": 88, "openEvents": [] }, "use": "True pass-through doorway/portal with jambs, header, threshold, handle & articulated opening panel." },
-    { "id": "tiered_canopy", "params": { "height": 3.8, "clusters": 7 }, "use": "Organic branching trunk + layered foliage clusters (no bare cones)." },
-    { "id": "shelving_rack", "params": { "width": 2.6, "height": 2.2, "depth": 0.65, "shelves": 4 }, "use": "Multi-tier rack with uprights, back panel & varied stocked cylindrical/box items." },
-    { "id": "bottle_lathe", "params": { "scale": 1.0, "color": "#38bdf8", "labelColor": "#0ea5e9" }, "use": "Smooth closed lathe vessel with cap, neck collar & label band." },
-    { "id": "street_lamp", "params": { "height": 4.6, "glowColor": "#fef08a" }, "use": "Stepped plinth, curved gooseneck tube, hooded shade & glowing luminaire." }
+    { "id": "urban_street_corridor", "params": { "length": 120, "offsetZ": 11.5, "side": "both|left|right", "seed": 505 }, "use": "Populates zero-gap multi-story inhabited city blocks (`building_facade` rows + stone tree planters + street lamps) along streets so cities NEVER look empty or barren." },
+    { "id": "building_facade", "params": { "width": 10.5, "depth": 8.5, "floors": 3, "surface": "brick_wall|plaster_stucco|sandstone|concrete" }, "use": "Granular multi-story real-world building with recessed glass shopfront, striped fabric awning, lit fascia sign, window frames/sills, iron-railed balconies, AC units, cornices & rooftop water tank." },
+    { "id": "highway_jersey_barrier", "params": { "length": 4.0, "height": 0.95 }, "use": "Sloped New-Jersey concrete median/blockade barrier with PBR concrete normal/AO & reflective hazard strip." },
+    { "id": "motorcycle_cruiser", "params": { "color": "#7f1d1d", "seatColor": "#4a2812" }, "use": "Heritage cruiser motorcycle (Royal Enfield Classic 350 archetype): clearcoat teardrop tank, 16-spoke wire wheels, brake disc & gold caliper, drive chain, finned engine, chrome peashooter exhaust, beveled leather split-saddles & parabolic HDR headlamp." },
+    { "id": "utility_suv", "params": { "length": 4.35, "width": 1.82, "color": "#f4efe1", "police": true, "label": "POLICE" }, "use": "Rugged 5-door utility/police SUV (Mahindra Bolero archetype) with 7-slot grille, tubular steel bull-bar, spare tire, livery plates & HDR-blooming red/blue strobe lightbar." },
+    { "id": "freight_semi_truck", "params": { "cabColor": "#ea580c", "trailerColor": "#1e3a8a", "width": 2.55 }, "use": "Heavy highway tractor-trailer with ornate cab, corrugated container, dual bogie wheels & 1.54m under-trailer clearance tunnel." },
+    { "id": "tactical_charge", "params": { "scale": 1.0, "timerText": "00:02" }, "use": "Multi-block C4 demolition pack on brushed-metal tray with nylon straps, brass buckles, twisted red/yellow/blue detonator wires, live 7-segment red LED timer screen & HDR strobe LED." },
+    { "id": "wheeled_chassis", "params": { "length": 4.2, "width": 1.85, "wheelRadius": 0.34, "color": "#2563eb" }, "use": "Contoured clearcoat sedan/coupe with glazed cabin, bumpers, headlamps/taillamps & 4 spoked wheels at y=0." },
+    { "id": "framed_opening", "params": { "width": 1.5, "height": 2.4, "depth": 0.28, "doorMode": "hinge|slide", "openAngleDeg": 88, "openEvents": [] }, "use": "Pass-through architectural doorway with jambs, header, threshold, handle & articulated opening panel." },
+    { "id": "tiered_canopy", "params": { "height": 3.8, "clusters": 7 }, "use": "Organic branching trunk + layered foliage clusters." },
+    { "id": "shelving_rack", "params": { "width": 2.6, "height": 2.2, "depth": 0.65, "shelves": 4 }, "use": "Multi-tier rack with uprights, back panel & stocked PBR items." },
+    { "id": "bottle_lathe", "params": { "scale": 1.0, "color": "#38bdf8", "labelColor": "#0ea5e9" }, "use": "Closed glass lathe bottle with cap & label band." },
+    { "id": "street_lamp", "params": { "height": 4.6, "glowColor": "#fef08a" }, "use": "Stepped plinth, curved gooseneck pole, hooded shade & HDR-blooming luminaire." },
+    { "id": "beveled_box", "params": { "size": [1.2, 0.8, 1.0], "bevel": 0.08, "surface": "concrete" }, "use": "Chamfered structural block/counter/crate/plinth with procedural PBR maps." }
   ],
-  "surfaceMaps": ["asphalt", "wood_planks", "brushed_metal", "tile_grid"],
+  "surfaceMaps": [
+    "asphalt", "brick_wall", "sandstone", "makrana_marble", "plaster_stucco",
+    "cobblestone", "concrete", "wood_planks", "brushed_metal", "leather",
+    "grass", "desert_earth", "water_ripples"
+  ],
   "environmentDressing": [
-    { "id": "terrain_ground", "params": { "surface": "asphalt|grass|concrete|sand|stone", "size": [140, 140] }, "use": "Natural organic textured ground replacing bare CAD wireframe grids." },
-    { "id": "horizon_hills", "params": { "radius": 52, "height": 12, "color": "#1c2842" }, "use": "360° rolling atmospheric silhouette hills." },
-    { "id": "distant_skyline", "params": { "radius": 26, "count": 26, "windowGlow": 0.78 }, "use": "360° lit distant urban buildings for inhabited depth." },
-    { "id": "road_strip", "params": { "length": 50, "width": 5.2 }, "use": "Asphalt roadway with raised concrete sidewalk curbs & dashed stripes." },
-    { "id": "shrub_cluster", "params": { "count": 5, "radius": 0.48 }, "use": "Organic low foliage mounds grounding walls, curbs & prop edges." },
-    { "id": "ambient_motes", "params": { "count": 85, "color": "#fde68a" }, "use": "Soft drifting glow motes/fireflies/dust specks in 3D volume." }
+    { "id": "terrain_ground", "params": { "surface": "asphalt|grass|concrete|sand|stone|cobblestone", "size": [140, 140] }, "use": "Seamless FBM/Worley PBR ground with normalMap, roughnessMap & cavity aoMap." },
+    { "id": "water_body", "params": { "size": [60, 180], "color": "#0c4a6e", "banks": true }, "use": "Rippled normal-mapped clearcoat water river/canal/pool with sky IBL reflections & stone banks." },
+    { "id": "road_strip", "params": { "length": 50, "width": 6.8, "sidewalkWidth": 3.2 }, "use": "PBR aggregate asphalt roadway with cobblestone sidewalks, raised curbs, yellow edge lines & lane dashes." },
+    { "id": "horizon_hills", "params": { "radius": 56, "height": 12, "color": "#1e2c48" }, "use": "360° rolling atmospheric silhouette hills." },
+    { "id": "distant_skyline", "params": { "radius": 32, "count": 32, "windowGlow": 0.72 }, "use": "360° normal-mapped lit urban skyline ring." },
+    { "id": "shrub_cluster", "params": { "count": 5, "radius": 0.48 }, "use": "Normal-mapped low foliage mounds grounding walls & curbs." },
+    { "id": "ambient_motes", "params": { "count": 85, "color": "#fde68a", "size": 0.16 }, "use": "Subtle drifting atmospheric glow motes." }
   ],
-  "locomotionModes": [
-    { "id": "walk_ik", "use": "Zero-slide root-motion walk cycle with mathematically world-locked stance feet & 2-bone analytical leg IK." },
-    { "id": "run_ik", "use": "Stride-matched root-motion run cycle with world-locked foot plants, forward lean & counter-swinging arms." }
-  ],
+  "agileScenePipeline": {
+    "cli": "scripts/scene_pipeline.py",
+    "steps": [
+      "init <project_dir> --title '...' [--music track.mp3]",
+      "build-scene <project_dir> --scene-file scene_01.json --strict-qa (inspect contact_sheet + scene_critique.json & fix gaps until approved=true!)",
+      "status <project_dir>",
+      "merge <project_dir> (dedicated separate merge stage after all scenes are approved)"
+    ]
+  },
   "hardQaGates": [
     { "id": "footSlide", "maxMeters": 0.035, "check": "Max horizontal drift of planted feet across consecutive stance frames." },
-    { "id": "interpenetration", "maxMeters": 0.045, "check": "Actor capsule vs actor capsule & actor capsule vs solid world AABBs (respecting open doors!)." },
-    { "id": "cameraOcclusion", "check": "Slab-method raycast from camera lens to look target catching walls/doors/props blocking the frame." },
-    { "id": "groundContact", "maxMeters": 0.04, "check": "Grounded actor foot Y vs supporting surface Y (catches floating or sinking)." }
-  ],
-  "optionalExternalBackends": [
-    { "name": "manifold3d + trimesh", "install": "pip install manifold3d trimesh", "role": "Watertight Boolean CSG mesh generation exported to .glb." },
-    { "name": "Quaternius / Kenney CC0", "role": "Public-domain modular low-poly .glb kits for rapid rich world kitbashing." },
-    { "name": "MuJoCo / PyBullet", "install": "pip install mujoco", "role": "High-accuracy articulated robotics/ragdoll/grasp physics pre-bake." },
-    { "name": "Blender (bpy)", "role": "Optional offline sculpted asset & Cycles/EEVEE bake bridge." }
+    { "id": "interpenetration", "maxMeters": 0.045, "check": "Actor capsule vs actor capsule & solid world AABBs." },
+    { "id": "cameraOcclusion", "check": "Raycast from camera lens to look target catching walls/doors/actors blocking the frame." },
+    { "id": "groundContact", "maxMeters": 0.06, "check": "Grounded actor foot Y vs supporting surface Y." },
+    { "id": "visualCritic", "maxFlatLowerVoidRatio": 0.62, "minEdgeEnergy": 3.4, "check": "Catches barren desert voids, giant naked boxes, low texture detail & black start/end frames." },
+    { "id": "audioAudit", "minSfxToMusicDb": -9.5, "maxClipPct": 0.1, "check": "Catches clipping, unintended dead-silence gaps & music drowning out action SFX." }
   ]
 }

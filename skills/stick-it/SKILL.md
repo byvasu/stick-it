@@ -1,40 +1,40 @@
 ---
 name: stick-it
-description: Create cinematic 2D or true 3D stick-figure videos (MP4), looping GIFs, or stills/posters (PNG) for ANY scenario — sports, rallies, commercials, press conferences, explainers, comedy, tutorials, or action — from a plain natural-language prompt, no slash command required. Enforces compound procedural assets, zero-slide foot-locked IK locomotion, real solid-volume collision & camera-occlusion QA, film continuity, and automatic GPU/parallel batch rendering.
+description: Create cinematic 2D or true 3D stick-figure videos (MP4), looping GIFs, or stills/posters (PNG) for ANY scenario — action chases, sports, rallies, commercials, press conferences, explainers, comedy, or cinema tributes — from a plain natural-language prompt. Features ACES Filmic + SSAO + HDR Bloom + PMREM IBL, procedural FBM/Worley normal/roughness/AO PBR maps, real-world urban/vehicle/VFX archetypes, beat-mapped & sidechain-ducked audio, and an agile scene-by-scene visual-gap critic & separate merger.
 ---
 
-# stick-it (v3.0 — Unreal/Blender-Grade Asset Crafting, Zero-Slide IK, Collision QA & GPU Batching)
+# stick-it (v4.0 — Procedural PBR, ACES + SSAO + HDR Bloom, Real-World Assets & Agile Scene-by-Scene Visual-Gap Pipeline)
 
-Turn **any** prompt into a **cinematic, physically grounded 2D or 3D stick-figure video (MP4), looping GIF, or PNG poster** — **without writing sloppy 100 KB one-off HTML scripts!**
+Turn **any** prompt into an **industry-grade, physically & visually verified 2D or 3D animation video (MP4), looping GIF, or PNG poster** — **zero bare boxes, zero barren desert cities, zero unchecked audio masking, and zero blind monolithic renders!**
 
-## Mandatory 6-Stage Production Pipeline (Read `docs/unreal-grade-pipeline.md`)
+## Mandatory 7-Stage Agile Production Pipeline (Read `docs/unreal-grade-pipeline.md`)
 
-1. **Stage 0 — Probe Hardware First:**
-   - Run `python scripts/hardware.py` to detect GPU (NVIDIA/Intel/AMD/Metal), VRAM, CPU threads, RAM, and FFmpeg hardware encoders (`h264_nvenc` / `h264_qsv` / `h264_amf` / `libx264`).
-   - `scripts/render_3d.py` automatically selects hardware WebGL (`--gpu auto`), RAM-safe parallel workers (`--workers auto`), and hardware encoding (`--encoder auto`).
-2. **Stage 1 — Living World Set Dressing & Compound Assets (NO Grids, NO Bare Boxes/Cones!):**
-   - **Read `docs/cinematic-set-dressing-and-framing.md`!** NEVER leave a bare wireframe grid void around a story scene — reserve `grid` strictly for sci-fi/math explainers.
-   - Layer **3 depth planes (Ghibli rule)**: tactile FG edge/curb/frame, crisp MG action, and inhabited BG (`terrain_ground` with `asphalt`/`grass`/`concrete`/`sand`/`stone`, `painted skyDome` with `clouds`/`stars`, `horizon_hills`, `distant_skyline` with lit windows, `road_strip`, `shrub_cluster`, and soft `ambient_motes`).
-   - Add **obvious real-world context** automatically (curbs, neighboring lit buildings, shrubs, lamps, road markings) even for short prompts.
-   - Assemble hero props via `asset_builder3d.js` / `scripts/craft_asset.py` (`wheeled_chassis`, `framed_opening`, `shelving_rack`, `tiered_canopy`, `bottle_lathe`, `street_lamp`, `beveled_box`).
-   - Optionally import CC0 `.glb` kits (Quaternius / Kenney) or watertight CSG meshes (`manifold3d` + `trimesh`).
-3. **Stage 2 — Single World Stage & Solid Colliders:**
-   - Tag every solid prop `"solid": true` so `stage3d.js` auto-computes exact `THREE.Box3` collision bounds straight from the rendered meshes.
-   - Use `framed_opening` with `openEvents[]` so doors **actually swing/slide open** before characters walk through them!
-   - Mode routing: default **`2d`** (`packages/engine/` + `scripts/render.py`) unless prompt mentions 3D, orbit, dolly, crane, multiple camera angles/POVs, or room/street depth → **`3d`** (`packages/engine-3d/` + `scripts/render_3d.py`).
-4. **Stage 3 — Zero-Slide Locomotion, Contact & Prop Ownership:**
-   - **NEVER slide actors with a fake sine loop!** Always use **`motion: "walk_ik"`** or **`"run_ik"`** (world-locked stance feet + exact 2-bone analytical leg IK in both 2D & 3D!).
-   - Use **`props[].ownership[]`** for single-owner prop transfers (`world` → `actorA.hand_r` → `actorB.hand_r`).
-   - Chain moving projectiles with `compileTrajectoryChain` / `solveBallisticFixedTime3D` (`C0` continuous).
-5. **Stage 4 — Multi-POV Cameras, Frame-Density Ratios & Continuity:**
-   - **Pixar framing density:** Hero should occupy **`25–40%`** frame height in wide shots, **`45–65%`** in medium shots, **`65–85%`** in close-ups — avoid tiny lost characters in vast empty voids!
-   - Keep consecutive shots on the same side of `continuityAxis` (180° rule), use proper lenses (`24–28mm` wide, `35–50mm` story, `65–85mm` close-up), and verify clear sightlines (no wall/door/foreground-actor occlusion!).
-6. **Stage 5 — GPU Render + Hard Automated QA Gate (`--strict-qa`):**
-   - Run `scripts/render_3d.py <scene.json> --out <dir> --format mp4 --strict-qa` (or `scripts/render.py` for 2D).
-   - Inspect `qa_report_3d.json` — verify **`footSlide.ok`**, **`interpenetration.ok`**, **`cameraOcclusion.ok`**, **`groundContact.ok`**, **`contacts.ok`**, **`axis180.ok`**, **`frustum.ok`** — AND visually inspect `qa_contact_sheet.png` + `poster.jpg` before delivering!
-
-## Runtime Paths & User Audio / Dialogue
-
-- `<stick-it-root>` = two levels up from `<skill-dir>`.
-- `scripts/transcript_parser.py` parses `.txt` / `.srt` / JSON scripts into `dialogue[]` (speech bubbles + subtitle bars + `speak_pulse` + `.srt` export).
-- `scripts/audio_mixer.py` mixes procedural CC0 foley with user `musicFile` (auto-ducked under dialogue), `voiceFile`, `dialogue[].audioFile`, and `extraClips[]`.
+1. **Stage 0 — Hardware Probe & Audio Beat/Drop Analysis FIRST:**
+   - Run `python scripts/hardware.py` to detect dual/single GPUs (NVIDIA/Intel/AMD/Metal), worker pool, and hardware encoders (`h264_nvenc` / `h264_qsv` / `h264_amf` / `libx264`).
+   - Whenever user supplies music/voice audio (or a long soundtrack), run **`python scripts/audio_analyzer.py <audio> --mode beats --out beat_map.json`** FIRST so cuts, launches, jumps, and explosions lock to **measured BPM, `beatsSec`, and `majorDrops`** — never guess timings!
+2. **Stage 1 — Agile Scene-by-Scene Architecture (NEVER Cram Multi-Location Movies into One Barren Strip!):**
+   - For any multi-scene/multi-location video (`2+` scenes or `> 15s`), initialize an agile project:
+     `python scripts/scene_pipeline.py init <project_dir> --title "..." [--fps 24|60] [--music <track>]`
+   - Author **each scene as its own rich, self-contained local 3D stage centered near `(0, 0, 0)`** (`scenes/scene_01.json`, `scenes/scene_02.json`, ...) so 2048px shadow maps, SSAO, street architecture, and props have maximum visual density and zero cross-location bleed!
+   - Single short clips (`≤ 15s`, single location) can render directly via `scripts/render_3d.py --strict-qa` (or `scripts/render.py` for 2D).
+3. **Stage 2 — Industry PBR Materials, ACES + SSAO + HDR Bloom & Real-World Compound Assets:**
+   - **Automatic PBR + Post-FX (`procedural_pbr.js` + `postfx3d.js`):** 3D stages automatically render with **PMREM HDR Sky/Studio IBL (`scene.environment`)**, **ACES Filmic Tone Mapping**, **Screen-Space Ambient Occlusion (SSAO)**, **Dual-Scale HDR Bloom**, **FXAA**, and seamless multi-octave FBM/Worley **`normalMap` + `roughnessMap` + `aoMap`** (`asphalt`, `brick_wall`, `sandstone`, `makrana_marble`, `plaster_stucco`, `cobblestone`, `concrete`, `wood_planks`, `brushed_metal`, `leather`, `grass`, `desert_earth`, `water_ripples`).
+   - Keep the default post-processing for cinematic 3D scenes. Choose `surface` for featured props and environments so their procedural detail matches the material at the intended camera distance. Flat graphics, toon shading, and smooth glass can use their dedicated materials.
+   - **NEVER fake glow with giant translucent spheres!** Use true HDR emissive intensities (`> 1.5`) so post-process HDR Bloom produces natural optical glow on headlights, beacons, lanterns, sparks, and LEDs.
+   - **NEVER leave barren voids around roads/stages or use naked boxes as buildings/vehicles/bombs!**
+     - Flank city/town streets immediately (`offsetZ = 10..16m`) with **`urban_street_corridor`** and **`building_facade`** (recessed shopfronts, awnings, signage, balconies, AC units, cornices), **`water_body`** (rippled reflective rivers/canals with stone banks), **`highway_jersey_barrier`**, **`tiered_canopy`**, **`shrub_cluster`**, and **`street_lamp`**.
+     - Use real-world multi-part archetypes: **`motorcycle_cruiser`** (clearcoat tank, spoked wheels, brake rotor/caliper, beveled leather saddles, parabolic HDR headlamp), **`utility_suv`**, **`freight_semi_truck`**, **`wheeled_chassis`**, **`tactical_charge`** (dual C4 blocks, straps, twisted wires, live 7-segment LED timer), **`framed_opening`**, **`shelving_rack`**, **`bottle_lathe`**, and volumetric FBM-shader **`explosion_3d`** (with tumbling 3D debris & scorch crater).
+4. **Stage 3 — Zero-Slide IK Locomotion, 6-DOF Mounted Riders & Single-Owner Props:**
+   - Always use **`walk_ik`** / **`run_ik`** for walking/running actors, 6-DOF `autoOrient` + `autoBank` trajectories with `actor.mount` for vehicles/bikes, and **`props[].ownership[]`** for single-owner prop transfers (`world` → `actor.hand_r` → `trajectory`).
+5. **Stage 4 — Render Scene-by-Scene & Actively Fix Every Visual/Audio Gap (`visual_critic.py` + `read_file`):**
+   - Build & audit ONE scene at a time:
+     `python scripts/scene_pipeline.py build-scene <project_dir> --scene-file scene_01.json --strict-qa`
+   - **MANDATORY CLOSED-LOOP SELF-CORRECTION:** Read `renders/<scene_id>/qa_contact_sheet.png`, `hero_01..04.jpg`, and `scene_critique.json`!
+     - For 3D scenes, check `renderQuality` in `qa_report_3d.json` for tone mapping, SSAO, and mapped material counts. Review the hero frames for legible surface detail, sensible reflections, and contact shadows.
+     - If `visualCritic` reports empty lower-frame voids (`flatLowerVoidRatio > 0.62`), bare boxes, black start/end frames (`NEVER leave frame 0 or last frame pitch black!`), or if your own visual inspection spots ANY primitive/empty/clipping flaw — **edit that scene JSON to fill the visual gaps and re-run `build-scene` immediately** until `approved: true`!
+6. **Stage 5 — Smart Audio Mixing with SFX Sidechain Ducking & Mix QA (`audio_mixer.py` + `audio_analyzer.py`):**
+   - Keep **`duckMusicUnderSfx: true`** (default) alongside `duckMusicUnderDialogue: true` so explosions, engine revs, crashes, and sirens dynamically sidechain-duck the music stem and never get buried! Verify `audioAudit.ok == true` (`0` clipping, no unintended mid-scene silence, `sfxToMusicActiveDb >= -9.5 dB`).
+7. **Stage 6 — Separate Dedicated Merge Step (`scene_pipeline.py merge`):**
+   - Once `python scripts/scene_pipeline.py status <project_dir>` shows **every scene `APPROVED`**, run:
+     `python scripts/scene_pipeline.py merge <project_dir>`
+   - Visually inspect `final/qa_contact_sheet.png`, `final/poster.jpg`, and `final/production_report.json` before delivering!

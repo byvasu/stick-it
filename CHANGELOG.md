@@ -2,6 +2,13 @@
 
 All notable changes to `stick-it` are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [4.0.0] - 2026-12-24
+
+- Added default ACES Filmic tone mapping, SSAO, HDR bloom, and environment lighting in 3D. Procedural surfaces use normal, roughness, and material AO maps.
+- Added per-scene visual and audio checks, shader error reporting, material map coverage, and a separate assembly step that preserves each scene's opening frame.
+- Added beat analysis for supplied music and music ducking under dialogue and sound effects.
+- Added the Nightline and Press Conference videos with clickable thumbnails in the README.
+
 ## [3.2.0] - 2026-12-23
 ### Added
 - **Living World Set Dressing (`packages/engine-3d/env_dresser3d.js`):** Eliminates sterile wireframe-grid voids with `terrain_ground` (`asphalt`/`grass`/`concrete`/`sand`/`stone`), `buildPaintedSkyDome()` (twilight/sunset gradients, stars, glowing horizon, soft clouds), `horizon_hills` (360° atmospheric ridges), `distant_skyline` (warm lit window grids), `road_strip` (asphalt + raised curbs + dashed stripes), `shrub_cluster`, and drifting `ambient_motes`.

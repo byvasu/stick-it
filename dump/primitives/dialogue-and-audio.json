@@ -1,12 +1,13 @@
 {
-  "schemaVersion": "2.1.0",
+  "schemaVersion": "4.0.0",
   "family": "dialogue_and_audio",
-  "description": "User-supplied audio mixing (music, voiceover, SFX stems), auto-ducking, character-wise dialogue transcript schema, subtitle/SRT export, and automatic speaker animation sync.",
+  "description": "Pre-production audio beat/drop analysis (`audio_analyzer.py`), user-supplied audio mixing, dynamic SFX sidechain ducking (`duckMusicUnderSfx`), dialogue ducking, SRT export, and post-mix audibility QA.",
+  "audioAnalyzerCli": "python scripts/audio_analyzer.py <audio.mp3> --mode beats --out beat_map.json",
   "audioConfigSchema": {
     "enabled": true,
     "ambience": "optional built-in or patch id",
     "musicFile": "optional local path to user .mp3/.wav/.ogg/.m4a",
-    "musicVolume": 0.30,
+    "musicVolume": 0.52,
     "musicStartOffsetSec": 0.0,
     "musicFadeInSec": 0.4,
     "musicFadeOutSec": 1.0,
@@ -15,6 +16,9 @@
     "voiceStartOffsetSec": 0.0,
     "duckMusicUnderDialogue": true,
     "duckFactor": 0.28,
+    "duckMusicUnderSfx": true,
+    "sfxDuckThreshold": 0.13,
+    "sfxDuckFactor": 0.40,
     "extraClips": [{ "path": "sfx.wav", "startSec": 1.2, "volume": 0.8, "pan": 0.0 }],
     "patches": {}
   },
@@ -32,9 +36,14 @@
   },
   "acceptedTranscriptFormats": [
     "Inline scene.json `dialogue[]` array",
-    "Plain script text via scripts/transcript_parser.py (`SPEAKER: line` or `[00:01.20 - 00:03.80] SPEAKER: line`)",
+    "Plain script text via scripts/transcript_parser.py (`# comment` header + `SPEAKER: line` or `[00:01.20 - 00:03.80] SPEAKER: line`)",
     "Standard .srt subtitle file via scripts/transcript_parser.py",
     "JSON array file"
   ],
-  "outputs": ["Mixed stereo audio.wav", "Optional subtitles.srt exported alongside video.mp4", "3D-projected speech bubbles anchored to live speaker head socket"]
+  "outputs": [
+    "beat_map.json (estimatedBpm, beatsSec[], majorDrops[], spectralEnergyPct)",
+    "Mixed & sidechain-ducked stereo audio.wav (-1.0 dBFS clean lookahead peak limiter)",
+    "audioAudit QA block (rmsDbfs, peakDbfs, crestDb, clippedSamplePct, sfxToMusicActiveDb)",
+    "Optional subtitles.srt exported alongside video.mp4"
+  ]
 }

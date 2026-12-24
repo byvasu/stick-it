@@ -4,9 +4,9 @@
 
 # stick-it
 
-**Turn a plain prompt into a cinematic 2D stick-figure video, looping GIF, or poster — right inside your AI IDE.**
+**Turn a plain prompt into a cinematic 2D or 3D stick-figure video, looping GIF, or poster inside your AI IDE.**
 
-[![Version](https://img.shields.io/badge/version-3.2.0-38f2ff?style=flat-square&labelColor=0a0e17)](https://github.com/byvasu/stick-it/releases)
+[![Version](https://img.shields.io/badge/version-4.0.0-38f2ff?style=flat-square&labelColor=0a0e17)](CHANGELOG.md#400---2026-12-24)
 [![CI](https://img.shields.io/github/actions/workflow/status/byvasu/stick-it/ci.yml?branch=main&style=flat-square&labelColor=0a0e17)](https://github.com/byvasu/stick-it/actions)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4ade80?style=flat-square&labelColor=0a0e17)](LICENSE)
 [![Dual 2D + 3D](https://img.shields.io/badge/engine-2D%20%2B%20Three.js%203D-ff5e3a?style=flat-square&labelColor=0a0e17)](dump/primitives/camera-and-3d.json)
@@ -30,7 +30,7 @@ Ask for a **press conference**, a **protest rally**, a **cooking show**, a **spa
 1. **Breaks down** the prompt into world layers, characters, crowds, props, physics, VFX, camera, and audio.
 2. **Builds reusable assets first** from pure primitives (`geometry`, `modifiers`, `sockets`, `cloth`, `audio.patches`).
 3. **Pre-bakes deterministic physics** once at fixed `dt` (`frame = f(t)` with cached Verlet, ballistics, pendulums, boids, and impulse collisions).
-4. **Runs a visual QA gate** (`qa_contact_sheet.png` + `qa_report.json`) before delivering **MP4** (frame-0 poster baked), palette-optimized **GIF**, or **PNG**.
+4. **Checks rendered scenes** for visual, motion, and audio issues before exporting **MP4**, palette-optimized **GIF**, or **PNG**.
 
 ---
 
@@ -63,7 +63,15 @@ Then open **Customizations** to confirm `stick-it` is enabled. Full matrix in [`
 
 ---
 
-## New in `v3.2.0` — Living World Set Dressing, Painted Horizons & Ghibli/Pixar Framing
+## New in v4.0.0
+
+- **3D lighting and materials** use ACES Filmic tone mapping, screen-space ambient occlusion (SSAO), HDR bloom, and environment lighting by default. Procedural noise drives normal, roughness, and material AO maps for surfaces such as asphalt, brick, wood, and concrete.
+- **Scene-by-scene production** renders and checks each scene before assembly. The visual critic flags sparse framing, oversized bare geometry, and blank frames. The render report records tone mapping, SSAO, and material map coverage.
+- **Audio checks** use supplied soundtrack beats to help time edits and check the balance between sound effects and music. The mixer can duck music during dialogue and sound effects.
+
+[3D production guide](docs/unreal-grade-pipeline.md) · [Lighting and material catalog](dump/primitives/lighting-and-shaders-3d.json)
+
+## Earlier in `v3.2.0` — Living World Set Dressing, Painted Horizons & Ghibli/Pixar Framing
 
 - **No More Sterile Grid Voids (`packages/engine-3d/env_dresser3d.js`):** `terrain_ground` (`asphalt`/`grass`/`concrete`/`sand`/`stone`), painted `skyDome` (`clouds`/`stars`/horizon glow), `horizon_hills`, `distant_skyline` (warm lit window grids), `road_strip` (raised curbs & dashed stripes), `shrub_cluster`, and drifting `ambient_motes`.
 - **Soft Glow Particles:** Upgraded `particle_burst_3d` from square WebGL pixels to soft additive radial-gradient sprites.
@@ -103,6 +111,11 @@ No more disconnected sub-scenes or floating hits!
 ---
 
 ## Showcase
+
+| **Nightline** | **Press Conference** |
+|---|---|
+| [![Nightline rooftop swing against a full moon](examples/nightline.jpg)](examples/nightline.mp4) | [![Stick-it press conference with a podium, cheering crowd, and live lower third](examples/press-conference.jpg)](examples/press-conference.mp4) |
+| A 60-second 3D rooftop action sequence. [Watch MP4](examples/nightline.mp4) | An 8-second 2D broadcast scene with a podium, crowd, and camera flashes. [Watch MP4](examples/press-conference.mp4) · [Scene JSON](examples/v3-press-conference.json) |
 
 <div align="center">
 
@@ -152,7 +165,7 @@ Indexed by [`dump/primitives/registry-index.json`](dump/primitives/registry-inde
 | **Cinematography** | [`cinematography.json`](dump/primitives/cinematography.json) | Framings, camera moves, Dutch tilt, trauma shake, letterbox, `title`, `lower_third`, `speech_bubble`, `callout_tag` |
 | **Camera & 3D** | [`camera-and-3d.json`](dump/primitives/camera-and-3d.json) | Unified Three.js 3D stage, toon/ink rigs, Rapier3D physics, Blender-like multi-cam lenses, C0 contact trajectories & NLE continuity rules |
 | **3D Primitives & VFX** | [`primitives-3d.json`](dump/primitives/primitives-3d.json) | `extrude_poly`, `tube_path`, `lathe`, procedural textures, `beam_3d`/`lightning_3d`/`particle_burst_3d`, 3D Verlet cloth, `bvh_3d`, static Rapier colliders |
-| **3D Lighting & Shaders** | [`lighting-and-shaders-3d.json`](dump/primitives/lighting-and-shaders-3d.json) | `hemisphere`, `spot`, `directional`, `point`, `skyDome` gradients, lighting rigs & toon material modes |
+| **3D Lighting & Shaders** | [`lighting-and-shaders-3d.json`](dump/primitives/lighting-and-shaders-3d.json) | ACES Filmic, SSAO, HDR bloom, environment lighting, procedural normal, roughness, and AO maps |
 | **Dialogue & User Audio** | [`dialogue-and-audio.json`](dump/primitives/dialogue-and-audio.json) | `musicFile`/`voiceFile`/`extraClips[]`, auto-ducking, `.txt`/`.srt`/JSON transcript parsing, speech bubbles, subtitles & `.srt` export |
 | **Asset Crafting & QA** | [`asset-crafting.json`](dump/primitives/asset-crafting.json) | Compound 3D archetypes (`wheeled_chassis`, `framed_opening`, `shelving_rack`, `tiered_canopy`, `bottle_lathe`, `street_lamp`), zero-slide `walk_ik`/`run_ik`, hard `footSlide`/`interpenetration`/`cameraOcclusion`/`groundContact` gates |
 | **Math & Physics** | [`math-and-physics.json`](dump/primitives/math-and-physics.json) | Spring-dampers, exact ballistic arcs, nonlinear pendulum, momentum-conserving circle collisions, boids flocking, `fbm2D` noise, arc-length Catmull-Rom splines, COM balance checks |

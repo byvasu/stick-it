@@ -16,6 +16,8 @@ stick-it-output-*/
 !assets/*.jpg
 !assets/*.svg
 !examples/*.wav
+!examples/nightline.mp4
+!examples/press-conference.mp4
 !examples/**/*.gif
 !examples/**/*.png
 !examples/**/*.jpg

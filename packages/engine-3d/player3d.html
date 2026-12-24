@@ -23,7 +23,7 @@
 </head>
 <body>
   <header class="chrome">
-    <div class="brand">stick-<span>it</span> 3D <small style="color:#77839d;font-weight:500;">v3.0 grounded stage</small></div>
+    <div class="brand">stick-<span>it</span> 3D <small style="color:#77839d;font-weight:500;">v4.0 PBR · SSAO · ACES · HDR Bloom</small></div>
     <div class="meta" id="status">Loading 3D stage...</div>
   </header>
   <div class="stage-wrap">
@@ -38,7 +38,8 @@
     import { StickIt3DEngine } from './stage3d.js';
 
     const params = new URLSearchParams(location.search);
-    if (params.get('capture') === '1') document.body.classList.add('capture-mode');
+    const isCapture = params.get('capture') === '1';
+    if (isCapture) document.body.classList.add('capture-mode');
 
     const canvas = document.getElementById('glCanvas');
     const status = document.getElementById('status');
@@ -55,8 +56,10 @@
       if (!engine) return;
       curFrame = i;
       engine.renderFrame(i);
-      scrubber.value = String(i);
-      readout.textContent = `${i} / ${engine.totalFrames - 1} · ${(i / engine.fps).toFixed(2)}s`;
+      if (!isCapture) {
+        scrubber.value = String(i);
+        readout.textContent = `${i} / ${engine.totalFrames - 1} · ${(i / engine.fps).toFixed(2)}s`;
+      }
     }
 
     function tick(ts) {
@@ -86,18 +89,34 @@
       await engine.bakeRapierIfNeeded();
       scrubber.max = String(engine.totalFrames - 1);
       showFrame(0);
-      const audit = engine.auditScene();
-      status.textContent = `${engine.totalFrames} frames · contacts:${audit.contacts.ok ? 'OK' : 'WARN'} · 180°:${audit.axis180.ok ? 'OK' : 'WARN'}`;
+      if (!isCapture) {
+        const audit = engine.auditScene();
+        status.textContent = `${engine.totalFrames} frames · contacts:${audit.contacts.ok ? 'OK' : 'WARN'} · 180°:${audit.axis180.ok ? 'OK' : 'WARN'}`;
+      }
 
       window.STICK_IT_3D = {
         ready: true,
         renderFrame: (i) => showFrame(i),
+        renderBatch: (indices, type = 'image/jpeg', quality = 0.92) => {
+          const out = new Array(indices.length);
+          for (let k = 0; k < indices.length; k++) {
+            engine.renderFrame(indices[k]);
+            out[k] = engine.captureDataURL(type, quality);
+          }
+          return out;
+        },
         getMeta: () => ({ width: engine.w, height: engine.h, fps: engine.fps, durationSec: engine.durationSec, totalFrames: engine.totalFrames, title: spec.meta?.title || '3D Scene' }),
         getEvents: () => engine.getEvents(),
+        getRenderQuality: () => engine.getRenderQuality(),
         auditScene: () => engine.auditScene(),
         captureFrameDataURL: (t = 'image/png', q = 0.94) => engine.captureDataURL(t, q),
+        probeNode: (ref, t) => engine._resolveNodePosAt(ref, t),
       };
-    })().catch((e) => { status.textContent = e.message; console.error(e); });
+    })().catch((e) => {
+      window.STICK_IT_3D = { ready: false, error: e.message };
+      status.textContent = e.message;
+      console.error(e);
+    });
   </script>
 </body>
 </html>
