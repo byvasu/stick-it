@@ -21,6 +21,12 @@ An open-source AI animation skill for Codex, Claude Code, Cursor, and Antigravit
 | [![Keep the Door Open title over a fictional press conference with two podiums](examples/keep-the-door-open.jpg)](examples/keep-the-door-open.mp4) | [![Nightline rooftop swing against a full moon](examples/nightline.jpg)](examples/nightline.mp4) |
 | A fictional 3D press conference with subtitles and multi-camera coverage. [Watch the 36-second demo](examples/keep-the-door-open.mp4) | A 3D rooftop chase across a moonlit city. [Watch the 60-second demo](examples/nightline.mp4) |
 
+### Upper Left
+
+[![A spinning penalty curls past a diving goalkeeper into the top-left corner](assets/upper-left.gif)](assets/upper-left-60fps.mp4)
+
+A 3D penalty kick from six camera angles, including a slow-motion replay. [Watch the 8-second MP4 at 60 fps](assets/upper-left-60fps.mp4).
+
 More examples: [ECLIPSE trailer](assets/eclipse-demo.mp4) · [3D cricket demo](assets/cricket-3d-demo.mp4) · [Editable scenes](examples/)
 
 ## Install
