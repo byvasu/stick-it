@@ -7,7 +7,7 @@ All notable changes to `stick-it` are documented here. Format follows [Keep a Ch
 - Added default ACES Filmic tone mapping, SSAO, HDR bloom, and environment lighting in 3D. Procedural surfaces use normal, roughness, and material AO maps.
 - Added per-scene visual and audio checks, shader error reporting, material map coverage, and a separate assembly step that preserves each scene's opening frame.
 - Added beat analysis for supplied music and music ducking under dialogue and sound effects.
-- Added the Nightline and Press Conference videos with clickable thumbnails in the README.
+- Added Nightline and Keep the Door Open to the README showcase.
 
 ## [3.2.0] - 2026-12-23
 ### Added
