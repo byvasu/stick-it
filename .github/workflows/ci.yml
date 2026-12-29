@@ -32,6 +32,7 @@ jobs:
           node scripts/test_physics_math.mjs
           node scripts/test_3d_physics_continuity.mjs
           node scripts/test_v3_locomotion_collision.mjs
+          node scripts/test_visual_defaults.mjs
 
       - name: Validate JSONs, primitive registry, examples & runtime contracts
         run: python scripts/validate.py

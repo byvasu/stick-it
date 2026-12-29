@@ -23,12 +23,32 @@
         "seed": { "type": "integer", "default": 42 }
       }
     },
+    "visuals": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "shading": { "type": "boolean" },
+        "softShadows": { "type": "boolean" },
+        "fog": { "type": "boolean" },
+        "particles": { "type": "boolean" },
+        "reflections": { "type": "boolean" },
+        "grade": {
+          "type": ["boolean", "object"],
+          "properties": {
+            "contrast": { "type": "number", "minimum": 0, "default": 1.035 },
+            "saturation": { "type": "number", "minimum": 0, "default": 1.055 }
+          }
+        }
+      }
+    },
     "world": {
       "type": "object",
       "required": ["preset"],
       "properties": {
         "preset": { "type": "string", "description": "ID from dump/worlds/environments.json or 'custom'." },
         "paletteOverrides": { "type": "object" },
+        "wet": { "type": "boolean" },
+        "reflective": { "type": "boolean" },
         "lineStyle": { "enum": ["clean_flat", "rough_boil", "crisp_silhouette", "crisp_rim_lit", "ink_brush", "bold_vector"] },
         "weather": { "type": "array", "items": { "type": "string" } },
         "groundYRatio": { "type": "number", "minimum": 0.2, "maximum": 0.95, "default": 0.8 },

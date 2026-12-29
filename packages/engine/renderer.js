@@ -5,6 +5,8 @@ import { VerletChain, clamp, createRng, ease, lerp } from './math.js';
 import { blendPoses, getSocketTransform, resolveProportions, solveRigWorld } from './rig.js';
 import { collectTrackEvents, evaluateMotion } from './motions.js';
 import { drawWorldBackground, drawWorldGround, drawWorldProps, getPalette } from './worlds.js';
+import { resolveVisuals } from './visuals.js';
+import { actorFinish, limbPaint, headPaint, makeMotes, drawAtmosphere, gradeFrame } from './lighting2d.js';
 import { drawBladeSmearArc, drawParticles, drawSpeedLines, drawWeather, spawnBurstParticles, stepParticles } from './effects.js';
 import { drawLetterbox, drawVignette, evaluateCamera, resolveShot } from './camera.js';
 import { drawNode, expandInstancer } from './primitives.js';
@@ -107,6 +109,9 @@ export function bakeScene(scene, clipRegistry = {}) {
   const surface = world.preset === 'neon_rain_city' ? 'puddle' : 'concrete';
 
   const allActors = expandAllActors(scene, groundY);
+  const look = resolveVisuals(scene);
+  const finishes = new Map(allActors.map(a => [a, look.shading ? actorFinish(a, pal) : null]));
+  const motes = look.particles ? makeMotes(meta.seed ?? 42) : [];
   const assets = scene.assets || {};
 
   // Collect events from actor tracks + explicit v0.3 syncMarkers
@@ -372,6 +377,7 @@ export function bakeScene(scene, clipRegistry = {}) {
 
       actorSnapshots.push({
         id: actor.id,
+        finish: finishes.get(actor),
         color: actor.color || pal.actorPrimary,
         rimColor: actor.rimColor !== undefined ? actor.rimColor : pal.actorRim,
         accentColor: actor.accentColor || pal.scarfColor,
@@ -468,9 +474,14 @@ export function bakeScene(scene, clipRegistry = {}) {
     assets,
     meta: { width: w, height: h, fps, durationSec, totalFrames, title: meta.title, groundY },
     palette: pal,
+    look, motes,
     events,
     frames,
-    qa: { footSlide2D },
+    qa: { footSlide2D, renderQuality: {
+      shadedActors: [...finishes.values()].filter(Boolean).length,
+      softShadows: look.softShadows, planarReflections: look.reflections,
+      layeredFog: look.fog, ambientParticles: motes.length, colorGrade: look.grade,
+    } },
   };
 }
 
@@ -561,7 +572,7 @@ function drawSocketAttachments(ctx, actorSnap, layer, assets, camX, groundY, t, 
   }
 }
 
-function drawActor(ctx, actorSnap, assets, camX, groundY, lineStyle, t, frameIdx, debugBones = false) {
+function drawActor(ctx, actorSnap, assets, camX, groundY, lineStyle, t, frameIdx, debugBones = false, soft = false, reflected = false) {
   const { rig, color, rimColor, accentColor, heldProp, chains, cloths } = actorSnap;
   const j = rig.joints;
   const hPx = rig.heightPx;
@@ -571,16 +582,28 @@ function drawActor(ctx, actorSnap, assets, camX, groundY, lineStyle, t, frameIdx
   const jitter = isRough ? 2.4 : 0;
   const off = (pt) => ({ x: pt.x - camX, y: pt.y });
 
-  // Ground shadow locked to groundY
-  ctx.save();
-  const footMinY = Math.max(j.foot_l?.y ?? groundY, j.foot_r?.y ?? groundY);
-  const airDist = Math.max(0, groundY - footMinY);
-  const heightFade = clamp(1 - airDist / 260, 0.20, 0.62);
-  ctx.fillStyle = `rgba(0,0,0,${heightFade * 0.56})`;
-  ctx.beginPath();
-  ctx.ellipse(j.pelvis.x - camX, groundY + 4, hPx * 0.19 * heightFade, hPx * 0.032, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
+  if (!reflected) {
+    ctx.save();
+    const feet = Math.max(j.foot_l?.y ?? groundY, j.foot_r?.y ?? groundY);
+    const air = clamp((groundY - feet) / hPx, 0, 1);
+    ctx.translate(j.pelvis.x - camX, groundY + 4);
+    if (soft) {
+      ctx.scale(hPx * (0.23 + air * 0.08), hPx * (0.049 + air * 0.03));
+      const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      shadow.addColorStop(0, 'rgba(0,0,0,0.55)');
+      shadow.addColorStop(1, 'transparent');
+      ctx.globalAlpha *= 1 - air * 0.85;
+      ctx.fillStyle = shadow;
+      ctx.fillRect(-1, -1, 2, 2);
+    } else {
+      const fade = clamp(1 - Math.max(0, groundY - feet) / 260, 0.20, 0.62);
+      ctx.fillStyle = `rgba(0,0,0,${fade * 0.56})`;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, hPx * 0.19 * fade, hPx * 0.032, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
 
   // Back dynamics & back socket attachments
   for (const cl of cloths || []) {
@@ -626,9 +649,12 @@ function drawActor(ctx, actorSnap, assets, camX, groundY, lineStyle, t, frameIdx
   const isLightActor = ['#f2ede4', '#edf2f7', '#f7f7f5', '#f4f6fa', '#e8edf5'].includes(String(color).toLowerCase());
   const backColor = isLightActor ? '#cfd4df' : color;
   for (const [a, b, wa, wb, isBack] of segments) {
-    drawTaperedLimbPass(ctx, off(a), off(b), wa, wb, isBack ? backColor : color, false, jitter, rng);
+    const paint = actorSnap.finish && !isBack && !reflected
+      ? limbPaint(ctx, actorSnap.finish, off(a), off(b), (wa + wb) / 2)
+      : isBack ? backColor : color;
+    drawTaperedLimbPass(ctx, off(a), off(b), wa, wb, paint, false, jitter, rng);
   }
-  ctx.fillStyle = color;
+  ctx.fillStyle = actorSnap.finish && !reflected ? headPaint(ctx, actorSnap.finish, hd, hr) : color;
   ctx.beginPath();
   ctx.arc(hd.x, hd.y, hr, 0, Math.PI * 2);
   ctx.fill();
@@ -895,6 +921,25 @@ export function renderFrame(ctx, baked, frameIdx, options = {}) {
     }
   }
 
+  if (baked.look.fog || baked.motes.length) drawAtmosphere(ctx, baked, f);
+  if (baked.look.reflections) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(-w, groundY, 3 * w, h);
+    for (const [a, b] of world.gaps || []) ctx.rect(a - cam.camX, groundY, b - a, h);
+    ctx.clip('evenodd');
+    ctx.globalAlpha = 0.18;
+    for (const actor of f.actors) {
+      ctx.save();
+      ctx.translate(0, actor._sortY);
+      ctx.scale(1, -0.56);
+      ctx.translate(0, -actor._sortY);
+      drawActor(ctx, actor, assets, cam.camX, groundY, world.lineStyle, f.t, frameIdx, false, false, true);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   // 2. Optional onion-skin
   if (options.onionSkin && frameIdx > 2) {
     ctx.save();
@@ -907,7 +952,7 @@ export function renderFrame(ctx, baked, frameIdx, options = {}) {
 
   // 3. Actors (hero + instanced crowds sorted back-to-front)
   for (const actorSnap of f.actors) {
-    drawActor(ctx, actorSnap, assets, cam.camX, groundY, world.lineStyle, f.t, frameIdx, options.debugBones);
+    drawActor(ctx, actorSnap, assets, cam.camX, actorSnap._sortY, world.lineStyle, f.t, frameIdx, options.debugBones, baked.look.softShadows);
   }
 
   // 4. Mid/foreground custom primitive layers (depth >= 1 — podiums, barriers, railings, tables in front of speaker!)
@@ -928,6 +973,7 @@ export function renderFrame(ctx, baked, frameIdx, options = {}) {
   ctx.restore();
 
   // 6. Screen-space post effects
+  if (baked.look.grade) gradeFrame(ctx, baked.look.grade);
   if (f.invertFlash) {
     ctx.save();
     ctx.globalCompositeOperation = 'difference';

@@ -22,7 +22,31 @@ Never cram multi-location stories into one 3km coordinate strip:
 5. Once `python scripts/scene_pipeline.py status <project_dir>` shows all scenes `APPROVED`, run the dedicated separate merge step:
    `python scripts/scene_pipeline.py merge <project_dir>`
 
-## Stage 2 — Procedural Noise PBR + PMREM IBL + ACES/SSAO/HDR Bloom Post-FX
+## Stage 2 — Automatic visual defaults
+
+Leave `visuals` out for a normal render. Both players resolve the look once per scene. Describe the surface and weather in the scene data so the same prompt works for stills and video.
+
+| Feature | 3D | Canvas 2D |
+| --- | --- | --- |
+| Materials and light | PBR actors and surfaces under a procedurally generated HDR environment. No HDR file is required. | Palette-based diffuse and specular gradients approximate the light. Use six-digit hex actor colors. |
+| Soft shadows | Filtered shadows from the first eligible directional or spot light when no caster is specified. Explicit light settings take priority. | A radial contact shadow fades and spreads as the actor jumps. |
+| Reflections | Water, wet roads, polished marble and low-roughness horizontal planes share one mirror pass at the closest visible height. Its long side is capped at 640 px. | Rain or a reflective ground mirrors actors below the ground line and clips rooftop gaps. |
+| Atmosphere | Depth and camera height drive integrated exponential fog. Seeded motes give way to rain or snow with `stage.weather`. An existing `ambient_motes` node takes precedence. | Haze sits behind the actors. Existing `world.weather` replaces automatic dust. |
+| Color | Contrast and saturation follow ACES in the same composite pass. | Canvas filters run before subtitles and overlays. |
+
+Use `wet: true` on a 3D ground node or the 2D world for damp ground. Use `reflective: false` to exclude a surface. For rain use `stage.weather: ["rain"]` or `world.weather: ["rain_streaks"]`. For dry reflective ground use `reflective: true`. Keep explicit toon and flat styles when requested.
+
+For an exception, override only the relevant fields at the root of the scene.
+
+```json
+{ "visuals": { "particles": false, "grade": { "contrast": 1.02, "saturation": 1.0 } } }
+```
+
+Set `shading` (actors), `softShadows`, `fog`, `particles`, `reflections` or `grade` to false to skip that automatic effect. `visuals.enabled: false` skips the new defaults and retains existing v4 effects and authored elements. Disabling `stage.postProcessing.enabled` also skips volumetric fog and grading. Explicit stage fog then uses the native fog fallback.
+
+Inspect `qa_report_3d.json → renderQuality` or `qa_report.json → engineQA → renderQuality` alongside the contact sheet. A zero receiver count is expected on matte ground. Verify the subject stays readable, reflections meet the surface, and weather never covers captions.
+
+### Existing 3D pipeline
 - **`packages/engine-3d/procedural_pbr.js`:** Seamless periodic 2D Perlin, FBM, Ridged Multifractal, and Cellular Worley noise synthesize matched **`map` + Sobel tangent-space `normalMap` + `roughnessMap` + neighbor-horizon `aoMap`** (`asphalt`, `brick_wall`, `sandstone`, `makrana_marble`, `plaster_stucco`, `cobblestone`, `concrete`, `wood_planks`, `brushed_metal`, `leather`, `grass`, `desert_earth`, `water_ripples`) plus procedural **PMREM HDR Sky/Studio IBL (`scene.environment`)**.
 - **`packages/engine-3d/postfx3d.js`:** Multi-pass HalfFloat HDR render target → **16-tap Screen-Space Ambient Occlusion (SSAO)** + 5×5 depth-preserving bilateral blur → **Dual-Mip Separable Gaussian HDR Bloom** → **Academy ACES Filmic RRT/ODT Tone Mapping** → **Luma FXAA + Blue-Noise Dither**.
 

@@ -177,7 +177,29 @@ const COMPOSITE_ACES_FRAG = `
   uniform float uBloomStrength;
   uniform float uAoMix;
   uniform float uVignette;
+  uniform sampler2D tDepth;
+  uniform mat4 uInvProj;
+  uniform mat4 uCameraWorld;
+  uniform vec3 uFogColor;
+  uniform float uDensity;
+  uniform float uGround;
+  uniform vec2 uGrade;
   varying vec2 vUv;
+
+  // Integrate exponential height fog along the camera ray to the first surface.
+  // The horizontal limit avoids division by zero for level shots.
+  vec3 scatter(vec3 radiance) {
+    float depth = texture2D(tDepth, vUv).r;
+    vec4 view = uInvProj * vec4(vUv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
+    vec3 ray = mat3(uCameraWorld) * (view.xyz / view.w);
+    float distanceToSurface = length(ray);
+    float start = clamp((uCameraWorld[3].y - uGround) * 0.13, -0.5, 12.0);
+    float endHeight = clamp((uCameraWorld[3].y + ray.y - uGround) * 0.13, -0.5, 12.0);
+    float delta = endHeight - start;
+    float meanDensity = abs(delta) < 0.001 ? exp(-start) : (exp(-start) - exp(-endHeight)) / delta;
+    float opticalDepth = uDensity * meanDensity * distanceToSurface;
+    return mix(radiance, uFogColor, 1.0 - exp(-min(opticalDepth, 0.6)));
+  }
 
   vec3 RRTAndODTFit(vec3 v) {
     vec3 a = v * (v + 0.0245786) - 0.000090537;
@@ -219,6 +241,7 @@ const COMPOSITE_ACES_FRAG = `
 
     vec3 bloom = texture2D(tBloomTight, vUv).rgb * 0.65 + texture2D(tBloomWide, vUv).rgb * 0.55;
     hdr += bloom * uBloomStrength;
+    if (uDensity > 0.0) hdr = scatter(hdr);
 
     // Subtle cinema optical vignette
     vec2 centered = vUv - 0.5;
@@ -227,6 +250,8 @@ const COMPOSITE_ACES_FRAG = `
 
     vec3 mapped = ACESFilmic(hdr);
     vec3 srgb = linearToSrgb(mapped);
+    float gray = dot(srgb, vec3(0.2126, 0.7152, 0.0722));
+    srgb = clamp((mix(vec3(gray), srgb, uGrade.y) - 0.5) * uGrade.x + 0.5, 0.0, 1.0);
     float luma = dot(srgb, vec3(0.299, 0.587, 0.114));
     gl_FragColor = vec4(srgb, luma); // Store luma in alpha for fast Pass-5 FXAA!
   }
@@ -298,6 +323,7 @@ export class StickItPostComposer {
       bloomKnee: postSpec.bloomKnee ?? 0.35,
       bloomStrength: postSpec.bloomStrength ?? 0.44,
       vignette: postSpec.vignette ?? 0.28,
+      fogDensity: Math.max(0, postSpec.fogDensity ?? 0),
     };
 
     this.orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -410,6 +436,13 @@ export class StickItPostComposer {
         uBloomStrength: { value: this.cfg.bloomStrength },
         uAoMix: { value: this.cfg.aoMix },
         uVignette: { value: this.cfg.vignette },
+        tDepth: { value: depthTex },
+        uInvProj: this.matSsao.uniforms.uInvProj,
+        uCameraWorld: { value: new THREE.Matrix4() },
+        uDensity: { value: this.cfg.fogDensity },
+        uFogColor: { value: new THREE.Color(postSpec.fogColor ?? '#8090a0') },
+        uGround: { value: postSpec.groundY ?? 0 },
+        uGrade: { value: new THREE.Vector2(postSpec.grade?.contrast ?? 1, postSpec.grade?.saturation ?? 1) },
       },
     });
 
@@ -478,6 +511,7 @@ export class StickItPostComposer {
     this._runQuad(this.matBlur, this.rtBloomWideB);
 
     // 4. ACES Filmic Composite -> Pass 5 FXAA + Dither straight to output canvas!
+    this.matComposite.uniforms.uCameraWorld.value.copy(camera.matrixWorld);
     this._runQuad(this.matComposite, this.rtLumaSrgb);
     this._runQuad(this.matFxaa, null);
 

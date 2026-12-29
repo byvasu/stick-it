@@ -162,7 +162,7 @@ function buildFootwear(kind, mat, soleMat, outlineMat) {
  * Build a 3D hierarchical character rig (height ~1.8m, standing feet at local y = 0).
  * Local +Z = forward facing direction, +Y = up.
  */
-export function buildStickRig3D(spec = {}) {
+export function buildStickRig3D(spec = {}, shade = false) {
   const scale = spec.scale ?? 1.0;
   const outfit = spec.outfit || null;
   const detailed = !!(spec.detailed || outfit || spec.hands === 'articulated' || spec.face === 'detailed');
@@ -172,13 +172,19 @@ export function buildStickRig3D(spec = {}) {
   const pantsColor = outfit?.pantsColor || (detailed ? '#f1f5f9' : baseColor);
   const sleeveColor = outfit?.jacket ? (outfit.jacket.color || '#18181b') : (outfit?.sleeveColor || baseColor);
 
-  const mat = createToonMaterial(baseColor, spec.emissive || null);
-  const skinMat = createToonMaterial(skinColor);
-  const pantsMat = createToonMaterial(pantsColor);
+  const bodyMaterial = (color, emissive = null) => shade && !spec.toon
+    ? new THREE.MeshStandardMaterial({
+      color, roughness: spec.roughness ?? 0.66, metalness: spec.metalness ?? 0,
+      emissive: emissive || 0, emissiveIntensity: 0.35,
+    })
+    : createToonMaterial(color, emissive);
+  const mat = bodyMaterial(baseColor, spec.emissive);
+  const skinMat = bodyMaterial(skinColor);
+  const pantsMat = bodyMaterial(pantsColor);
   const sleeveMat = outfit?.jacket
     ? createPbrClothMaterial(sleeveColor, outfit.jacket.roughness ?? 0.34, outfit.jacket.metalness ?? 0.24)
-    : createToonMaterial(sleeveColor);
-  const accentMat = createToonMaterial(spec.accentColor || '#ff3b5c');
+    : bodyMaterial(sleeveColor);
+  const accentMat = bodyMaterial(spec.accentColor || '#ff3b5c');
   const outlineMat = spec.outline === false ? null : createOutlineMaterial(spec.outlineColor || '#080c14', spec.outlineThickness ?? 0.022);
 
   const root = new THREE.Group();
@@ -216,7 +222,7 @@ export function buildStickRig3D(spec = {}) {
   // Optional Kurta / Tunic skirt (knee-length flared white kurta with side slits + mandarin collar!)
   let kurtaSkirt = null;
   if (outfit?.kurtaColor || outfit?.tunic) {
-    const kMat = createToonMaterial(outfit.kurtaColor || baseColor);
+    const kMat = bodyMaterial(outfit.kurtaColor || baseColor);
     // Mandarin bandhgala collar & button placket
     const collar = makeOutlinedMesh(new THREE.CylinderGeometry(0.068, 0.074, 0.055, 12), kMat, null);
     collar.position.y = 0.56;

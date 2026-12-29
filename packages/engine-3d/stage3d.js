@@ -27,6 +27,8 @@ import { prebakeFootLockedGait3D, resolvePropOwnerAt, sampleGait3D } from './loc
 import { auditCameraOcclusion, auditFootSlide, auditGroundContact, auditInterpenetration, makeAABB } from './collision3d.js';
 import { buildProceduralIBL, buildProceduralPbrMaps, createIndustryPbrMaterial, ensureUv2, setProceduralMaxAnisotropy } from './procedural_pbr.js';
 import { StickItPostComposer } from './postfx3d.js';
+import { resolveVisuals } from '../engine/visuals.js';
+import { PlanarReflections } from './reflections.js';
 
 const VOLUMETRIC_FIREBALL_VERT = `
   uniform float uTime;
@@ -344,7 +346,9 @@ export class StickIt3DEngine {
     this.renderer.setSize(this.w, this.h, false);
     this.renderer.setPixelRatio(1);
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.look = resolveVisuals(sceneSpec, true);
+    this.reflections = new PlanarReflections(this.w, this.h);
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = sceneSpec.stage?.exposure ?? 1.08;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -354,7 +358,9 @@ export class StickIt3DEngine {
     this.scene = new THREE.Scene();
     const bg = sceneSpec.stage?.background || '#0a1222';
     this.scene.background = new THREE.Color(bg);
-    if (sceneSpec.stage?.fog) {
+    const stage = sceneSpec.stage || {};
+    const volume = this.look.fog && stage.postProcessing?.enabled !== false;
+    if (!volume && stage.fog && sceneSpec.visuals?.fog !== false) {
       this.scene.fog = new THREE.FogExp2(sceneSpec.stage.fog.color || bg, sceneSpec.stage.fog.density ?? 0.012);
     }
 
@@ -369,6 +375,10 @@ export class StickIt3DEngine {
     this.postComposer = new StickItPostComposer(this.renderer, this.w, this.h, {
       exposure: sceneSpec.stage?.exposure ?? 1.08,
       ...(sceneSpec.stage?.postProcessing || {}),
+      grade: this.look.grade,
+      fogDensity: volume ? (stage.fog?.density ?? 0.005) : 0,
+      fogColor: stage.fog?.color || stage.skyDome?.horizon || bg,
+      groundY: stage.groundY ?? 0,
     });
 
     const camFar = sceneSpec.stage?.cameraFar || 250;
@@ -760,6 +770,9 @@ export class StickIt3DEngine {
       { type: 'directional', color: '#fff4dc', intensity: 1.8, pos: [14, 24, 18], castShadow: true },
       { type: 'directional', color: '#58a6ff', intensity: 0.65, pos: [-16, 12, -14], castShadow: false },
     ];
+    const key = this.look.softShadows && !lights.some(l => l.castShadow)
+      ? lights.find(l => ['directional', 'spot'].includes(l.type) && l.castShadow == null)
+      : null;
     for (const l of lights) {
       if (l.type === 'ambient') {
         this.scene.add(new THREE.AmbientLight(l.color || '#ffffff', l.intensity ?? 0.6));
@@ -767,8 +780,10 @@ export class StickIt3DEngine {
         const dl = new THREE.DirectionalLight(l.color || '#ffffff', l.intensity ?? 1.5);
         const offset = new THREE.Vector3(...(l.pos || [10, 20, 10]));
         dl.position.copy(offset);
-        if (l.castShadow) {
+        if (l.castShadow || l === key) {
           dl.castShadow = true;
+          dl.shadow.radius = l.shadowRadius ?? (this.look.softShadows ? 2 : 1);
+          dl.shadow.normalBias = l.normalBias ?? 0.015;
           const mapSz = l.shadowMapSize ?? 1024;
           const ext = l.shadowExtent ?? 28;
           dl.shadow.mapSize.set(mapSz, mapSz);
@@ -788,7 +803,10 @@ export class StickIt3DEngine {
         const sl = new THREE.SpotLight(l.color || '#fde68a', l.intensity ?? 3.5, l.distance ?? 60, ((l.angleDeg ?? 28) * Math.PI) / 180, l.penumbra ?? 0.45);
         sl.position.set(...(l.pos || [0, 14, 4]));
         if (l.target) { sl.target.position.set(...l.target); this.scene.add(sl.target); }
-        sl.castShadow = !!l.castShadow;
+        sl.castShadow = !!l.castShadow || l === key;
+        sl.shadow.radius = l.shadowRadius ?? (this.look.softShadows ? 2 : 1);
+        sl.shadow.normalBias = l.normalBias ?? 0.01;
+        sl.shadow.mapSize.setScalar(l.shadowMapSize ?? 1024);
         this.scene.add(sl);
       } else if (l.type === 'point') {
         const pl = new THREE.PointLight(l.color || '#ffffff', l.intensity ?? 2.0, l.distance ?? 40);
@@ -806,6 +824,7 @@ export class StickIt3DEngine {
       }
       this.scene.add(obj);
       obj.updateMatrixWorld(true);
+      this.reflections.add(node, obj, this.look);
       if (obj.userData?.motesData) this.ambientMotes.push(obj);
       if (obj.userData?.isCrowd) this.crowds.push(obj);
       if (obj.userData?.doorControl) {
@@ -831,6 +850,17 @@ export class StickIt3DEngine {
         });
       }
     }
+    if (this.look.particles) {
+      const weather = this.look.precipitation;
+      const motes = buildEnvNode({
+        type: 'ambient_motes', count: weather ? 480 : 36, seed: this.spec.meta?.seed ?? 42,
+        color: weather ? '#d9ecff' : '#fff1d6', opacity: weather ? 0.46 : 0.20,
+        size: weather === 'rain' ? 0.035 : 0.065, pos: [0, this.spec.stage?.groundY ?? 0, 0],
+      });
+      motes.userData.motesData.fallSpeed = weather === 'rain' ? 7 : weather === 'snow' ? 0.85 : 0;
+      this.scene.add(motes);
+      this.ambientMotes.push(motes);
+    }
     for (const sc of this.spec.stage?.colliders || []) {
       if (sc.solidQa) {
         const b = makeAABB(sc.pos || [0, 1, 0], sc.size || [1, 1, 1], true);
@@ -841,7 +871,7 @@ export class StickIt3DEngine {
 
   _buildActors() {
     for (const aSpec of this.spec.actors || []) {
-      const rig = buildStickRig3D(aSpec);
+      const rig = buildStickRig3D(aSpec, this.look.shading);
       for (const att of aSpec.attachments || []) {
         const sock = rig.sockets[att.socket || 'hand_r'];
         const assetSpec = att.asset ? this.assets[att.asset] : att.node;
@@ -1242,7 +1272,10 @@ export class StickIt3DEngine {
       for (let k = 0; k < md.phases.length; k++) {
         const ph = md.phases[k];
         arr[k * 3] = md.base[k * 3] + Math.sin(t * md.driftSpeed + ph) * md.driftAmp;
-        arr[k * 3 + 1] = md.base[k * 3 + 1] + Math.cos(t * md.driftSpeed * 0.7 + ph * 1.3) * (md.driftAmp * 0.6);
+        const initialY = md.base[k * 3 + 1];
+        arr[k * 3 + 1] = md.fallSpeed
+          ? THREE.MathUtils.euclideanModulo(initialY - t * md.fallSpeed, 7.5)
+          : initialY + Math.cos(t * md.driftSpeed * 0.7 + ph * 1.3) * (md.driftAmp * 0.6);
         arr[k * 3 + 2] = md.base[k * 3 + 2] + Math.sin(t * md.driftSpeed * 0.5 + ph * 0.7) * md.driftAmp;
       }
       motes.geometry.attributes.position.needsUpdate = true;
@@ -1528,7 +1561,15 @@ export class StickIt3DEngine {
     }
 
     // 5. Render true WebGL 3D scene through HDR + SSAO + Bloom + ACES Filmic + FXAA Post-Composer!
-    this.postComposer.render(this.scene, this.camera);
+    const reuseShadows = this.reflections.render(this.renderer, this.scene, this.camera);
+    const shadows = this.renderer.shadowMap;
+    const autoUpdate = shadows.autoUpdate;
+    try {
+      if (reuseShadows) shadows.autoUpdate = false;
+      this.postComposer.render(this.scene, this.camera);
+    } finally {
+      shadows.autoUpdate = autoUpdate;
+    }
 
     // 6. Composite 2D overlays (letterbox, transitions, radial speed lines, subtitles, titles)
     const c = this.compCtx;
@@ -1701,6 +1742,13 @@ export class StickIt3DEngine {
     }
     return {
       toneMapping: 'ACES Filmic',
+      pbrMaterials: [...materials].filter(m => m.isMeshStandardMaterial).length,
+      hdri: !!this.scene.environment && this.scene.environmentIntensity > 0,
+      softShadows: this.scene.children.some(o => o.isLight && o.castShadow && o.shadow?.radius > 1),
+      planarReceivers: this.reflections.receivers.length,
+      volumetricFog: enabled && this.postComposer.cfg.fogDensity > 0,
+      ambientParticles: this.ambientMotes.reduce((n, obj) => n + obj.userData.motesData.phases.length, 0),
+      colorGrade: enabled ? this.look.grade : null,
       exposure,
       ssao: enabled && aoMix > 0 && ssaoIntensity > 0 && ssaoRadius > 0,
       mappedMaterials,
