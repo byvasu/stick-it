@@ -121,3 +121,5 @@ If you make something with Stick-it, share it. And if the project helped, give i
 [GitHub](https://github.com/byvasu/stick-it) · [HOL Registry](https://hol.org/registry/plugins/byvasu%2Fstick-it)
 
 </div>
+
+Copyright © 2026–2027 Vasu (byvasu). Licensed under the MIT License.
